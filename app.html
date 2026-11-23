@@ -4522,8 +4522,11 @@ async function loadClubOfficers(){
               }
 
               ${
-                isOwner() &&
-                !member.is_owner
+               (
+  isOwner() ||
+  membership?.role === "sponsor"
+) &&
+!member.is_owner
                   ? `
                     <button
                       class="remove-officer-btn"
