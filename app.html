@@ -4646,7 +4646,10 @@ async function saveOfficerRole(userId){
 
 async function removeOfficer(userId){
 
-  if(!isOwner()){
+  if(
+    !isOwner() &&
+    membership?.role !== "sponsor"
+  ){
     return;
   }
 
