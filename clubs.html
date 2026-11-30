@@ -1,267 +1,267 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Treasurery | Your Clubs</title>
+<meta name="theme-color" content="#080e1b">
+
+<title>Treasurery | Your Workspace</title>
+
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 
 <style>
 :root{
-  --space:#03050a;
-  --card:rgba(12,18,30,.82);
-  --text:#f7f5ef;
-  --muted:#9099aa;
-  --border:rgba(255,255,255,.09);
-
-  --gold:#d7b15c;
-  --gold2:#f4d88f;
-  --gold3:#997126;
-  --gold-soft:rgba(215,177,92,.12);
-
-  --red:#ef7079;
-  --red-soft:rgba(239,112,121,.10);
+  --bg:#080d19;
+  --panel:#111c2e;
+  --border:#293549;
+  --gold:#d4af37;
+  --gold-light:#f5dfa0;
+  --text:#edf1f7;
+  --muted:#95a2b6;
+  --green:#51d6a0;
+  --red:#ff7887;
+  --blue:#72aaff;
 }
 
 *{box-sizing:border-box}
 
-html,body{
-  margin:0;
-  min-height:100%;
-  background:#03050a;
-}
-
 body{
+  margin:0;
   min-height:100vh;
+  background:radial-gradient(
+    ellipse at top,#14233c 0%,#080e1b 48%,#060a13 100%
+  );
+  background-attachment:fixed;
   color:var(--text);
-  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  overflow-x:hidden;
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 
-/* MOVING STARFIELD */
-
-#starfield{
+#stars{
   position:fixed;
   inset:0;
   width:100%;
   height:100%;
-  z-index:0;
-
-  background:
-    radial-gradient(circle at 18% 20%,rgba(43,79,140,.18),transparent 30%),
-    radial-gradient(circle at 82% 72%,rgba(215,177,92,.08),transparent 30%),
-    radial-gradient(circle at 55% 45%,rgba(55,78,118,.08),transparent 35%),
-    linear-gradient(145deg,#020307,#050812 52%,#020306);
-}
-
-.space-glow{
-  position:fixed;
-  width:750px;
-  height:750px;
-  z-index:0;
-  border-radius:50%;
-  filter:blur(120px);
   pointer-events:none;
-  opacity:.12;
+  z-index:0;
 }
 
-.glow-one{
-  left:-300px;
-  top:-380px;
-  background:#31547f;
-}
-
-.glow-two{
-  right:-350px;
-  bottom:-400px;
-  background:#8e6d2c;
-}
-
-/* PAGE */
-
-.page{
+header,main,footer{
   position:relative;
-  z-index:2;
-  min-height:100vh;
+  z-index:1;
 }
 
-.topbar{
-  height:74px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:0 clamp(22px,5vw,70px);
+button,input,select,textarea{font:inherit}
 
-  border-bottom:1px solid rgba(255,255,255,.07);
-  background:rgba(3,5,10,.65);
-  backdrop-filter:blur(18px);
-
-  position:sticky;
-  top:0;
-  z-index:20;
-}
-
-.brand{
-  display:flex;
-  align-items:center;
-  gap:11px;
-}
-
-.logo{
-  width:43px;
-  height:43px;
-  display:grid;
-  place-items:center;
-  border-radius:13px;
-
-  background:linear-gradient(145deg,var(--gold2),var(--gold),var(--gold3));
-  color:#151109;
-
-  font-weight:1000;
-  font-size:18px;
-}
-
-.brand-name{
-  color:#fff5dc;
-  font-size:18px;
-  font-weight:900;
-}
-
-.account{
-  display:flex;
-  align-items:center;
-  gap:13px;
-}
-
-.user-name{
-  color:#c2c9d4;
-  font-size:12px;
-}
-
-.logout-btn{
-  padding:8px 11px;
-  border:1px solid rgba(255,255,255,.08);
-  border-radius:9px;
-  background:rgba(255,255,255,.035);
-  color:#cdd3dd;
-  font-size:11px;
-  font-weight:800;
+button{
   cursor:pointer;
+  border:1px solid var(--border);
+  background:#1b283c;
+  color:var(--text);
+  border-radius:9px;
+  padding:11px 15px;
+  font-size:12px;
+  font-weight:700;
+  transition:.18s;
 }
 
-.content{
-  width:min(1180px,calc(100% - 40px));
-  margin:0 auto;
-  padding:58px 0 70px;
+button:hover{
+  filter:brightness(1.15);
 }
 
-.hero{
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.primary{
+  background:linear-gradient(135deg,#f5dfa0,#ba9328);
+  color:#151515;
+  border:0;
+}
+
+.danger{
+  color:var(--red);
+  background:#ff788710;
+  border-color:#ff788735;
+}
+
+header{
+  border-bottom:1px solid #ffffff12;
+  background:#080e1bc9;
+  backdrop-filter:blur(10px);
+}
+
+.header-inner{
+  max-width:1350px;
+  margin:auto;
+  padding:20px 28px;
   display:flex;
   justify-content:space-between;
-  gap:25px;
-  align-items:flex-end;
-  margin-bottom:30px;
+  align-items:center;
+  gap:15px;
 }
 
-.hero h1{
-  margin:0 0 7px;
-  color:#fff7e6;
-  font-size:clamp(33px,4vw,48px);
-  letter-spacing:-1.8px;
-}
-
-.hero p{
+.brand h1{
   margin:0;
+  font-size:27px;
+  letter-spacing:-1px;
+  background:linear-gradient(135deg,#fff1be,#c49a2a);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.brand small{
+  font-size:9px;
+  letter-spacing:1.5px;
   color:var(--muted);
-  font-size:13px;
 }
 
 .actions{
   display:flex;
-  gap:10px;
+  align-items:center;
+  gap:9px;
   flex-wrap:wrap;
 }
 
-.primary,
-.secondary,
-.restore-btn{
-  border-radius:10px;
-  padding:11px 15px;
-  font-size:11px;
-  font-weight:900;
-  cursor:pointer;
+main{
+  max-width:1350px;
+  margin:auto;
+  padding:38px 28px;
+  min-height:75vh;
 }
 
-.primary{
-  border:0;
-  color:#171208;
-  background:linear-gradient(135deg,var(--gold2),var(--gold));
-  box-shadow:0 9px 28px rgba(215,177,92,.13);
+.hero{
+  margin:0 0 28px;
 }
 
-.secondary{
-  border:1px solid rgba(255,255,255,.09);
-  background:rgba(255,255,255,.045);
-  color:#e0e5ec;
-}
-
-.section-title{
-  margin:38px 0 14px;
-  color:#8c96a7;
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:1.3px;
+.eyebrow{
   text-transform:uppercase;
+  color:var(--gold-light);
+  letter-spacing:2px;
+  font-size:10px;
+  font-weight:750;
 }
 
-.club-grid{
+h2{
+  margin:9px 0;
+  font-size:31px;
+  letter-spacing:-.8px;
+}
+
+h3{
+  margin:0 0 15px;
+  font-size:17px;
+}
+
+h4{
+  margin:0 0 8px;
+  font-size:15px;
+}
+
+p{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.65;
+}
+
+.hero p{margin:8px 0}
+
+.tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:0 0 28px;
+  border-bottom:1px solid var(--border);
+  padding-bottom:14px;
+}
+
+.tab{
+  background:transparent;
+  color:var(--muted);
+  border-color:transparent;
+}
+
+.tab.active{
+  background:#d4af3712;
+  color:var(--gold-light);
+  border-color:#d4af3735;
+}
+
+.heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:14px;
+  margin:0 0 20px;
+}
+
+.heading h2{
+  font-size:24px;
+  margin:0;
+}
+
+.card{
+  background:linear-gradient(
+    145deg,#152137ee,#101928ee
+  );
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:21px;
+  margin-bottom:17px;
+  min-width:0;
+  box-shadow:0 10px 35px #0002;
+}
+
+.club-grid,.grid2,.metrics{
   display:grid;
-  grid-template-columns:repeat(3,1fr);
   gap:17px;
 }
 
+.club-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+
+.grid2{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+
+.metrics{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+
 .club-card{
-  position:relative;
-  padding:20px;
-
-  border:1px solid rgba(255,255,255,.09);
-  border-radius:18px;
-
-  background:linear-gradient(145deg,rgba(16,24,40,.88),rgba(8,13,23,.82));
-  box-shadow:0 18px 50px rgba(0,0,0,.30);
-
-  backdrop-filter:blur(16px);
-
+  display:flex;
+  flex-direction:column;
   transition:.2s;
 }
 
 .club-card:hover{
-  transform:translateY(-3px);
-  border-color:rgba(215,177,92,.23);
-  box-shadow:0 22px 60px rgba(0,0,0,.38);
+  border-color:#d4af3750;
 }
 
 .club-top{
   display:flex;
+  align-items:flex-start;
   gap:13px;
-  align-items:center;
+  margin-bottom:17px;
 }
 
 .club-logo{
-  width:54px;
-  height:54px;
-  flex:none;
-
+  width:53px;
+  height:53px;
+  flex-shrink:0;
+  border-radius:13px;
+  background:#d4af3718;
+  color:var(--gold-light);
+  border:1px solid #d4af3730;
   display:grid;
   place-items:center;
+  font-size:23px;
+  font-weight:800;
   overflow:hidden;
-
-  border-radius:15px;
-
-  background:linear-gradient(145deg,var(--gold2),var(--gold),var(--gold3));
-  color:#151109;
-
-  font-size:17px;
-  font-weight:1000;
 }
 
 .club-logo img{
@@ -272,317 +272,305 @@ body{
 
 .club-title{
   min-width:0;
+  flex:1;
 }
 
 .club-title h3{
-  margin:0;
-  color:#f8f4e9;
-  font-size:16px;
+  margin:2px 0 7px;
+  overflow-wrap:anywhere;
 }
 
-.role{
-  margin-top:5px;
-  color:var(--gold2);
-  font-size:10px;
-  font-weight:800;
+.club-bottom{
+  margin-top:auto;
+  padding-top:18px;
 }
 
-.owner-badge{
-  display:inline-block;
-  margin-left:5px;
-  padding:3px 6px;
-
-  border-radius:999px;
-  background:var(--gold-soft);
-  color:var(--gold2);
-
-  font-size:8px;
-  font-weight:900;
-}
-
-.club-details{
-  margin:18px 0;
-  display:grid;
-  gap:10px;
-}
-
-.detail{
-  display:flex;
-  justify-content:space-between;
-  gap:15px;
-  font-size:10px;
-}
-
-.detail span:first-child{
-  color:#687386;
-}
-
-.detail strong{
-  text-align:right;
-  color:#bec6d2;
-}
-
-.invite-code{
-  color:var(--gold2)!important;
-  letter-spacing:.8px;
-}
-
-.card-actions{
-  display:grid;
-  grid-template-columns:1fr auto;
-  gap:8px;
-}
-
-.open-btn{
-  border:0;
-  border-radius:9px;
-  padding:10px 12px;
-
-  background:linear-gradient(135deg,var(--gold2),var(--gold));
-  color:#151109;
-
-  font-size:10px;
-  font-weight:900;
-  cursor:pointer;
-}
-
-.copy-btn{
-  border:1px solid rgba(255,255,255,.08);
-  border-radius:9px;
-  padding:10px 11px;
-
-  background:rgba(255,255,255,.035);
-  color:#c7ced8;
-
-  font-size:10px;
-  font-weight:800;
-  cursor:pointer;
-}
-
-.empty{
-  grid-column:1/-1;
-  padding:42px 22px;
-  text-align:center;
-
-  border:1px dashed rgba(255,255,255,.10);
-  border-radius:17px;
-
-  background:rgba(10,15,25,.58);
-  color:var(--muted);
-}
-
-.empty h3{
-  margin:0 0 8px;
-  color:#f0ede5;
-}
-
-/* ARCHIVED */
-
-.archived-card{
-  opacity:.72;
-}
-
-.archived-actions{
-  margin-top:15px;
-}
-
-.restore-btn{
-  border:1px solid rgba(215,177,92,.18);
-  background:var(--gold-soft);
-  color:var(--gold2);
-}
-
-/* MODAL */
-
-.modal-backdrop{
-  position:fixed;
-  inset:0;
-  z-index:100;
-
-  display:none;
-  align-items:center;
-  justify-content:center;
-
-  padding:20px;
-
-  background:rgba(1,3,7,.78);
-  backdrop-filter:blur(10px);
-}
-
-.modal-backdrop.show{
-  display:flex;
-}
-
-.modal{
-  width:min(500px,100%);
-  max-height:92vh;
-  overflow:auto;
-
-  padding:24px;
-
-  border:1px solid rgba(215,177,92,.15);
-  border-radius:19px;
-
-  background:linear-gradient(145deg,#111a2a,#080d17);
-  box-shadow:0 30px 90px rgba(0,0,0,.55);
-}
-
-.modal-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  margin-bottom:20px;
-}
-
-.modal-head h2{
-  margin:0;
-  color:#fff6df;
-  font-size:20px;
-}
-
-.close-btn{
-  width:32px;
-  height:32px;
-
-  border:1px solid rgba(255,255,255,.07);
-  border-radius:8px;
-
-  background:rgba(255,255,255,.045);
-  color:#d8dee8;
-
-  font-size:18px;
-  cursor:pointer;
-}
-
-.field{
-  margin-bottom:15px;
-}
-
-.field label{
-  display:block;
-  margin-bottom:7px;
-
-  color:#d8dee8;
-  font-size:10px;
-  font-weight:850;
-}
-
-.field input{
+.club-bottom .primary{
   width:100%;
-
-  padding:12px 13px;
-
-  border:1px solid rgba(255,255,255,.09);
-  border-radius:10px;
-
-  background:rgba(2,5,10,.58);
-  color:#f2f4f8;
-
-  outline:none;
 }
 
-.field input:focus{
-  border-color:rgba(215,177,92,.55);
-  box-shadow:0 0 0 3px rgba(215,177,92,.08);
-}
-
-.field-help{
-  margin-top:6px;
-  color:#667185;
-  font-size:9px;
-}
-
-.modal-actions{
-  display:flex;
-  justify-content:flex-end;
-  gap:8px;
-  margin-top:20px;
-}
-
-.message{
-  display:none;
-  margin-bottom:14px;
-  padding:10px 12px;
-
-  border-radius:9px;
-
-  color:#ff9ba2;
-  background:var(--red-soft);
-  border:1px solid rgba(239,112,121,.17);
-
+.badge{
+  display:inline-block;
   font-size:10px;
+  font-weight:750;
+  padding:5px 9px;
+  border-radius:20px;
+  background:#ffffff09;
 }
 
-.message.show{
-  display:block;
-}
+.gold{color:var(--gold-light)}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.blue{color:var(--blue)}
+.muted{color:var(--muted)}
 
-/* LOADING */
-
-.loading{
-  position:fixed;
-  inset:0;
-  z-index:999;
-
-  display:grid;
-  place-items:center;
-  text-align:center;
-
-  background:radial-gradient(circle at center,#101725,#03050a 70%);
-}
-
-.loading h2{
-  margin:0 0 5px;
-  color:var(--gold2);
-}
-
-.loading p{
-  margin:0;
+.small{
   color:var(--muted);
   font-size:11px;
 }
 
-.hidden{
-  display:none!important;
+.metric-label{
+  color:var(--muted);
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.8px;
+  font-weight:750;
 }
 
-@media(max-width:950px){
-  .club-grid{
-    grid-template-columns:repeat(2,1fr);
+.metric-value{
+  font-size:27px;
+  font-weight:800;
+  margin:11px 0 6px;
+  overflow-wrap:anywhere;
+}
+
+.summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  padding:12px 0;
+  border-bottom:1px solid #ffffff09;
+  font-size:13px;
+}
+
+.summary span:first-child{
+  color:var(--muted);
+}
+
+.summary strong{
+  text-align:right;
+  overflow-wrap:anywhere;
+}
+
+.progress{
+  height:10px;
+  border-radius:20px;
+  background:#ffffff0b;
+  overflow:hidden;
+  margin:14px 0;
+}
+
+.progress div{
+  height:100%;
+  background:linear-gradient(90deg,#aa8222,#f5dfa0);
+  border-radius:20px;
+}
+
+.notice{
+  padding:14px;
+  margin-bottom:17px;
+  border:1px solid #d4af3735;
+  border-radius:10px;
+  background:#d4af370b;
+  color:#e2d0a4;
+  font-size:12px;
+  line-height:1.65;
+}
+
+.error{
+  background:#ff788710;
+  border-color:#ff788740;
+  color:#ffb4bc;
+}
+
+.empty{
+  padding:36px 20px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+}
+
+.empty-icon{
+  font-size:32px;
+  color:var(--gold);
+  margin-bottom:10px;
+}
+
+.table-wrap{
+  overflow:auto;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+  white-space:nowrap;
+}
+
+th,td{
+  text-align:left;
+  padding:13px 11px;
+  border-bottom:1px solid #ffffff09;
+}
+
+th{
+  font-size:10px;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+
+td button{
+  padding:7px 10px;
+  font-size:11px;
+}
+
+label{
+  display:block;
+  color:#bec9da;
+  font-size:12px;
+  font-weight:650;
+  margin-bottom:8px;
+}
+
+input,select,textarea{
+  background:#080f1c;
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px;
+  outline:none;
+  width:100%;
+  min-width:0;
+  color-scheme:dark;
+}
+
+input:focus,select:focus,textarea:focus{
+  border-color:var(--gold);
+}
+
+textarea{
+  resize:vertical;
+  min-height:85px;
+}
+
+.field{
+  margin-bottom:16px;
+  min-width:0;
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0 14px;
+}
+
+.full{
+  grid-column:1/-1;
+}
+
+dialog{
+  position:fixed;
+  width:min(640px,calc(100% - 26px));
+  max-height:92vh;
+  overflow:auto;
+  border:1px solid var(--border);
+  border-radius:17px;
+  background:#131e30;
+  color:var(--text);
+  padding:24px;
+  z-index:50;
+}
+
+dialog::backdrop{
+  background:#000b;
+  backdrop-filter:blur(6px);
+}
+
+.dialog-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+
+.dialog-head h3{
+  margin:0;
+  font-size:20px;
+}
+
+#toast{
+  position:fixed;
+  right:20px;
+  bottom:20px;
+  padding:14px 20px;
+  background:#c39b31;
+  color:#111;
+  border-radius:10px;
+  font-size:13px;
+  font-weight:700;
+  display:none;
+  z-index:100;
+  max-width:90%;
+}
+
+footer{
+  text-align:center;
+  padding:25px;
+  font-size:11px;
+  color:var(--muted);
+  border-top:1px solid #ffffff0b;
+}
+
+#loading{
+  position:fixed;
+  inset:0;
+  background:#080e1b;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:25px;
+  z-index:200;
+}
+
+.spinner{
+  height:32px;
+  width:32px;
+  border-radius:50%;
+  border:3px solid #d4af3720;
+  border-top-color:var(--gold);
+  animation:spin 1s linear infinite;
+  margin:20px auto;
+}
+
+@keyframes spin{
+  to{transform:rotate(360deg)}
+}
+
+@media(max-width:1050px){
+  .club-grid,.metrics{
+    grid-template-columns:repeat(2,minmax(0,1fr));
   }
 }
 
 @media(max-width:650px){
 
-  .topbar{
-    padding:0 17px;
-  }
-
-  .user-name{
-    display:none;
-  }
-
-  .content{
-    width:min(100% - 26px,1180px);
-    padding-top:35px;
-  }
-
-  .hero{
+  .header-inner{
+    padding:17px;
     align-items:flex-start;
-    flex-direction:column;
   }
 
-  .club-grid{
+  .brand h1{font-size:23px}
+  .brand small{font-size:8px}
+  main{padding:25px 16px}
+  h2{font-size:27px}
+
+  .club-grid,.grid2{
     grid-template-columns:1fr;
   }
 
-  .actions{
-    width:100%;
-  }
+  .card{padding:17px}
+  .metric-value{font-size:23px}
 
-  .actions button{
-    flex:1;
+  #accountName{display:none}
+
+}
+
+@media(max-width:400px){
+  .form-grid,.metrics{
+    grid-template-columns:1fr;
   }
 }
 </style>
@@ -590,470 +578,128 @@ body{
 
 <body>
 
-<canvas id="starfield"></canvas>
+<canvas id="stars"></canvas>
 
-<div class="space-glow glow-one"></div>
-<div class="space-glow glow-two"></div>
-
-<div id="loadingScreen" class="loading">
+<div id="loading">
   <div>
-    <h2>Treasurery</h2>
-    <p>Loading your financial universe...</p>
+    <h2 class="gold">Treasurery</h2>
+    <div class="spinner"></div>
+    <p>Loading your workspace...</p>
   </div>
 </div>
 
-<div class="page">
+<header>
 
-<header class="topbar">
+  <div class="header-inner">
 
-  <div class="brand">
-    <div class="logo">T</div>
-    <div class="brand-name">Treasurery</div>
-  </div>
-
-  <div class="account">
-    <div class="user-name" id="userName">Officer</div>
-
-    <button class="logout-btn" id="logoutButton">
-      Log Out
-    </button>
-  </div>
-
-</header>
-
-<main class="content">
-
-  <div class="hero">
-
-    <div>
-      <h1>Your Clubs</h1>
-      <p>
-        Choose a workspace or join another student organization.
-      </p>
+    <div class="brand">
+      <h1>Treasurery</h1>
+      <small>STUDENT FINANCIAL MANAGEMENT</small>
     </div>
 
     <div class="actions">
 
-      <button class="secondary" onclick="openJoinModal()">
-        Join Club
+      <span id="accountName" class="small"></span>
+
+      <button onclick="accountModal()">
+        My Account
       </button>
 
-      <button class="primary" onclick="openCreateModal()">
-        + Create Club
+      <button onclick="logout()">
+        Sign Out
       </button>
 
     </div>
 
   </div>
 
-  <div class="section-title">
-    Active Workspaces
-  </div>
+</header>
 
-  <div class="club-grid" id="activeClubGrid"></div>
+<main>
 
-  <div id="archivedSection" class="hidden">
+  <div class="hero">
 
-    <div class="section-title">
-      Archived
+    <div class="eyebrow">
+      Your financial workspace
     </div>
 
-    <div class="club-grid" id="archivedClubGrid"></div>
+    <h2 id="welcome">Welcome to Treasurery</h2>
+
+    <p>
+      Manage your clubs, organize finances and
+      collaborate with your school community.
+    </p>
 
   </div>
+
+  <nav class="tabs" id="tabs">
+
+    <button class="tab active" data-page="clubs">
+      My Clubs
+    </button>
+
+    <button class="tab" data-page="requests">
+      School Requests
+    </button>
+
+    <button class="tab" data-page="schools" id="schoolTab" hidden>
+      School Workspace
+    </button>
+
+    <button class="tab" data-page="archived">
+      Archived Clubs
+    </button>
+
+  </nav>
+
+  <div id="content"></div>
 
 </main>
 
-</div>
+<footer>
+  Treasurery V2.0 · Student Financial Management
+</footer>
 
-<!-- CREATE CLUB -->
+<dialog id="modal">
 
-<div class="modal-backdrop" id="createModal">
+  <div class="dialog-head">
 
-<div class="modal">
+    <h3 id="modalTitle">Manage Workspace</h3>
 
-  <div class="modal-head">
-
-    <h2>Create Club</h2>
-
-    <button class="close-btn" onclick="closeCreateModal()">
-      ×
-    </button>
+    <button type="button" onclick="closeModal()">×</button>
 
   </div>
 
-  <div id="createMessage" class="message"></div>
+  <form id="modalForm">
 
-  <form id="createClubForm">
+    <div id="modalError"></div>
 
-    <div class="field">
-      <label>Club Name</label>
+    <div class="form-grid" id="modalFields"></div>
 
-      <input
-        id="createClubName"
-        type="text"
-        placeholder="Example: Senior Class"
-        required
-      >
-    </div>
+    <div class="actions" style="justify-content:flex-end">
 
-    <div class="field">
-      <label>Sponsor Name</label>
-
-      <input
-        id="createSponsorName"
-        type="text"
-        placeholder="Optional"
-      >
-    </div>
-
-    <div class="field">
-      <label>Club Logo</label>
-
-      <input
-        id="createClubLogo"
-        type="file"
-        accept="image/png,image/jpeg,image/webp"
-      >
-
-      <div class="field-help">
-        Optional. PNG, JPG, or WEBP.
-      </div>
-    </div>
-
-    <div class="modal-actions">
-
-      <button
-        type="button"
-        class="secondary"
-        onclick="closeCreateModal()"
-      >
+      <button type="button" onclick="closeModal()">
         Cancel
       </button>
 
-      <button type="submit" class="primary">
-        Create Club
+      <button class="primary" id="modalSave" type="submit">
+        Continue
       </button>
 
     </div>
 
   </form>
 
-</div>
-</div>
+</dialog>
 
-<!-- JOIN CLUB -->
-
-<div class="modal-backdrop" id="joinModal">
-
-<div class="modal">
-
-  <div class="modal-head">
-
-    <h2>Join Club</h2>
-
-    <button class="close-btn" onclick="closeJoinModal()">
-      ×
-    </button>
-
-  </div>
-
-  <div id="joinMessage" class="message"></div>
-
-  <form id="joinClubForm">
-
-    <div class="field">
-
-      <label>Invite Code</label>
-
-      <input
-        id="joinInviteCode"
-        type="text"
-        placeholder="Enter club invite code"
-        autocomplete="off"
-        required
-      >
-
-      <div class="field-help">
-        Ask your club owner for the invite code.
-      </div>
-
-    </div>
-
-    <div class="modal-actions">
-
-      <button
-        type="button"
-        class="secondary"
-        onclick="closeJoinModal()"
-      >
-        Cancel
-      </button>
-
-      <button type="submit" class="primary">
-        Join Club
-      </button>
-
-    </div>
-
-  </form>
-
-</div>
-</div>
-
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<div id="toast"></div>
 
 <script>
-/* =========================================================
-   MOVING STARFIELD
-   ========================================================= */
+"use strict";
 
-const canvas =
-  document.getElementById("starfield");
-
-const ctx =
-  canvas.getContext("2d");
-
-let stars = [];
-let width = 0;
-let height = 0;
-
-const STAR_DENSITY =
-  0.00014;
-
-function randomBetween(min,max){
-  return Math.random() * (max - min) + min;
-}
-
-function createStar(firstLoad = false){
-
-  const bright =
-    Math.random() < .11;
-
-  return {
-    x:Math.random() * width,
-
-    y:firstLoad
-      ? Math.random() * height
-      : -20,
-
-    size:bright
-      ? randomBetween(1.4,2.7)
-      : randomBetween(.45,1.35),
-
-    speed:randomBetween(.035,.14),
-
-    drift:randomBetween(-.025,.025),
-
-    alpha:randomBetween(.25,.9),
-
-    twinkle:randomBetween(.006,.022),
-
-    twinkleDirection:
-      Math.random() > .5
-        ? 1
-        : -1,
-
-    bright,
-
-    tint:Math.random()
-  };
-}
-
-function resizeStars(){
-
-  const ratio =
-    Math.min(
-      window.devicePixelRatio || 1,
-      2
-    );
-
-  width =
-    window.innerWidth;
-
-  height =
-    window.innerHeight;
-
-  canvas.width =
-    width * ratio;
-
-  canvas.height =
-    height * ratio;
-
-  canvas.style.width =
-    width + "px";
-
-  canvas.style.height =
-    height + "px";
-
-  ctx.setTransform(
-    ratio,
-    0,
-    0,
-    ratio,
-    0,
-    0
-  );
-
-  const count =
-    Math.max(
-      75,
-      Math.floor(
-        width *
-        height *
-        STAR_DENSITY
-      )
-    );
-
-  stars =
-    Array.from(
-      {
-        length:Math.min(
-          count,
-          260
-        )
-      },
-      () => createStar(true)
-    );
-}
-
-function drawStar(star){
-
-  let color;
-
-  if(star.tint < .12){
-    color =
-      `rgba(244,216,143,${star.alpha})`;
-  }
-  else if(star.tint < .27){
-    color =
-      `rgba(170,191,255,${star.alpha})`;
-  }
-  else{
-    color =
-      `rgba(245,248,255,${star.alpha})`;
-  }
-
-  if(star.bright){
-
-    const glow =
-      ctx.createRadialGradient(
-        star.x,
-        star.y,
-        0,
-        star.x,
-        star.y,
-        star.size * 4.6
-      );
-
-    glow.addColorStop(0,color);
-
-    glow.addColorStop(
-      .18,
-      `rgba(225,235,255,${star.alpha * .65})`
-    );
-
-    glow.addColorStop(
-      1,
-      "rgba(255,255,255,0)"
-    );
-
-    ctx.beginPath();
-
-    ctx.fillStyle =
-      glow;
-
-    ctx.arc(
-      star.x,
-      star.y,
-      star.size * 4.6,
-      0,
-      Math.PI * 2
-    );
-
-    ctx.fill();
-  }
-
-  ctx.beginPath();
-
-  ctx.fillStyle =
-    color;
-
-  ctx.arc(
-    star.x,
-    star.y,
-    star.size,
-    0,
-    Math.PI * 2
-  );
-
-  ctx.fill();
-}
-
-function animateStars(){
-
-  ctx.clearRect(
-    0,
-    0,
-    width,
-    height
-  );
-
-  stars.forEach(
-    star => {
-
-      star.y += star.speed;
-      star.x += star.drift;
-
-      star.alpha +=
-        star.twinkle *
-        star.twinkleDirection;
-
-      if(star.alpha >= .95){
-        star.alpha = .95;
-        star.twinkleDirection = -1;
-      }
-
-      if(star.alpha <= .18){
-        star.alpha = .18;
-        star.twinkleDirection = 1;
-      }
-
-      if(star.y > height + 25){
-        Object.assign(
-          star,
-          createStar(false)
-        );
-      }
-
-      if(star.x < -20){
-        star.x = width + 20;
-      }
-
-      if(star.x > width + 20){
-        star.x = -20;
-      }
-
-      drawStar(star);
-    }
-  );
-
-  requestAnimationFrame(
-    animateStars
-  );
-}
-
-window.addEventListener(
-  "resize",
-  resizeStars
-);
-
-resizeStars();
-animateStars();
-
-/* =========================================================
-   SUPABASE
-   ========================================================= */
+/* ==========================================
+   SUPABASE CONNECTION
+   ========================================== */
 
 const SUPABASE_URL =
   "https://pnynheaaybivlexidgka.supabase.co";
@@ -1061,808 +707,3273 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
   "sb_publishable_qP03WN5DLUAUAQiMI0Gbzw_fLwXJzCH";
 
-const supabaseClient =
-  window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+const $=id=>document.getElementById(id);
 
-let currentUser = null;
-let memberships = [];
-let clubs = [];
+let api;
+let user;
+let profile;
 
-/* =========================================================
-   HELPERS
-   ========================================================= */
+let page="clubs";
+let selectedSchool=null;
+let schoolSearch="";
+let clubSearch="";
+let requestFilter="pending";
+
+let toastTimer;
+
+let db={
+  clubs:[],
+  memberships:[],
+  schools:[],
+  schoolMemberships:[],
+  requests:[],
+  packages:[],
+  schoolStaff:[],
+  staffProfiles:[]
+};
+
+/* ==========================================
+   ANIMATED STAR BACKGROUND
+   ========================================== */
+
+const canvas=$("stars");
+const ctx=canvas.getContext("2d");
+
+let stars=[];
+let width=0;
+let height=0;
+
+const reducedMotion=window.matchMedia(
+  "(prefers-reduced-motion: reduce)"
+).matches;
+
+function resizeStars(){
+
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+
+  width=window.innerWidth;
+  height=window.innerHeight;
+
+  canvas.width=width*dpr;
+  canvas.height=height*dpr;
+
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  stars=Array.from({
+    length:Math.min(160,Math.floor(width*height/6500))
+  },()=>({
+
+    x:Math.random()*width,
+    y:Math.random()*height,
+    r:.3+Math.random()*1.2,
+    alpha:.2+Math.random()*.65,
+    speed:.05+Math.random()*.12,
+    phase:Math.random()*Math.PI*2,
+    gold:Math.random()<.12
+
+  }));
+}
+
+function drawStars(time=0){
+
+  ctx.clearRect(0,0,width,height);
+
+  stars.forEach(s=>{
+
+    const opacity=reducedMotion
+      ?s.alpha
+      :Math.max(
+        .05,
+        s.alpha*(.7+.3*Math.sin(time/1300+s.phase))
+      );
+
+    ctx.beginPath();
+
+    ctx.fillStyle=s.gold
+      ?`rgba(212,175,55,${opacity})`
+      :`rgba(225,235,255,${opacity})`;
+
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+
+    ctx.fill();
+
+    if(!reducedMotion){
+
+      s.y-=s.speed;
+
+      if(s.y<0)s.y=height;
+    }
+  });
+
+  if(!reducedMotion){
+    requestAnimationFrame(drawStars);
+  }
+}
+
+resizeStars();
+
+requestAnimationFrame(drawStars);
+
+window.addEventListener("resize",()=>{
+
+  resizeStars();
+
+  if(reducedMotion)drawStars();
+});
+
+/* ==========================================
+   GENERAL HELPERS
+   ========================================== */
+
+function num(value){
+
+  const n=Number(value);
+
+  return Number.isFinite(n)?n:0;
+}
+
+function money(value){
+
+  return num(value).toLocaleString("en-US",{
+    style:"currency",
+    currency:"USD"
+  });
+}
 
 function esc(value){
 
-  const div =
-    document.createElement("div");
-
-  div.textContent =
-    value ?? "";
-
-  return div.innerHTML;
+  return String(value??"").replace(
+    /[&<>"']/g,
+    c=>({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    })[c]
+  );
 }
 
-function initials(name){
+function validId(value){
 
-  return String(name || "T")
-    .split(/\s+/)
-    .slice(0,2)
-    .map(
-      word =>
-        word.charAt(0).toUpperCase()
-    )
-    .join("");
+  return typeof value==="string"&&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
+function safeId(value){
+
+  if(!validId(value)){
+    throw new Error("Invalid record ID.");
+  }
+
+  return value;
+}
+
+function check(result){
+
+  if(result.error){
+    throw new Error(result.error.message);
+  }
+
+  return result.data;
+}
+
+function today(){
+
+  const d=new Date();
+
+  return [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,"0"),
+    String(d.getDate()).padStart(2,"0")
+  ].join("-");
+}
+
+function dateText(value){
+
+  if(!value)return "—";
+
+  const d=new Date(
+    String(value).slice(0,10)+"T00:00:00"
+  );
+
+  return Number.isNaN(d.getTime())
+    ?esc(value)
+    :d.toLocaleDateString("en-US",{
+      month:"short",
+      day:"numeric",
+      year:"numeric"
+    });
+}
+
+function titleCase(value){
+
+  return String(value||"")
+    .replaceAll("_"," ")
+    .replace(/\b\w/g,c=>c.toUpperCase());
+}
+
+function requiredName(value){
+
+  const text=String(value||"").trim();
+
+  if(!text){
+    throw new Error("Enter a name.");
+  }
+
+  return text;
+}
+
+function find(collection,id){
+
+  return db[collection].find(x=>x.id===id);
+}
+
+function myMembership(clubId){
+
+  return db.memberships.find(
+    m=>m.club_id===clubId
+  );
+}
+
+function mySchoolMembership(schoolId){
+
+  return db.schoolMemberships.find(
+    m=>m.school_id===schoolId
+  );
+}
+
+function schoolRole(schoolId){
+
+  return mySchoolMembership(schoolId)?.role||"";
+}
+
+function canApprove(schoolId){
+
+  return [
+    "school_admin","sga_sponsor"
+  ].includes(schoolRole(schoolId));
+}
+
+function canViewFinances(schoolId){
+
+  return [
+    "school_admin","bookkeeper"
+  ].includes(schoolRole(schoolId));
 }
 
 function roleLabel(member){
 
+  if(!member)return "School staff";
+
+  const role=member.role==="custom"
+    ?member.custom_role_name||"Custom"
+    :titleCase(member.role||"unassigned");
+
   if(member.is_owner){
-    return "Owner";
+
+    return member.role==="unassigned"
+      ?"Owner"
+      :"Owner · "+role;
   }
 
-  const roles = {
-    sponsor:"Sponsor",
-    treasurer:"Treasurer",
-    president:"President",
-    vice_president:"Vice President",
-    secretary:"Secretary",
-    historian:"Historian",
-    unassigned:"Position Not Assigned",
-    other_officer:"Position Not Assigned"
+  return role;
+}
+
+function schoolRoleLabel(role){
+
+  return {
+    school_admin:"School Administrator",
+    bookkeeper:"Bookkeeper",
+    sga_sponsor:"SGA Sponsor"
+  }[role]||"School Staff";
+}
+
+function safeImage(value){
+
+  if(!value)return "";
+
+  try{
+
+    const url=new URL(value);
+
+    return url.protocol==="https:"
+      ?url.href:"";
+
+  }
+  catch{
+
+    return "";
+  }
+}
+
+function licenseStatus(school){
+
+  if(school.license_status==="suspended"){
+    return "suspended";
+  }
+
+  if(
+    school.license_end&&
+    school.license_end<today()
+  ){
+    return "expired";
+  }
+
+  if(
+    school.license_start&&
+    school.license_start>today()
+  ){
+    return "scheduled";
+  }
+
+  return school.license_status;
+}
+
+function notify(message){
+
+  $("toast").textContent=message;
+  $("toast").style.display="block";
+
+  clearTimeout(toastTimer);
+
+  toastTimer=setTimeout(()=>{
+
+    $("toast").style.display="none";
+
+  },3000);
+}
+
+/* ==========================================
+   UI HELPERS
+   ========================================== */
+
+function button(text,action,style=""){
+
+  return `<button
+    class="${style}"
+    onclick="${action}">
+    ${esc(text)}
+  </button>`;
+}
+
+function heading(title,actions=""){
+
+  return `<div class="heading">
+    <h2>${esc(title)}</h2>
+    <div class="actions">${actions}</div>
+  </div>`;
+}
+
+function card(title,body){
+
+  return `<div class="card">
+    <h3>${esc(title)}</h3>
+    ${body}
+  </div>`;
+}
+
+function metric(label,value,sub="",color=""){
+
+  return `<div class="card">
+
+    <div class="metric-label">${esc(label)}</div>
+
+    <div class="metric-value ${color}">${value}</div>
+
+    <div class="small">${esc(sub)}</div>
+
+  </div>`;
+}
+
+function row(label,value){
+
+  return `<div class="summary">
+    <span>${esc(label)}</span>
+    <strong>${value}</strong>
+  </div>`;
+}
+
+function notice(text,type=""){
+
+  return `<div class="notice ${type}">
+    ${esc(text)}
+  </div>`;
+}
+
+function progress(value){
+
+  return `<div class="progress">
+    <div style="width:${
+      Math.max(0,Math.min(100,num(value)))
+    }%"></div>
+  </div>`;
+}
+
+function empty(text){
+
+  return `<div class="empty">
+    <div class="empty-icon">◇</div>
+    ${esc(text)}
+  </div>`;
+}
+
+function table(headers,rows){
+
+  if(!rows.length){
+    return empty("No records available.");
+  }
+
+  return `<div class="table-wrap">
+
+    <table>
+
+      <thead>
+        <tr>
+          ${headers.map(h=>`<th>${esc(h)}</th>`).join("")}
+        </tr>
+      </thead>
+
+      <tbody>
+
+        ${rows.map(r=>`
+          <tr>
+            ${r.map(c=>`<td>${c}</td>`).join("")}
+          </tr>
+        `).join("")}
+
+      </tbody>
+
+    </table>
+
+  </div>`;
+}
+
+function field(label,name,value="",type="text",extra=""){
+
+  return `<div class="field">
+
+    <label for="f-${esc(name)}">
+      ${esc(label)}
+    </label>
+
+    <input
+      id="f-${esc(name)}"
+      name="${esc(name)}"
+      type="${esc(type)}"
+      value="${esc(value)}"
+      ${extra}>
+
+  </div>`;
+}
+
+function selectField(label,name,options,value=""){
+
+  return `<div class="field">
+
+    <label for="f-${esc(name)}">
+      ${esc(label)}
+    </label>
+
+    <select id="f-${esc(name)}" name="${esc(name)}">
+
+      ${options.map(([k,t])=>`
+
+        <option
+          value="${esc(k)}"
+          ${String(k)===String(value)?"selected":""}>
+
+          ${esc(t)}
+
+        </option>
+
+      `).join("")}
+
+    </select>
+
+  </div>`;
+}
+
+function notesField(
+  label="Additional information",
+  name="notes",
+  value=""
+){
+
+  return `<div class="field full">
+
+    <label>${esc(label)}</label>
+
+    <textarea name="${esc(name)}">${
+      esc(value)
+    }</textarea>
+
+  </div>`;
+}
+
+function modal(title,fields,callback,saveLabel="Save"){
+
+  $("modalTitle").textContent=title;
+
+  $("modalFields").innerHTML=fields;
+
+  $("modalError").innerHTML="";
+
+  $("modalSave").textContent=saveLabel;
+
+  $("modalSave").disabled=false;
+
+  $("modalForm").onsubmit=async e=>{
+
+    e.preventDefault();
+
+    const save=$("modalSave");
+
+    if(save.disabled)return;
+
+    save.disabled=true;
+
+    save.textContent="Processing...";
+
+    $("modalError").innerHTML="";
+
+    try{
+
+      const values=Object.fromEntries(
+        new FormData(e.target)
+      );
+
+      await callback(values);
+
+    }
+    catch(error){
+
+      $("modalError").innerHTML=
+        notice(error.message,"error");
+
+    }
+    finally{
+
+      save.disabled=false;
+
+      save.textContent=saveLabel;
+    }
   };
 
-  if(member.role === "custom"){
-    return (
-      member.custom_role_name ||
-      "Custom Position"
+  if(!$("modal").open){
+
+    $("modal").showModal();
+  }
+}
+
+function closeModal(){
+
+  if($("modal").open){
+    $("modal").close();
+  }
+}
+
+async function afterWrite(message){
+
+  closeModal();
+
+  try{
+
+    await loadData();
+
+    if(
+      page==="schools"&&
+      selectedSchool
+    ){
+
+      await loadSchoolStaff(selectedSchool);
+    }
+
+    render();
+
+    notify(message);
+
+  }
+  catch(error){
+
+    alert(
+      "The operation completed, but refreshing "+
+      "failed. Reload the page. "+error.message
     );
   }
+}
 
-  return (
-    roles[member.role] ||
-    "Position Not Assigned"
+/* ==========================================
+   DATABASE LOADING
+   ========================================== */
+
+async function loadData(){
+
+  const results=await Promise.all([
+
+    api.from("clubs")
+      .select("*")
+      .order("created_at",{ascending:false}),
+
+    api.from("club_members")
+      .select("*")
+      .eq("user_id",user.id),
+
+    api.from("schools")
+      .select("*")
+      .order("name"),
+
+    api.from("school_members")
+      .select("*")
+      .eq("user_id",user.id),
+
+    api.from("school_club_requests")
+      .select("*")
+      .order("created_at",{ascending:false}),
+
+    api.from("school_packages")
+      .select("*")
+      .order("club_limit")
+
+  ]);
+
+  const data=results.map(check);
+
+  db.clubs=data[0]||[];
+  db.memberships=data[1]||[];
+  db.schools=data[2]||[];
+  db.schoolMemberships=data[3]||[];
+  db.requests=data[4]||[];
+  db.packages=data[5]||[];
+
+  $("schoolTab").hidden=
+    db.schoolMemberships.length===0;
+
+  if(
+    selectedSchool&&
+    !find("schools",selectedSchool)
+  ){
+
+    selectedSchool=null;
+  }
+
+  if(!db.schoolMemberships.length&&page==="schools"){
+
+    page="clubs";
+  }
+}
+
+async function loadSchoolStaff(schoolId){
+
+  db.schoolStaff=[];
+  db.staffProfiles=[];
+
+  if(schoolRole(schoolId)!=="school_admin"){
+    return;
+  }
+
+  db.schoolStaff=check(
+    await api.from("school_members")
+      .select("*")
+      .eq("school_id",schoolId)
+      .order("created_at")
+  )||[];
+
+  const ids=db.schoolStaff.map(m=>m.user_id);
+
+  if(ids.length){
+
+    db.staffProfiles=check(
+      await api.from("profiles")
+        .select("id,full_name")
+        .in("id",ids)
+    )||[];
+  }
+}
+
+/* ==========================================
+   MY CLUBS
+   ========================================== */
+
+function personalClubs(archived=false){
+
+  return db.clubs.filter(c=>
+
+    Boolean(myMembership(c.id))&&
+
+    Boolean(c.archived_at)===archived
   );
 }
 
-function showMessage(id,message){
+function clubLogo(club){
 
-  const element =
-    document.getElementById(id);
+  const image=safeImage(club.logo_url);
 
-  element.textContent =
-    message;
+  const initial=esc(
+    club.name?.slice(0,1).toUpperCase()||"T"
+  );
 
-  element.classList.add("show");
+  return `<div class="club-logo">
+
+    ${image
+      ?`<img src="${esc(image)}" alt="Club logo"
+         referrerpolicy="no-referrer"
+         onerror="this.replaceWith(
+           document.createTextNode('T')
+         )">`
+      :initial}
+
+  </div>`;
 }
 
-function clearMessage(id){
+function clubCard(club,schoolMode=false){
 
-  const element =
-    document.getElementById(id);
+  const id=safeId(club.id);
 
-  element.textContent = "";
-  element.classList.remove("show");
-}
+  const membership=myMembership(id);
 
-/* =========================================================
-   INITIALIZE
-   ========================================================= */
+  const school=find("schools",club.school_id);
 
-async function initialize(){
+  const hasFinancialAccess=
+    Boolean(membership)||
+    canViewFinances(club.school_id);
 
-  const {
-    data:{session}
-  } =
-    await supabaseClient
-      .auth
-      .getSession();
+  return `<article class="card club-card">
 
-  if(!session){
-    window.location.replace("index.html");
-    return;
-  }
+    <div class="club-top">
 
-  currentUser =
-    session.user;
+      ${clubLogo(club)}
 
-  await loadProfile();
-  await loadClubs();
+      <div class="club-title">
 
-  document
-    .getElementById("loadingScreen")
-    .classList.add("hidden");
-}
+        <h3>${esc(club.name)}</h3>
 
-async function loadProfile(){
+        <span class="badge gold">
+          ${esc(roleLabel(membership))}
+        </span>
 
-  const {data} =
-    await supabaseClient
-      .from("profiles")
-      .select("full_name")
-      .eq("id",currentUser.id)
-      .maybeSingle();
-
-  document
-    .getElementById("userName")
-    .textContent =
-    data?.full_name ||
-    currentUser.email ||
-    "Officer";
-}
-
-async function loadClubs(){
-
-  const {
-    data:memberRows,
-    error
-  } =
-    await supabaseClient
-      .from("club_members")
-      .select(
-        "club_id, role, custom_role_name, permission_level, is_owner, joined_at"
-      )
-      .eq("user_id",currentUser.id);
-
-  if(error){
-    alert(error.message);
-    return;
-  }
-
-  memberships =
-    memberRows || [];
-
-  if(!memberships.length){
-    clubs = [];
-    renderClubs();
-    return;
-  }
-
-  const ids =
-    memberships.map(
-      member =>
-        member.club_id
-    );
-
-  const {
-    data:clubRows,
-    error:clubError
-  } =
-    await supabaseClient
-      .from("clubs")
-      .select("*")
-      .in("id",ids)
-      .order(
-        "created_at",
-        {ascending:false}
-      );
-
-  if(clubError){
-    alert(clubError.message);
-    return;
-  }
-
-  clubs =
-    clubRows || [];
-
-  renderClubs();
-}
-
-/* =========================================================
-   RENDER
-   ========================================================= */
-
-function clubCard(club,archived = false){
-
-  const member =
-    memberships.find(
-      row =>
-        row.club_id === club.id
-    );
-
-  if(!member){
-    return "";
-  }
-
-  const logo =
-    club.logo_url
-      ? `
-        <div class="club-logo">
-          <img src="${esc(club.logo_url)}" alt="">
-        </div>
-      `
-      : `
-        <div class="club-logo">
-          ${esc(initials(club.name))}
-        </div>
-      `;
-
-  return `
-    <article class="club-card ${archived ? "archived-card" : ""}">
-
-      <div class="club-top">
-
-        ${logo}
-
-        <div class="club-title">
-
-          <h3>
-            ${esc(club.name)}
-          </h3>
-
-          <div class="role">
-
-            ${esc(roleLabel(member))}
-
-            ${
-              member.is_owner
-                ? `
-                  <span class="owner-badge">
-                    Owner
-                  </span>
-                `
-                : ""
-            }
-
-          </div>
-
-        </div>
+        ${club.archived_at
+          ?'<span class="badge muted">Archived</span>'
+          :'<span class="badge green">Active</span>'}
 
       </div>
 
-      <div class="club-details">
+    </div>
 
-        <div class="detail">
-          <span>Sponsor</span>
+    ${row(
+      "Sponsor",
+      esc(club.sponsor_name||"Not assigned")
+    )}
 
-          <strong>
-            ${esc(club.sponsor_name || "Not added")}
-          </strong>
-        </div>
+    ${row(
 
-        <div class="detail">
-          <span>Invite Code</span>
+      "Affiliation",
 
-          <strong class="invite-code">
-            ${esc(club.invite_code || "—")}
-          </strong>
-        </div>
+      club.school_id
+        ?esc(school?.name||"School affiliated")
+        :"Independent"
 
-      </div>
+    )}
 
-      ${
-        !archived
-          ? `
-            <div class="card-actions">
+    ${row("Created",dateText(club.created_at))}
 
-              <button
-                class="open-btn"
-                onclick="openClub('${club.id}')"
-              >
-                Open Workspace
-              </button>
+    ${membership?row(
 
-              <button
-                class="copy-btn"
-                onclick="copyInviteCode('${esc(club.invite_code || "")}')"
-              >
-                Copy Code
-              </button>
+      "Invite code",
 
-            </div>
-          `
-          : `
-            <div class="archived-actions">
+      `<span class="gold">
+        ${esc(club.invite_code||"—")}
+      </span>`
 
-              ${
-                member.is_owner
-                  ? `
-                    <button
-                      class="restore-btn"
-                      onclick="restoreClub('${club.id}')"
-                    >
-                      Restore Club
-                    </button>
-                  `
-                  : `
-                    <div style="color:var(--muted);font-size:10px">
-                      The club owner must restore this workspace.
-                    </div>
-                  `
-              }
+    ):""}
 
-            </div>
-          `
+    <div class="club-bottom">
+
+      ${club.archived_at
+
+        ?membership?.is_owner
+
+          ?button(
+            "Restore Club",
+            `restoreClub('${id}')`,
+            "primary"
+          )
+
+          :hasFinancialAccess
+
+            ?button(
+              "View Archived Records",
+              `openClub('${id}')`,
+              "primary"
+            )
+
+            :""
+
+        :hasFinancialAccess
+
+          ?button(
+            schoolMode&&!membership
+              ?"View Club Finances"
+              :"Open Club",
+            `openClub('${id}')`,
+            "primary"
+          )
+
+          :'<p>Club registration and approval access only.</p>'
+
       }
 
-    </article>
-  `;
-}
+      <div class="actions" style="margin-top:10px">
 
-function renderClubs(){
+        ${membership?.is_owner&&!club.archived_at
+          ?button(
+            "Edit Details",
+            `editClubModal('${id}')`
+          )
+          :""}
 
-  const active =
-    clubs.filter(
-      club =>
-        !club.archived_at
-    );
+        ${membership?.is_owner&&
+          !club.archived_at&&
+          !club.school_id
 
-  const archived =
-    clubs.filter(
-      club =>
-        club.archived_at
-    );
+          ?button(
+            "Connect to School",
+            `schoolRequestModal('${id}')`
+          )
 
-  const activeGrid =
-    document.getElementById("activeClubGrid");
+          :""}
 
-  const archivedGrid =
-    document.getElementById("archivedClubGrid");
+        ${membership&&club.invite_code
+          ?button(
+            "Copy Invite",
+            `copyClubCode('${id}')`
+          )
+          :""}
 
-  if(active.length){
+        ${membership?.is_owner&&!club.archived_at
+          ?button(
+            "Archive",
+            `archiveClub('${id}')`
+          )
+          :""}
 
-    activeGrid.innerHTML =
-      active.map(
-        club =>
-          clubCard(club,false)
-      ).join("");
+        ${membership&&!membership.is_owner&&!schoolMode
+          ?button(
+            "Leave",
+            `leaveClub('${id}')`,
+            "danger"
+          )
+          :""}
 
-  }
-  else{
+        ${membership?.is_owner&&club.archived_at
+          ?button(
+            "Delete",
+            `deleteClub('${id}')`,
+            "danger"
+          )
+          :""}
 
-    activeGrid.innerHTML = `
-      <div class="empty">
-        <h3>No clubs yet</h3>
-        Create a club or join one using an invite code.
       </div>
-    `;
-  }
 
-  if(archived.length){
+    </div>
 
-    document
-      .getElementById("archivedSection")
-      .classList.remove("hidden");
-
-    archivedGrid.innerHTML =
-      archived.map(
-        club =>
-          clubCard(club,true)
-      ).join("");
-
-  }
-  else{
-
-    document
-      .getElementById("archivedSection")
-      .classList.add("hidden");
-  }
+  </article>`;
 }
 
-/* =========================================================
-   OPEN / COPY
-   ========================================================= */
+function filteredPersonalClubs(archived=false){
+
+  return personalClubs(archived).filter(c=>
+
+    c.name.toLowerCase()
+      .includes(clubSearch.toLowerCase())
+  );
+}
+
+function clubsPage(){
+
+  const active=personalClubs(false);
+
+  const archived=personalClubs(true);
+
+  const schoolClubs=active.filter(c=>c.school_id);
+
+  const pending=db.requests.filter(r=>
+    r.requested_by===user.id&&r.status==="pending"
+  );
+
+  return heading(
+
+    "My Clubs",
+
+    button("Join Club","joinClubModal()")+
+
+    button("Create Club","createClubModal()","primary")
+
+  )+
+
+  `<div class="metrics">
+
+    ${metric("Active Clubs",active.length)}
+
+    ${metric("School Clubs",schoolClubs.length)}
+
+    ${metric("Pending Requests",pending.length)}
+
+    ${metric("Archived Clubs",archived.length)}
+
+  </div>
+
+  <div class="card">
+
+    <div class="heading" style="margin:0">
+
+      <div>
+
+        <h3 style="margin:0">
+          Connect with your school
+        </h3>
+
+        <p style="margin:6px 0 0">
+
+          Request a school-affiliated club using
+          the code provided by your school.
+
+        </p>
+
+      </div>
+
+      ${button(
+        "Request School Club",
+        "schoolRequestModal()",
+        "primary"
+      )}
+
+    </div>
+
+  </div>
+
+  <div class="actions" style="margin-bottom:18px">
+
+    <input
+      id="clubSearch"
+      placeholder="Search your clubs..."
+      value="${esc(clubSearch)}"
+      style="max-width:320px">
+
+  </div>
+
+  <div class="club-grid" id="clubResults">
+
+    ${filteredPersonalClubs()
+      .map(c=>clubCard(c)).join("")||
+
+      card(
+        "Your Clubs",
+        empty("Create or join a club to get started.")
+      )}
+
+  </div>`;
+}
+
+function archivedPage(){
+
+  return heading("Archived Clubs")+
+
+  notice(
+    "Archived clubs retain their records. "+
+    "Club owners can restore them when needed."
+  )+
+
+  `<div class="club-grid">
+
+    ${personalClubs(true)
+      .map(c=>clubCard(c)).join("")||
+
+      card(
+        "Archived Clubs",
+        empty("You do not have any archived clubs.")
+      )}
+
+  </div>`;
+}
 
 function openClub(id){
 
-  sessionStorage.setItem(
-    "selectedClubId",
-    id
-  );
+  const club=find("clubs",safeId(id));
 
-  window.location.href =
-    "app.html";
-}
+  if(!club)return;
 
-async function copyInviteCode(code){
+  if(
+    !myMembership(id)&&
+    !canViewFinances(club.school_id)
+  ){
 
-  if(!code){
-    return;
-  }
-
-  await navigator
-    .clipboard
-    .writeText(code);
-
-  alert("Invite code copied!");
-}
-
-/* =========================================================
-   CREATE CLUB
-   ========================================================= */
-
-function openCreateModal(){
-
-  clearMessage("createMessage");
-
-  document
-    .getElementById("createModal")
-    .classList.add("show");
-}
-
-function closeCreateModal(){
-
-  document
-    .getElementById("createModal")
-    .classList.remove("show");
-
-  document
-    .getElementById("createClubForm")
-    .reset();
-}
-
-async function uploadLogo(clubId,file){
-
-  if(!file){
-    return null;
-  }
-
-  const safeName =
-    file.name.replace(
-      /[^a-zA-Z0-9._-]/g,
-      "-"
+    return alert(
+      "You do not have financial access to this club."
     );
+  }
 
-  const path =
-    `${clubId}/${Date.now()}-${safeName}`;
+  sessionStorage.setItem("selectedClubId",id);
 
-  const {error} =
-    await supabaseClient
-      .storage
-      .from("club-logos")
-      .upload(
-        path,
-        file
+  location.href="app.html";
+}
+
+/* ==========================================
+   CREATE AND JOIN CLUBS
+   ========================================== */
+
+function createClubModal(){
+
+  modal(
+
+    "Create Independent Club",
+
+    `<div class="full">
+
+      ${notice(
+        "Independent clubs are not connected to a "+
+        "school license. You can request school "+
+        "affiliation later."
+      )}
+
+    </div>`+
+
+    field(
+      "Club name","name","","text",
+      'maxlength="120" required'
+    )+
+
+    field(
+      "Sponsor name (optional)","sponsor_name"
+    )+
+
+    field(
+      "School display name (optional)","school_name"
+    )+
+
+    `<div class="field full">
+
+      <label>Club logo (optional)</label>
+
+      <input type="file" id="newLogo"
+        accept="image/png,image/jpeg,image/webp">
+
+      <p>PNG, JPG or WebP, maximum 2 MB.</p>
+
+    </div>`,
+
+    async v=>{
+
+      const file=$("newLogo").files[0];
+
+      if(file)validateLogo(file);
+
+      const id=check(
+        await api.rpc("create_club",{
+          club_name:requiredName(v.name)
+        })
       );
 
-  if(error){
-    throw error;
-  }
-
-  const {data} =
-    supabaseClient
-      .storage
-      .from("club-logos")
-      .getPublicUrl(path);
-
-  return data.publicUrl;
-}
-
-document
-  .getElementById("createClubForm")
-  .addEventListener(
-    "submit",
-    async event => {
-
-      event.preventDefault();
-
-      clearMessage("createMessage");
-
-      const name =
-        document
-          .getElementById("createClubName")
-          .value
-          .trim();
-
-      const sponsor =
-        document
-          .getElementById("createSponsorName")
-          .value
-          .trim();
-
-      const logoFile =
-        document
-          .getElementById("createClubLogo")
-          .files?.[0];
+      safeId(id);
 
       try{
 
-        const {
-          data,
-          error
-        } =
-          await supabaseClient
-            .rpc(
-              "create_club",
-              {
-                club_name:name
-              }
-            );
+        const updates={
 
-        if(error){
-          throw error;
-        }
+          sponsor_name:v.sponsor_name.trim()||null,
 
-        let newClubId = null;
+          school_name:v.school_name.trim()||null
 
-        if(typeof data === "string"){
-          newClubId = data;
-        }
-        else if(Array.isArray(data) && data.length){
-          newClubId =
-            data[0]?.id ||
-            data[0]?.club_id ||
-            data[0];
-        }
-        else if(data && typeof data === "object"){
-          newClubId =
-            data.id ||
-            data.club_id;
-        }
+        };
 
-        if(!newClubId){
+        if(file){
 
-          const {
-            data:newest
-          } =
-            await supabaseClient
-              .from("clubs")
-              .select("id")
-              .eq("created_by",currentUser.id)
-              .eq("name",name)
-              .order(
-                "created_at",
-                {ascending:false}
-              )
-              .limit(1)
-              .maybeSingle();
-
-          newClubId =
-            newest?.id;
-        }
-
-        if(!newClubId){
-          throw new Error(
-            "Club created, but Treasurery could not find the new workspace."
+          updates.logo_url=await uploadLogo(
+            id,file
           );
         }
 
-        let logoUrl =
-          null;
+        check(
 
-        if(logoFile){
-          logoUrl =
-            await uploadLogo(
-              newClubId,
-              logoFile
-            );
-        }
+          await api.from("clubs")
+            .update(updates)
+            .eq("id",id)
+            .select("id")
+            .single()
 
-        const updates = {};
-
-        if(sponsor){
-          updates.sponsor_name =
-            sponsor;
-        }
-
-        if(logoUrl){
-          updates.logo_url =
-            logoUrl;
-        }
-
-        if(Object.keys(updates).length){
-
-          const {
-            error:updateError
-          } =
-            await supabaseClient
-              .from("clubs")
-              .update(updates)
-              .eq("id",newClubId);
-
-          if(updateError){
-            throw updateError;
-          }
-        }
-
-        closeCreateModal();
-
-        await loadClubs();
+        );
 
       }
       catch(error){
 
-        showMessage(
-          "createMessage",
-          error.message
+        alert(
+          "Your club was created, but some optional "+
+          "details could not be saved. Edit them "+
+          "afterward. "+error.message
         );
       }
-    }
+
+      await afterWrite("Club created");
+
+    },
+
+    "Create Club"
+  );
+}
+
+function joinClubModal(){
+
+  modal(
+
+    "Join a Club",
+
+    `<div class="full">
+
+      ${notice(
+        "Enter the invitation code provided by "+
+        "your club's authorized officers."
+      )}
+
+    </div>`+
+
+    field(
+      "Invitation code","invite_code",
+      "","text",'maxlength="40" required'
+    ),
+
+    async v=>{
+
+      check(
+
+        await api.rpc("join_club_by_code",{
+
+          check_invite_code:
+            v.invite_code.trim().toUpperCase()
+
+        })
+
+      );
+
+      await afterWrite("Club joined");
+
+    },
+
+    "Join Club"
+  );
+}
+
+/* ==========================================
+   CLUB LOGO AND DETAILS
+   ========================================== */
+
+function validateLogo(file){
+
+  if(![
+    "image/png","image/jpeg","image/webp"
+  ].includes(file.type)){
+
+    throw new Error("Choose a PNG, JPG or WebP image.");
+  }
+
+  if(file.size>2*1024*1024){
+
+    throw new Error("Logo must be smaller than 2 MB.");
+  }
+}
+
+async function uploadLogo(clubId,file){
+
+  validateLogo(file);
+
+  const extension={
+
+    "image/png":"png",
+    "image/jpeg":"jpg",
+    "image/webp":"webp"
+
+  }[file.type];
+
+  const path=
+    `${safeId(clubId)}/${Date.now()}.${extension}`;
+
+  check(
+
+    await api.storage.from("club-logos")
+      .upload(path,file,{
+
+        contentType:file.type,
+
+        upsert:false
+
+      })
+
   );
 
-/* =========================================================
-   JOIN CLUB
-   ========================================================= */
-
-function openJoinModal(){
-
-  clearMessage("joinMessage");
-
-  document
-    .getElementById("joinModal")
-    .classList.add("show");
+  return api.storage
+    .from("club-logos")
+    .getPublicUrl(path).data.publicUrl;
 }
 
-function closeJoinModal(){
+function editClubModal(id){
 
-  document
-    .getElementById("joinModal")
-    .classList.remove("show");
+  const club=find("clubs",id);
 
-  document
-    .getElementById("joinClubForm")
-    .reset();
-}
+  if(
+    !club||
+    !myMembership(id)?.is_owner||
+    club.archived_at
+  )return;
 
-document
-  .getElementById("joinClubForm")
-  .addEventListener(
-    "submit",
-    async event => {
+  modal(
 
-      event.preventDefault();
+    "Edit Club Details",
 
-      clearMessage("joinMessage");
+    field(
+      "Club name","name",club.name,
+      "text","required"
+    )+
 
-      const code =
-        document
-          .getElementById("joinInviteCode")
-          .value
-          .trim();
+    field(
+      "Sponsor name","sponsor_name",
+      club.sponsor_name||""
+    )+
 
-      const {
-        error
-      } =
-        await supabaseClient
-          .rpc(
-            "join_club_by_code",
-            {
-              check_invite_code:code
-            }
-          );
+    field(
+      "School display name","school_name",
+      club.school_name||""
+    )+
 
-      if(error){
+    `<div class="field full">
 
-        showMessage(
-          "joinMessage",
-          error.message
-        );
+      <label>Replace club logo</label>
 
-        return;
+      <input
+        type="file"
+        id="editLogo"
+        accept="image/png,image/jpeg,image/webp">
+
+      <p>Leave empty to retain your current logo.</p>
+
+    </div>`,
+
+    async v=>{
+
+      const updates={
+
+        name:requiredName(v.name),
+
+        sponsor_name:v.sponsor_name.trim()||null,
+
+        school_name:v.school_name.trim()||null
+
+      };
+
+      const file=$("editLogo").files[0];
+
+      if(file){
+
+        updates.logo_url=await uploadLogo(id,file);
       }
 
-      closeJoinModal();
+      check(
 
-      await loadClubs();
+        await api.from("clubs")
+          .update(updates)
+          .eq("id",safeId(id))
+          .select("id")
+          .single()
+
+      );
+
+      await afterWrite("Club details updated");
     }
   );
+}
 
-/* =========================================================
-   RESTORE
-   ========================================================= */
+/* ==========================================
+   CLUB LIFECYCLE
+   ========================================== */
+
+async function archiveClub(id){
+
+  if(!myMembership(id)?.is_owner)return;
+
+  if(!confirm(
+    "Archive this club? Its records will be preserved."
+  ))return;
+
+  try{
+
+    check(
+
+      await api.from("clubs")
+        .update({
+
+          archived_at:new Date().toISOString()
+
+        })
+        .eq("id",safeId(id))
+        .select("id")
+        .single()
+
+    );
+
+    await afterWrite("Club archived");
+
+  }
+  catch(error){
+
+    alert(error.message);
+  }
+}
 
 async function restoreClub(id){
 
-  if(
-    !confirm(
-      "Restore this club?"
-    )
-  ){
-    return;
-  }
+  if(!myMembership(id)?.is_owner)return;
 
-  const {
-    error
-  } =
-    await supabaseClient
-      .rpc(
-        "restore_club",
-        {
-          check_club_id:id
-        }
+  try{
+
+    check(
+
+      await api.rpc("restore_club",{
+
+        check_club_id:safeId(id)
+
+      })
+
+    );
+
+    await afterWrite("Club restored");
+
+  }
+  catch(error){
+
+    alert(error.message);
+  }
+}
+
+async function deleteClub(id){
+
+  if(!myMembership(id)?.is_owner)return;
+
+  if(prompt(
+
+    "Permanently delete this club and its records? "+
+    "Type DELETE to confirm."
+
+  )!=="DELETE")return;
+
+  try{
+
+    check(
+
+      await api.rpc("delete_club",{
+
+        check_club_id:safeId(id)
+
+      })
+
+    );
+
+    await afterWrite("Club deleted");
+
+  }
+  catch(error){
+
+    alert(error.message);
+  }
+}
+
+async function leaveClub(id){
+
+  const membership=myMembership(id);
+
+  if(!membership||membership.is_owner)return;
+
+  if(!confirm("Leave this club?"))return;
+
+  try{
+
+    check(
+
+      await api.rpc("leave_club",{
+
+        check_club_id:safeId(id)
+
+      })
+
+    );
+
+    await afterWrite("Club membership removed");
+
+  }
+  catch(error){
+
+    alert(error.message);
+  }
+}
+
+async function copyText(text,message){
+
+  try{
+
+    await navigator.clipboard.writeText(text);
+
+    notify(message);
+
+  }
+  catch{
+
+    prompt("Copy this value:",text);
+  }
+}
+
+function copyClubCode(id){
+
+  if(!myMembership(id))return;
+
+  const club=find("clubs",id);
+
+  if(!club?.invite_code)return;
+
+  return copyText(
+    club.invite_code,
+    "Invitation code copied"
+  );
+}
+
+/* ==========================================
+   SCHOOL CLUB REQUESTS
+   ========================================== */
+
+function schoolRequestModal(existingClubId=null){
+
+  const club=existingClubId
+
+    ?find("clubs",existingClubId)
+
+    :null;
+
+  if(existingClubId&&(
+
+    !club||
+    !myMembership(existingClubId)?.is_owner||
+    club.school_id||
+    club.archived_at
+
+  ))return;
+
+  modal(
+
+    club
+      ?"Connect Existing Club to School"
+      :"Request New School Club",
+
+    `<div class="full">
+
+      ${notice(
+
+        club
+
+          ?"Affiliation retains your current club "+
+           "records. Authorized school administrators "+
+           "and bookkeepers will receive access to "+
+           "the club's financial information."
+
+          :"Your request must be approved by "+
+           "authorized school staff before the "+
+           "school-affiliated club is created."
+
+      )}
+
+    </div>`+
+
+    field(
+      "School code","school_code",
+      "","text",'maxlength="40" required'
+    )+
+
+    (club
+
+      ?`<div class="field">
+
+        <label>Existing club</label>
+
+        <input value="${esc(club.name)}" readonly>
+
+      </div>`
+
+      :field(
+        "Requested club name","name",
+        "","text","required"
+      )+
+
+      field(
+        "Sponsor name","sponsor_name"
+      )
+
+    )+
+
+    notesField(
+      "Club description / reason for request",
+      "description"
+    ),
+
+    async v=>{
+
+      check(
+
+        await api.rpc("request_school_club",{
+
+          check_school_code:
+            v.school_code.trim().toUpperCase(),
+
+          new_club_name:
+            club?club.name:requiredName(v.name),
+
+          new_sponsor_name:
+            club
+              ?club.sponsor_name||null
+              :v.sponsor_name.trim()||null,
+
+          new_description:
+            v.description.trim()||null,
+
+          link_existing_club_id:
+            club?safeId(club.id):null
+
+        })
+
       );
 
-  if(error){
+      page="requests";
+
+      await afterWrite("School club request submitted");
+
+    },
+
+    "Submit Request"
+  );
+}
+
+function requestStatusColor(status){
+
+  return {
+
+    pending:"gold",
+    approved:"green",
+    rejected:"red"
+
+  }[status]||"muted";
+}
+
+function requestCard(request){
+
+  const school=find("schools",request.school_id);
+
+  return `<div class="card">
+
+    <div class="heading" style="margin-bottom:10px">
+
+      <h3 style="margin:0">
+        ${esc(request.club_name)}
+      </h3>
+
+      <span class="badge ${
+        requestStatusColor(request.status)
+      }">
+
+        ${esc(titleCase(request.status))}
+
+      </span>
+
+    </div>
+
+    ${row(
+      "Request type",
+      request.existing_club_id
+        ?"Existing club affiliation"
+        :"New club"
+    )}
+
+    ${row(
+      "School",
+      esc(school?.name||"Requested school")
+    )}
+
+    ${row(
+      "Sponsor",
+      esc(request.sponsor_name||"Not specified")
+    )}
+
+    ${row(
+      "Submitted",
+      dateText(request.created_at)
+    )}
+
+    ${request.reviewed_at?row(
+      "Reviewed",
+      dateText(request.reviewed_at)
+    ):""}
+
+    ${request.description
+      ?`<p>${esc(request.description)}</p>`
+      :""}
+
+    ${request.review_notes
+      ?notice(
+        "School response: "+request.review_notes
+      )
+      :""}
+
+    ${request.status==="approved"&&
+      request.approved_club_id&&
+      find("clubs",request.approved_club_id)
+
+      ?button(
+        "Open Approved Club",
+        `openClub('${safeId(request.approved_club_id)}')`,
+        "primary"
+      )
+
+      :""}
+
+  </div>`;
+}
+
+function requestsPage(){
+
+  const requests=db.requests.filter(
+    r=>r.requested_by===user.id
+  );
+
+  return heading(
+
+    "My School Requests",
+
+    button(
+      "+ New School Request",
+      "schoolRequestModal()",
+      "primary"
+    )
+
+  )+
+
+  `<div class="metrics">
+
+    ${metric(
+      "Total Requests",
+      requests.length
+    )}
+
+    ${metric(
+      "Pending",
+      requests.filter(r=>r.status==="pending").length,
+      "Awaiting school approval",
+      "gold"
+    )}
+
+    ${metric(
+      "Approved",
+      requests.filter(r=>r.status==="approved").length,
+      "",
+      "green"
+    )}
+
+    ${metric(
+      "Rejected",
+      requests.filter(r=>r.status==="rejected").length,
+      "",
+      "red"
+    )}
+
+  </div>
+
+  <div class="grid2">
+
+    ${requests.map(requestCard).join("")||
+
+      card(
+        "School Requests",
+        empty("You have not submitted any school requests.")
+      )}
+
+  </div>`;
+}
+
+/* ==========================================
+   SCHOOL WORKSPACE
+   ========================================== */
+
+function schoolSelectionPage(){
+
+  return heading("School Workspaces")+
+
+  notice(
+
+    "School workspaces are available only to "+
+    "authorized school staff. Your access is "+
+    "determined by your assigned school role."
+
+  )+
+
+  `<div class="grid2">
+
+    ${db.schools.map(s=>{
+
+      const id=safeId(s.id);
+
+      const status=licenseStatus(s);
+
+      const used=db.clubs.filter(
+        c=>c.school_id===id
+      ).length;
+
+      const capacity=
+        num(s.club_limit)+num(s.additional_clubs);
+
+      return `<div class="card">
+
+        <h3>${esc(s.name)}</h3>
+
+        <p>${esc(s.district_name||"School workspace")}</p>
+
+        <span class="badge gold">
+
+          ${esc(
+            schoolRoleLabel(schoolRole(id))
+          )}
+
+        </span>
+
+        ${row(
+          "License",
+          esc(titleCase(status))
+        )}
+
+        ${row(
+          "Licensed clubs",
+          `${used} / ${capacity}`
+        )}
+
+        ${progress(
+          capacity?used/capacity*100:0
+        )}
+
+        <div class="actions">
+
+          ${button(
+            "Open School Workspace",
+            `openSchool('${id}')`,
+            "primary"
+          )}
+
+        </div>
+
+      </div>`;
+
+    }).join("")||
+
+    card(
+      "School Workspace",
+      empty("No authorized school workspaces found.")
+    )}
+
+  </div>`;
+}
+
+async function openSchool(id){
+
+  if(!mySchoolMembership(id))return;
+
+  selectedSchool=safeId(id);
+
+  page="schools";
+
+  schoolSearch="";
+
+  requestFilter="pending";
+
+  render();
+
+  try{
+
+    await loadSchoolStaff(id);
+
+    if(selectedSchool===id&&page==="schools"){
+
+      render();
+    }
+
+  }
+  catch(error){
+
+    notify("Could not load school staff.");
+
+    console.error(error);
+  }
+}
+
+function backToSchools(){
+
+  selectedSchool=null;
+
+  db.schoolStaff=[];
+
+  db.staffProfiles=[];
+
+  render();
+}
+
+function copySchoolCode(id){
+
+  if(!canApprove(id))return;
+
+  const school=find("schools",id);
+
+  if(!school?.school_code)return;
+
+  return copyText(
+    school.school_code,
+    "School code copied"
+  );
+}
+
+function schoolPage(){
+
+  const school=find("schools",selectedSchool);
+
+  if(!school){
+
+    return schoolSelectionPage();
+  }
+
+  const id=safeId(school.id);
+
+  const role=schoolRole(id);
+
+  const clubs=db.clubs.filter(
+    c=>c.school_id===id
+  );
+
+  const active=clubs.filter(c=>!c.archived_at);
+
+  const requests=db.requests.filter(
+    r=>r.school_id===id
+  );
+
+  const pending=requests.filter(
+    r=>r.status==="pending"
+  );
+
+  const capacity=
+
+    num(school.club_limit)+
+
+    num(school.additional_clubs);
+
+  const used=clubs.length;
+
+  const remaining=Math.max(
+    0,capacity-used
+  );
+
+  const status=licenseStatus(school);
+
+  const plan=find("packages",school.package_id);
+
+  const licenseColor=[
+
+    "pilot","active"
+
+  ].includes(status)?"green":"red";
+
+  return heading(
+
+    school.name,
+
+    button("← All Schools","backToSchools()")+
+
+    button("Refresh","refreshSchool()")
+
+  )+
+
+  `<div class="card">
+
+    <span class="eyebrow">
+      ${esc(schoolRoleLabel(role))}
+    </span>
+
+    <h2 style="font-size:24px">
+      ${esc(school.name)}
+    </h2>
+
+    <p>${esc(school.district_name||"School workspace")}</p>
+
+    <span class="badge ${licenseColor}">
+
+      ${esc(titleCase(status))} License
+
+    </span>
+
+    ${canViewFinances(id)
+      ?'<span class="badge blue">Financial oversight</span>'
+      :""}
+
+    ${canApprove(id)
+      ?'<span class="badge gold">Club approvals</span>'
+      :""}
+
+  </div>
+
+  <div class="metrics">
+
+    ${metric(
+      "Affiliated Clubs",
+      used,
+      "Active and archived"
+    )}
+
+    ${metric(
+      "Active Clubs",
+      active.length
+    )}
+
+    ${metric(
+      "Available Club Slots",
+      remaining,
+      `${capacity} licensed slots`,
+      remaining>0?"green":"gold"
+    )}
+
+    ${metric(
+
+      canApprove(id)?"Pending Requests":"Archived Clubs",
+
+      canApprove(id)
+        ?pending.length
+        :clubs.length-active.length
+
+    )}
+
+  </div>
+
+  <div class="grid2">
+
+    ${card(
+
+      "School License",
+
+      row(
+        "Package",
+        esc(plan?.name||"Custom / Pilot")
+      )+
+
+      row(
+        "License status",
+        `<span class="${licenseColor}">
+          ${esc(titleCase(status))}
+        </span>`
+      )+
+
+      row(
+        "Included club slots",
+        num(school.club_limit)
+      )+
+
+      row(
+        "Additional club slots",
+        num(school.additional_clubs)
+      )+
+
+      row(
+        "License start",
+        dateText(school.license_start)
+      )+
+
+      row(
+        "License expiration",
+        dateText(school.license_end)
+      )+
+
+      row(
+        "Recorded annual price",
+        money(school.annual_price)
+      )+
+
+      row(
+        "Price per additional club",
+        money(school.additional_club_price)
+      )+
+
+      `<p>
+
+        License prices and additional capacity are
+        managed by the Treasurery provider.
+        This page does not process payments.
+
+      </p>`
+
+    )}
+
+    ${card(
+
+      "Club Capacity",
+
+      `<div class="metric-value gold">
+        ${used} / ${capacity}
+      </div>`+
+
+      progress(
+        capacity>0?used/capacity*100:0
+      )+
+
+      row(
+        "Remaining slots",
+        remaining
+      )+
+
+      row(
+        "Archived clubs",
+        clubs.length-active.length
+      )+
+
+      `<p>
+        Archived affiliated clubs count toward
+        the licensed club capacity.
+      </p>`+
+
+      (remaining===0
+
+        ?notice(
+          "Your school has reached its licensed "+
+          "club capacity. Contact the Treasurery "+
+          "provider to request additional slots."
+        )
+
+        :"")+
+
+      (canApprove(id)?`
+
+        <div style="margin-top:22px">
+
+          <div class="metric-label">
+            School Affiliation Code
+          </div>
+
+          <div class="metric-value gold"
+            style="font-size:23px;letter-spacing:2px">
+
+            ${esc(school.school_code)}
+
+          </div>
+
+          <p>
+            Share this code with authorized club
+            representatives requesting affiliation.
+            A code alone does not grant financial access.
+          </p>
+
+          ${button(
+            "Copy School Code",
+            `copySchoolCode('${id}')`
+          )}
+
+        </div>
+
+      `:"")
+
+    )}
+
+  </div>
+
+  ${canApprove(id)
+    ?schoolApprovalPanel(id)
+    :""}
+
+  ${canViewFinances(id)
+    ?schoolFinancePanel(id)
+    :notice(
+      "Your school role allows club registration "+
+      "and approval oversight, not access to "+
+      "club financial records."
+    )}
+
+  <div class="heading" style="margin-top:28px">
+
+    <h2>Affiliated Clubs</h2>
+
+    <input
+      id="schoolSearch"
+      value="${esc(schoolSearch)}"
+      placeholder="Search school clubs..."
+      style="max-width:270px">
+
+  </div>
+
+  <div class="club-grid" id="schoolClubResults">
+
+    ${filteredSchoolClubs(id)
+      .map(c=>clubCard(c,true))
+      .join("")||
+
+      card(
+        "Affiliated Clubs",
+        empty("No clubs match your search.")
+      )}
+
+  </div>
+
+  ${role==="school_admin"
+    ?schoolStaffPanel(id)
+    :""}
+
+  `;
+}
+
+function filteredSchoolClubs(id){
+
+  return db.clubs.filter(c=>
+
+    c.school_id===id&&
+
+    c.name.toLowerCase().includes(
+      schoolSearch.toLowerCase()
+    )
+
+  );
+}
+
+async function refreshSchool(){
+
+  try{
+
+    await loadData();
+
+    if(selectedSchool){
+
+      await loadSchoolStaff(selectedSchool);
+    }
+
+    render();
+
+    notify("School workspace refreshed");
+
+  }
+  catch(error){
+
     alert(error.message);
+  }
+}
+
+/* ==========================================
+   SCHOOL APPROVAL MANAGEMENT
+   ========================================== */
+
+function schoolApprovalPanel(schoolId){
+
+  const requests=db.requests.filter(r=>
+
+    r.school_id===schoolId&&
+
+    (
+      requestFilter==="all"||
+      r.status===requestFilter
+    )
+  );
+
+  return `<div class="card">
+
+    <div class="heading">
+
+      <div>
+
+        <h3 style="margin:0">
+
+          Club Approval Requests
+
+        </h3>
+
+        <p style="margin-bottom:0">
+
+          Review requests from students and
+          existing club owners.
+
+        </p>
+
+      </div>
+
+      <select style="max-width:180px"
+        onchange="requestFilter=this.value;render()">
+
+        ${[
+          "pending","approved","rejected","all"
+        ].map(s=>`
+
+          <option value="${s}"
+            ${requestFilter===s?"selected":""}>
+
+            ${titleCase(s)}
+
+          </option>
+
+        `).join("")}
+
+      </select>
+
+    </div>
+
+    ${requests.length?requests.map(r=>{
+
+      const id=safeId(r.id);
+
+      return `<div class="card">
+
+        <div class="heading" style="margin-bottom:10px">
+
+          <h3 style="margin:0">
+            ${esc(r.club_name)}
+          </h3>
+
+          <span class="badge ${
+            requestStatusColor(r.status)
+          }">
+
+            ${esc(titleCase(r.status))}
+
+          </span>
+
+        </div>
+
+        ${row(
+          "Request type",
+          r.existing_club_id
+            ?"Existing club affiliation"
+            :"New school club"
+        )}
+
+        ${row(
+          "Sponsor",
+          esc(r.sponsor_name||"Not provided")
+        )}
+
+        ${row(
+          "Requested",
+          dateText(r.created_at)
+        )}
+
+        ${r.description
+          ?`<p>${esc(r.description)}</p>`
+          :""}
+
+        ${r.review_notes
+          ?notice("Review notes: "+r.review_notes)
+          :""}
+
+        ${r.status==="pending"
+
+          ?`<div class="actions" style="margin-top:15px">
+
+            ${button(
+              "Approve",
+              `reviewRequestModal('${id}',true)`,
+              "primary"
+            )}
+
+            ${button(
+              "Reject",
+              `reviewRequestModal('${id}',false)`,
+              "danger"
+            )}
+
+          </div>`
+
+          :""
+
+        }
+
+      </div>`;
+
+    }).join("")
+
+    :empty("No requests in this category.")}
+
+  </div>`;
+}
+
+function reviewRequestModal(id,approve){
+
+  const request=find("requests",id);
+
+  if(
+    !request||
+    !canApprove(request.school_id)||
+    request.status!=="pending"
+  )return;
+
+  modal(
+
+    approve?"Approve Club Request":"Reject Club Request",
+
+    `<div class="full">
+
+      <h3>${esc(request.club_name)}</h3>
+
+      ${notice(
+
+        approve
+
+          ?"Approving this request creates or "+
+           "affiliates the club with the school. "+
+           "The database will verify the school's "+
+           "license and remaining capacity."
+
+          :"Rejecting this request prevents the "+
+           "requested school affiliation or "+
+           "club creation."
+
+      )}
+
+    </div>`+
+
+    notesField(
+      "Review notes / explanation",
+      "review_notes"
+    ),
+
+    async v=>{
+
+      check(
+
+        await api.rpc("review_school_club_request",{
+
+          check_request_id:safeId(id),
+
+          approve_request:approve,
+
+          new_review_notes:
+            v.review_notes.trim()||null
+
+        })
+
+      );
+
+      await afterWrite(
+
+        approve
+
+          ?"Club request approved"
+
+          :"Club request rejected"
+
+      );
+    },
+
+    approve?"Approve Request":"Reject Request"
+  );
+}
+
+/* ==========================================
+   SCHOOL FINANCIAL OVERSIGHT
+   ========================================== */
+
+function schoolFinancePanel(schoolId){
+
+  return `<div class="card">
+
+    <h3>School Financial Overview</h3>
+
+    <p>
+
+      View combined recorded revenue, fundraiser
+      costs and net income across affiliated clubs.
+
+    </p>
+
+    ${button(
+
+      "Load Financial Summary",
+
+      `loadFinancialSummary('${safeId(schoolId)}')`,
+
+      "primary"
+
+    )}
+
+    <div id="schoolFinancialSummary"
+      style="margin-top:20px">
+
+      ${empty(
+        "Select Load Financial Summary to view school-wide results."
+      )}
+
+    </div>
+
+  </div>`;
+}
+
+async function fetchFinanceRows(tableName,fields,ids){
+
+  const rows=[];
+
+  const size=500;
+
+  for(let offset=0;;offset+=size){
+
+    const batch=check(
+
+      await api.from(tableName)
+
+        .select(fields)
+
+        .in("club_id",ids)
+
+        .order("id")
+
+        .range(offset,offset+size-1)
+
+    )||[];
+
+    rows.push(...batch);
+
+    if(batch.length<size)break;
+  }
+
+  return rows;
+}
+
+async function loadFinancialSummary(schoolId){
+
+  if(!canViewFinances(schoolId))return;
+
+  const element=$("schoolFinancialSummary");
+
+  if(!element)return;
+
+  element.innerHTML=empty(
+    "Loading school financial information..."
+  );
+
+  const clubs=db.clubs.filter(
+    c=>c.school_id===schoolId
+  );
+
+  const ids=clubs.map(c=>c.id);
+
+  if(!ids.length){
+
+    element.innerHTML=empty(
+      "There are no affiliated clubs yet."
+    );
+
     return;
   }
 
   try{
 
-    await supabaseClient
-      .from("activity_log")
-      .insert({
-        club_id:id,
-        actor_id:currentUser.id,
-        action:"club_restored",
-        details:{}
+    const [fundraisers,income]=await Promise.all([
+
+      fetchFinanceRows(
+
+        "fundraisers",
+
+        "id,club_id,amount_raised,costs",
+
+        ids
+
+      ),
+
+      fetchFinanceRows(
+
+        "club_income",
+
+        "id,club_id,amount",
+
+        ids
+
+      )
+
+    ]);
+
+    const totals=new Map();
+
+    clubs.forEach(c=>{
+
+      totals.set(c.id,{
+
+        club:c,
+
+        fundraiserRevenue:0,
+
+        income:0,
+
+        costs:0
+
       });
+    });
+
+    fundraisers.forEach(f=>{
+
+      const record=totals.get(f.club_id);
+
+      if(record){
+
+        record.fundraiserRevenue+=num(f.amount_raised);
+
+        record.costs+=num(f.costs);
+      }
+    });
+
+    income.forEach(i=>{
+
+      const record=totals.get(i.club_id);
+
+      if(record){
+
+        record.income+=num(i.amount);
+      }
+    });
+
+    const rows=[...totals.values()];
+
+    const revenue=rows.reduce(
+
+      (sum,r)=>sum+r.fundraiserRevenue+r.income,
+
+      0
+
+    );
+
+    const costs=rows.reduce(
+
+      (sum,r)=>sum+r.costs,
+
+      0
+
+    );
+
+    const profit=revenue-costs;
+
+    if(
+
+      selectedSchool!==schoolId||
+
+      page!=="schools"||
+
+      !$("schoolFinancialSummary")
+
+    )return;
+
+    $("schoolFinancialSummary").innerHTML=
+
+      `<div class="metrics">
+
+        ${metric(
+          "Total Revenue",money(revenue),"","gold"
+        )}
+
+        ${metric(
+          "Fundraiser Costs",money(costs)
+        )}
+
+        ${metric(
+          "Net Recorded Income",
+
+          money(profit),
+
+          "",
+
+          profit>=0?"green":"red"
+        )}
+
+        ${metric(
+          "Affiliated Clubs",clubs.length
+        )}
+
+      </div>`+
+
+      table([
+
+        "Club",
+
+        "Fundraising",
+
+        "Additional Income",
+
+        "Costs",
+
+        "Net Income",
+
+        "Access"
+
+      ],rows.map(r=>{
+
+        const net=
+
+          r.fundraiserRevenue+
+
+          r.income-
+
+          r.costs;
+
+        return [
+
+          esc(r.club.name),
+
+          money(r.fundraiserRevenue),
+
+          money(r.income),
+
+          money(r.costs),
+
+          `<span class="${net>=0?"green":"red"}">
+            ${money(net)}
+          </span>`,
+
+          button(
+            "View",
+            `openClub('${safeId(r.club.id)}')`
+          )
+
+        ];
+      }))+
+
+      `<p>
+
+        Includes all recorded years and archived
+        affiliated clubs. Figures represent recorded
+        activity, not verified bank balances.
+        School-level financial access is read-only.
+
+      </p>`;
 
   }
   catch(error){
-    console.warn(error);
-  }
 
-  await loadClubs();
+    if(
+
+      selectedSchool===schoolId&&
+
+      $("schoolFinancialSummary")
+
+    ){
+
+      $("schoolFinancialSummary").innerHTML=
+
+        notice(error.message,"error");
+    }
+  }
 }
 
-/* =========================================================
-   LOGOUT
-   ========================================================= */
+/* ==========================================
+   SCHOOL STAFF MANAGEMENT
+   ========================================== */
 
-document
-  .getElementById("logoutButton")
-  .addEventListener(
-    "click",
-    async () => {
+function staffName(id){
 
-      await supabaseClient
-        .auth
-        .signOut();
+  if(id===user.id){
 
-      sessionStorage.clear();
+    return profile?.full_name||
 
-      window.location.replace(
-        "index.html"
+      user.user_metadata?.full_name||
+
+      "You";
+  }
+
+  return db.staffProfiles.find(
+    p=>p.id===id
+  )?.full_name||"School staff member";
+}
+
+function schoolStaffPanel(schoolId){
+
+  if(schoolRole(schoolId)!=="school_admin"){
+
+    return "";
+  }
+
+  return `<div class="card">
+
+    <div class="heading">
+
+      <h3 style="margin:0">
+        School Staff & Permissions
+      </h3>
+
+      ${button(
+
+        "+ Assign Staff Role",
+
+        `staffModal('${safeId(schoolId)}')`,
+
+        "primary"
+
+      )}
+
+    </div>
+
+    ${notice(
+
+      "School administrators can authorize existing "+
+      "Treasurery accounts. Ask the staff member "+
+      "for their account ID, available under My Account. "+
+      "Verify their identity before granting access."
+
+    )}
+
+    ${table([
+
+      "Staff Member",
+
+      "School Role",
+
+      "Account ID",
+
+      "Assigned",
+
+      "Actions"
+
+    ],db.schoolStaff.map(m=>[
+
+      esc(staffName(m.user_id))+
+
+      (m.user_id===user.id?" (You)":""),
+
+      `<span class="badge gold">
+        ${esc(schoolRoleLabel(m.role))}
+      </span>`,
+
+      `<span class="small">
+        ${esc(m.user_id)}
+      </span>`,
+
+      dateText(m.created_at),
+
+      m.user_id===user.id
+
+        ?"Current account"
+
+        :`<div class="actions">
+
+          ${button(
+
+            "Edit Role",
+
+            `staffModal(
+              '${safeId(schoolId)}',
+              '${safeId(m.user_id)}'
+            )`
+
+          )}
+
+          ${button(
+
+            "Remove",
+
+            `removeStaff(
+              '${safeId(schoolId)}',
+              '${safeId(m.user_id)}'
+            )`,
+
+            "danger"
+
+          )}
+
+        </div>`
+
+    ]))}
+
+    <h3 style="margin-top:25px">
+
+      School Role Guide
+
+    </h3>
+
+    ${row(
+
+      "School Administrator",
+
+      "Finance viewing, approvals, staff management"
+
+    )}
+
+    ${row(
+
+      "Bookkeeper",
+
+      "Read-only school financial oversight"
+
+    )}
+
+    ${row(
+
+      "SGA Sponsor",
+
+      "Club approvals and registration oversight"
+
+    )}
+
+    <p>
+
+      School roles do not automatically grant
+      permission to edit a club's financial records.
+      Club membership permissions remain separate.
+
+    </p>
+
+  </div>`;
+}
+
+function staffModal(schoolId,staffId=null){
+
+  if(schoolRole(schoolId)!=="school_admin")return;
+
+  const existing=db.schoolStaff.find(
+    m=>m.user_id===staffId
+  );
+
+  modal(
+
+    staffId?"Edit School Staff Role":"Authorize School Staff",
+
+    field(
+
+      "Staff account ID",
+
+      "user_id",
+
+      staffId||"",
+
+      "text",
+
+      staffId?"readonly":"required"
+
+    )+
+
+    selectField(
+
+      "School role",
+
+      "role",
+
+      [
+
+        ["school_admin","School Administrator"],
+
+        ["bookkeeper","Bookkeeper"],
+
+        ["sga_sponsor","SGA Sponsor"]
+
+      ],
+
+      existing?.role||"bookkeeper"
+
+    )+
+
+    `<div class="full">
+
+      ${notice(
+
+        "School roles may grant access to financial "+
+        "records across affiliated clubs. Only "+
+        "authorize verified school personnel."
+
+      )}
+
+    </div>`,
+
+    async v=>{
+
+      const target=safeId(v.user_id.trim());
+
+      if(target===user.id){
+
+        throw new Error(
+          "You cannot change your own school role."
+        );
+      }
+
+      if(!confirm(
+
+        "Confirm that this account belongs to "+
+        "an authorized school staff member."
+
+      ))return;
+
+      check(
+
+        await api.rpc("set_school_staff_role",{
+
+          check_school_id:safeId(schoolId),
+
+          check_user_id:target,
+
+          new_role:v.role
+
+        })
+
+      );
+
+      await afterWrite("School staff role saved");
+    },
+
+    "Assign Role"
+  );
+}
+
+async function removeStaff(schoolId,staffId){
+
+  if(schoolRole(schoolId)!=="school_admin")return;
+
+  if(staffId===user.id)return;
+
+  if(!confirm(
+
+    "Remove this person's school-level access? "+
+    "Their separate club memberships will remain."
+
+  ))return;
+
+  try{
+
+    check(
+
+      await api.rpc("remove_school_staff",{
+
+        check_school_id:safeId(schoolId),
+
+        check_user_id:safeId(staffId)
+
+      })
+
+    );
+
+    await afterWrite("School staff access removed");
+
+  }
+  catch(error){
+
+    alert(error.message);
+  }
+}
+
+/* ==========================================
+   ACCOUNT INFORMATION
+   ========================================== */
+
+function accountModal(){
+
+  modal(
+
+    "My Account",
+
+    `<div class="full">
+
+      ${row(
+
+        "Full name",
+
+        esc(
+          profile?.full_name||
+
+          user.user_metadata?.full_name||
+
+          "Not provided"
+        )
+
+      )}
+
+      ${row(
+        "Email",
+        esc(user.email||"")
+      )}
+
+      <div class="field" style="margin-top:20px">
+
+        <label>Your Treasurery Account ID</label>
+
+        <input readonly value="${esc(user.id)}">
+
+      </div>
+
+      <p>
+
+        An authorized school administrator can use
+        this ID to assign your school staff role.
+
+        Your account ID is not your password.
+
+      </p>
+
+      <div class="actions">
+
+        <button type="button" onclick="copyAccountId()">
+
+          Copy Account ID
+
+        </button>
+
+      </div>
+
+    </div>`,
+
+    async()=>closeModal(),
+
+    "Done"
+  );
+}
+
+function copyAccountId(){
+
+  return copyText(
+    user.id,
+    "Account ID copied"
+  );
+}
+
+/* ==========================================
+   NAVIGATION AND RENDERING
+   ========================================== */
+
+function render(){
+
+  const pages={
+
+    clubs:clubsPage,
+
+    requests:requestsPage,
+
+    schools:schoolPage,
+
+    archived:archivedPage
+
+  };
+
+  document.querySelectorAll(".tab").forEach(b=>{
+
+    b.classList.toggle(
+
+      "active",
+
+      b.dataset.page===page
+
+    );
+  });
+
+  $("content").innerHTML=
+
+    (pages[page]||clubsPage)();
+
+  if(page==="clubs"&&$("clubSearch")){
+
+    $("clubSearch").addEventListener("input",e=>{
+
+      clubSearch=e.target.value;
+
+      $("clubResults").innerHTML=
+
+        filteredPersonalClubs()
+
+          .map(c=>clubCard(c))
+
+          .join("")||
+
+        card(
+
+          "Your Clubs",
+
+          empty("No clubs match your search.")
+
+        );
+    });
+  }
+
+  if(
+    page==="schools"&&
+    selectedSchool&&
+    $("schoolSearch")
+  ){
+
+    $("schoolSearch").addEventListener("input",e=>{
+
+      schoolSearch=e.target.value;
+
+      $("schoolClubResults").innerHTML=
+
+        filteredSchoolClubs(selectedSchool)
+
+          .map(c=>clubCard(c,true))
+
+          .join("")||
+
+        card(
+
+          "Affiliated Clubs",
+
+          empty("No clubs match your search.")
+
+        );
+    });
+  }
+}
+
+document.querySelectorAll(".tab").forEach(b=>{
+
+  b.addEventListener("click",()=>{
+
+    if(
+      b.dataset.page==="schools"&&
+      !db.schoolMemberships.length
+    )return;
+
+    page=b.dataset.page;
+
+    selectedSchool=null;
+
+    clubSearch="";
+
+    render();
+
+    window.scrollTo(0,0);
+  });
+});
+
+async function logout(){
+
+  try{
+
+    check(await api.auth.signOut());
+
+    sessionStorage.removeItem("selectedClubId");
+
+    location.replace("index.html");
+
+  }
+  catch(error){
+
+    alert(error.message);
+  }
+}
+
+/* ==========================================
+   INITIALIZATION
+   ========================================== */
+
+async function init(){
+
+  try{
+
+    if(!window.supabase){
+
+      throw new Error(
+        "Supabase failed to load. "+
+        "Check your internet connection."
       );
     }
-  );
 
-/* =========================================================
-   MODAL BACKDROP
-   ========================================================= */
+    api=window.supabase.createClient(
 
-document
-  .getElementById("createModal")
-  .addEventListener(
-    "click",
-    event => {
+      SUPABASE_URL,
 
-      if(event.target.id === "createModal"){
-        closeCreateModal();
-      }
+      SUPABASE_KEY
+
+    );
+
+    const result=await api.auth.getUser();
+
+    if(result.error||!result.data.user){
+
+      location.replace("index.html");
+
+      return;
     }
-  );
 
-document
-  .getElementById("joinModal")
-  .addEventListener(
-    "click",
-    event => {
+    user=result.data.user;
 
-      if(event.target.id === "joinModal"){
-        closeJoinModal();
+    sessionStorage.removeItem("selectedClubId");
+
+    profile=check(
+
+      await api.from("profiles")
+        .select("id,full_name")
+        .eq("id",user.id)
+        .maybeSingle()
+
+    );
+
+    const name=
+
+      profile?.full_name||
+
+      user.user_metadata?.full_name||
+
+      "";
+
+    $("accountName").textContent=
+
+      name||user.email||"My Account";
+
+    $("welcome").textContent=
+
+      name
+
+        ?"Welcome, "+name.split(" ")[0]
+
+        :"Welcome to Treasurery";
+
+    await loadData();
+
+    render();
+
+    $("loading").style.display="none";
+
+    api.auth.onAuthStateChange(event=>{
+
+      if(event==="SIGNED_OUT"){
+
+        sessionStorage.removeItem("selectedClubId");
+
+        location.replace("index.html");
       }
-    }
-  );
+    });
 
-/* GLOBAL */
+  }
+  catch(error){
 
-window.openClub =
-  openClub;
+    $("loading").innerHTML="";
 
-window.copyInviteCode =
-  copyInviteCode;
+    const wrap=document.createElement("div");
 
-window.openCreateModal =
-  openCreateModal;
+    const title=document.createElement("h2");
 
-window.closeCreateModal =
-  closeCreateModal;
+    title.textContent="Unable to load workspace";
 
-window.openJoinModal =
-  openJoinModal;
+    const message=document.createElement("p");
 
-window.closeJoinModal =
-  closeJoinModal;
+    message.textContent=error.message;
 
-window.restoreClub =
-  restoreClub;
+    const retry=document.createElement("button");
 
-initialize();
+    retry.textContent="Try Again";
+
+    retry.onclick=()=>location.reload();
+
+    const back=document.createElement("button");
+
+    back.textContent="Return to Login";
+
+    back.style.marginLeft="10px";
+
+    back.onclick=()=>location.replace("index.html");
+
+    wrap.append(title,message,retry,back);
+
+    $("loading").appendChild(wrap);
+  }
+}
+
+init();
+
 </script>
 
 </body>
