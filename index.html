@@ -1,1617 +1,1024 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080e1b">
 
-<title>Treasurery | Club Finance</title>
+<meta name="description" content="Treasurery helps student organizations manage fundraising, budgets, financial goals and school financial oversight.">
 
-<meta
-  name="description"
-  content="Treasurery is a shared financial management platform built for student organizations and their officers."
->
+<title>Treasurery | Student Financial Management</title>
+
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 
 <style>
 :root{
-  --space:#03050a;
-  --space2:#070b13;
-
-  --card:rgba(10,15,26,.78);
-  --card-border:rgba(255,255,255,.09);
-
-  --text:#f7f5ef;
-  --muted:#9099aa;
-
-  --gold:#d7b15c;
-  --gold2:#f4d88f;
-  --gold3:#997126;
-
-  --green:#68c89a;
-  --red:#ef7079;
+  --bg:#080e1b;
+  --panel:#111c2e;
+  --border:#293549;
+  --gold:#d4af37;
+  --gold-light:#f5dfa0;
+  --text:#edf1f7;
+  --muted:#95a2b6;
+  --green:#51d6a0;
+  --red:#ff7887;
 }
 
 *{
   box-sizing:border-box;
 }
 
-html,
 body{
   margin:0;
-  min-height:100%;
-  background:#03050a;
-}
-
-body{
   min-height:100vh;
-
-  font-family:
-    Inter,
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
-
+  background:radial-gradient(
+    ellipse at top,
+    #182840 0%,
+    #080e1b 48%,
+    #050912 100%
+  );
+  background-attachment:fixed;
+  font-family:Inter,system-ui,-apple-system,
+    BlinkMacSystemFont,"Segoe UI",sans-serif;
   color:var(--text);
-
-  overflow-x:hidden;
 }
 
-/* ---------------- ANIMATED SPACE ---------------- */
-
-#starfield{
+#stars{
   position:fixed;
   inset:0;
-
   width:100%;
   height:100%;
-
-  z-index:0;
-
-  background:
-    radial-gradient(
-      circle at 18% 20%,
-      rgba(43,79,140,.18),
-      transparent 30%
-    ),
-    radial-gradient(
-      circle at 82% 72%,
-      rgba(215,177,92,.08),
-      transparent 30%
-    ),
-    radial-gradient(
-      circle at 55% 45%,
-      rgba(55,78,118,.08),
-      transparent 35%
-    ),
-    linear-gradient(
-      145deg,
-      #020307,
-      #050812 52%,
-      #020306
-    );
-}
-
-.space-glow{
-  position:fixed;
-
-  width:750px;
-  height:750px;
-
-  border-radius:50%;
-
-  filter:blur(120px);
-
   pointer-events:none;
-
   z-index:0;
-
-  opacity:.12;
 }
 
-.glow-one{
-  top:-400px;
-  left:-250px;
-
-  background:#31547f;
-}
-
-.glow-two{
-  right:-350px;
-  bottom:-400px;
-
-  background:#8e6d2c;
-}
-
-/* ---------------- PAGE ---------------- */
-
-.page{
+header,main,footer{
   position:relative;
-
-  z-index:2;
-
-  min-height:100vh;
-
-  display:grid;
-
-  grid-template-columns:
-    minmax(0,1.15fr)
-    minmax(420px,.85fr);
+  z-index:1;
 }
 
-/* ---------------- LEFT SIDE ---------------- */
-
-.brand-side{
-  position:relative;
-
-  min-height:100vh;
-
+header{
+  max-width:1400px;
+  margin:auto;
+  padding:25px 35px;
   display:flex;
-
+  justify-content:space-between;
   align-items:center;
-
-  padding:70px clamp(42px,6vw,100px);
-}
-
-.brand-content{
-  width:min(700px,100%);
+  gap:15px;
 }
 
 .brand{
-  display:flex;
-
-  align-items:center;
-
-  gap:13px;
-
-  margin-bottom:55px;
-}
-
-.logo{
-  width:50px;
-  height:50px;
-
-  display:grid;
-
-  place-items:center;
-
-  border-radius:15px;
-
-  color:#151109;
-
-  font-weight:1000;
-  font-size:21px;
-
-  background:
-    linear-gradient(
-      145deg,
-      #fff0b5,
-      var(--gold),
-      var(--gold3)
-    );
-
-  box-shadow:
-    0 0 30px rgba(215,177,92,.18),
-    inset 0 1px 0 rgba(255,255,255,.45);
-}
-
-.brand-name{
-  font-size:21px;
-
-  font-weight:900;
-
-  letter-spacing:.2px;
-
-  color:#fff5dc;
-}
-
-.hero h1{
-  margin:0;
-
-  max-width:670px;
-
-  font-size:clamp(46px,6vw,80px);
-
-  line-height:.98;
-
-  letter-spacing:-3px;
-
-  font-weight:950;
-}
-
-.hero-gold{
-  background:
-    linear-gradient(
-      90deg,
-      #fff7df,
-      var(--gold2),
-      var(--gold)
-    );
-
+  font-size:28px;
+  font-weight:850;
+  letter-spacing:-1px;
+  background:linear-gradient(
+    135deg,#fff0b6,#c49d2e
+  );
   -webkit-background-clip:text;
   background-clip:text;
-
   color:transparent;
 }
 
+.version{
+  color:var(--muted);
+  font-size:11px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:7px 12px;
+}
+
+main{
+  max-width:1180px;
+  margin:auto;
+  min-height:75vh;
+  padding:45px 30px;
+  display:grid;
+  grid-template-columns:1.2fr 1fr;
+  gap:70px;
+  align-items:center;
+}
+
+.eyebrow{
+  color:var(--gold-light);
+  font-weight:750;
+  font-size:10px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  margin-bottom:18px;
+}
+
+.hero h1{
+  font-size:clamp(37px,5vw,60px);
+  letter-spacing:-2px;
+  line-height:1.12;
+  margin:0 0 22px;
+}
+
+.gold{
+  color:var(--gold-light);
+}
+
 .hero p{
-  max-width:610px;
-
-  margin:28px 0 0;
-
-  color:#a7afbd;
-
-  font-size:clamp(16px,1.5vw,20px);
-
-  line-height:1.65;
+  max-width:550px;
+  line-height:1.8;
+  color:var(--muted);
+  font-size:16px;
 }
 
 .features{
-  margin-top:44px;
-
   display:grid;
-
-  gap:14px;
+  grid-template-columns:1fr 1fr;
+  gap:13px;
+  margin-top:30px;
 }
 
 .feature{
-  display:flex;
-
-  align-items:center;
-
-  gap:12px;
-
-  color:#c6ccd6;
-
-  font-size:14px;
+  background:#ffffff04;
+  border:1px solid #ffffff10;
+  padding:17px;
+  border-radius:12px;
 }
 
 .feature-icon{
-  width:29px;
-  height:29px;
+  font-size:20px;
+  color:var(--gold-light);
+  margin-bottom:9px;
+}
 
-  display:grid;
+.feature strong{
+  font-size:13px;
+}
 
-  place-items:center;
-
-  flex:none;
-
-  border:1px solid rgba(215,177,92,.18);
-
-  border-radius:9px;
-
-  color:var(--gold2);
-
-  background:rgba(215,177,92,.075);
-
+.feature p{
   font-size:11px;
-}
-
-/* decorative orbit */
-
-.orbit{
-  position:absolute;
-
-  width:620px;
-  height:620px;
-
-  right:-230px;
-  top:50%;
-
-  transform:translateY(-50%) rotate(-16deg);
-
-  border-radius:50%;
-
-  border:1px solid rgba(215,177,92,.055);
-
-  pointer-events:none;
-}
-
-.orbit::before{
-  content:"";
-
-  position:absolute;
-
-  inset:70px;
-
-  border-radius:50%;
-
-  border:1px solid rgba(255,255,255,.035);
-}
-
-/* ---------------- LOGIN SIDE ---------------- */
-
-.form-side{
-  min-height:100vh;
-
-  display:flex;
-
-  align-items:center;
-
-  justify-content:center;
-
-  padding:40px;
-
-  background:
-    linear-gradient(
-      90deg,
-      rgba(3,5,10,.15),
-      rgba(3,5,10,.48)
-    );
+  line-height:1.6;
+  margin:7px 0 0;
 }
 
 .auth-card{
-  position:relative;
-
-  width:min(460px,100%);
-
-  padding:31px;
-
-  border:1px solid rgba(255,255,255,.105);
-
-  border-radius:23px;
-
-  background:
-    linear-gradient(
-      145deg,
-      rgba(15,22,36,.88),
-      rgba(7,11,19,.83)
-    );
-
-  box-shadow:
-    0 30px 90px rgba(0,0,0,.46),
-    inset 0 1px 0 rgba(255,255,255,.03);
-
-  backdrop-filter:blur(22px);
+  border:1px solid var(--border);
+  background:linear-gradient(
+    145deg,#152137f5,#0e1828f5
+  );
+  border-radius:22px;
+  padding:30px;
+  box-shadow:0 25px 80px #0005;
 }
 
-.auth-card::before{
-  content:"";
-
-  position:absolute;
-
-  left:25px;
-  right:25px;
-  top:0;
-
-  height:1px;
-
-  background:
-    linear-gradient(
-      90deg,
-      transparent,
-      rgba(244,216,143,.38),
-      transparent
-    );
+.auth-card h2{
+  font-size:26px;
+  margin:0 0 10px;
+  letter-spacing:-.6px;
 }
 
-.auth-heading{
-  margin-bottom:23px;
-}
-
-.auth-heading h2{
-  margin:0 0 8px;
-
-  color:#fff7e6;
-
-  font-size:27px;
-
-  letter-spacing:-.5px;
-}
-
-.auth-heading p{
-  margin:0;
-
+.subtitle{
   color:var(--muted);
-
-  font-size:12px;
-
-  line-height:1.55;
+  font-size:13px;
+  line-height:1.6;
+  margin-bottom:24px;
 }
-
-/* ---------------- TABS ---------------- */
 
 .tabs{
   display:grid;
-
   grid-template-columns:1fr 1fr;
-
-  gap:5px;
-
-  padding:4px;
-
+  gap:6px;
+  padding:5px;
+  border:1px solid var(--border);
+  background:#080f1b;
+  border-radius:11px;
   margin-bottom:24px;
+}
 
-  border:1px solid rgba(255,255,255,.055);
+button,input{
+  font:inherit;
+}
 
-  border-radius:12px;
+button{
+  cursor:pointer;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:#1b283c;
+  color:var(--text);
+  padding:12px 15px;
+  font-size:13px;
+  font-weight:700;
+  transition:.2s;
+}
 
-  background:rgba(255,255,255,.035);
+button:hover{
+  filter:brightness(1.12);
+}
+
+button:disabled{
+  cursor:not-allowed;
+  opacity:.5;
 }
 
 .tab{
-  border:0;
-
-  border-radius:9px;
-
-  padding:10px;
-
-  color:#8791a3;
-
   background:transparent;
-
-  font-size:11px;
-
-  font-weight:850;
-
-  cursor:pointer;
+  color:var(--muted);
+  border-color:transparent;
 }
 
 .tab.active{
-  color:#171208;
-
-  background:
-    linear-gradient(
-      135deg,
-      var(--gold2),
-      var(--gold)
-    );
-
-  box-shadow:
-    0 8px 22px rgba(215,177,92,.10);
-}
-
-/* ---------------- FORM ---------------- */
-
-.field{
-  margin-bottom:15px;
-}
-
-.field label{
-  display:block;
-
-  margin-bottom:7px;
-
-  color:#dce1e9;
-
-  font-size:10px;
-
-  font-weight:850;
-}
-
-.field input{
-  width:100%;
-
-  padding:12px 13px;
-
-  outline:none;
-
-  border:1px solid rgba(255,255,255,.09);
-
-  border-radius:10px;
-
-  color:#f2f4f8;
-
-  background:rgba(2,5,10,.55);
-
-  font-size:13px;
-
-  transition:.18s;
-}
-
-.field input::placeholder{
-  color:#555e6e;
-}
-
-.field input:focus{
-  border-color:rgba(215,177,92,.55);
-
-  box-shadow:
-    0 0 0 3px rgba(215,177,92,.08);
-}
-
-.password-row{
-  display:flex;
-
-  justify-content:space-between;
-
-  align-items:center;
-
-  gap:10px;
-}
-
-.link-button{
-  border:0;
-
-  padding:0;
-
-  color:var(--gold2);
-
-  background:none;
-
-  font-size:10px;
-
-  font-weight:800;
-
-  cursor:pointer;
+  color:var(--gold-light);
+  background:#d4af3714;
+  border-color:#d4af3725;
 }
 
 .primary{
-  width:100%;
-
-  margin-top:4px;
-
-  padding:12px 15px;
-
   border:0;
-
-  border-radius:10px;
-
-  color:#171208;
-
-  background:
-    linear-gradient(
-      135deg,
-      #f6dda0,
-      var(--gold)
-    );
-
-  box-shadow:
-    0 9px 28px rgba(215,177,92,.14);
-
-  font-weight:900;
-
-  cursor:pointer;
-
-  transition:.18s;
+  background:linear-gradient(
+    135deg,#f5dfa0,#b99328
+  );
+  color:#151515;
 }
 
-.primary:hover{
-  transform:translateY(-1px);
-
-  box-shadow:
-    0 12px 32px rgba(215,177,92,.19);
-}
-
-.primary:disabled{
-  opacity:.5;
-
-  cursor:not-allowed;
-
-  transform:none;
-}
-
-.secondary{
+.block{
+  display:block;
   width:100%;
+}
 
-  margin-top:10px;
+label{
+  display:block;
+  margin-bottom:8px;
+  color:#bdc8db;
+  font-size:12px;
+  font-weight:650;
+}
 
-  padding:11px 15px;
+.field{
+  margin-bottom:18px;
+}
 
-  border:1px solid rgba(255,255,255,.08);
+input{
+  display:block;
+  width:100%;
+  min-width:0;
+  border:1px solid var(--border);
+  background:#080f1b;
+  border-radius:9px;
+  padding:13px;
+  color:var(--text);
+  outline:none;
+  font-size:13px;
+  color-scheme:dark;
+}
 
-  border-radius:10px;
+input:focus{
+  border-color:var(--gold);
+}
 
-  color:#dbe0e9;
+input::placeholder{
+  color:#637188;
+}
 
-  background:rgba(255,255,255,.035);
+.password-wrap{
+  position:relative;
+}
 
-  font-weight:800;
+.password-wrap input{
+  padding-right:65px;
+}
 
-  cursor:pointer;
+.password-toggle{
+  position:absolute;
+  right:7px;
+  top:6px;
+  padding:7px 9px;
+  background:transparent;
+  border:0;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.link{
+  background:transparent;
+  color:var(--gold-light);
+  border:0;
+  padding:5px 0;
+  font-weight:600;
+  font-size:12px;
+}
+
+.right{
+  text-align:right;
+}
+
+.help{
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.7;
 }
 
 .message{
-  display:none;
-
-  margin-bottom:15px;
-
-  padding:10px 12px;
-
+  margin-bottom:17px;
+  padding:12px 14px;
+  border:1px solid #293549;
   border-radius:9px;
-
-  font-size:11px;
-
-  line-height:1.5;
-}
-
-.message.show{
-  display:block;
+  background:#ffffff05;
+  font-size:12px;
+  line-height:1.65;
 }
 
 .message.error{
-  color:#ff9aa1;
-
-  border:1px solid rgba(239,112,121,.18);
-
-  background:rgba(239,112,121,.08);
+  color:#ffb3bc;
+  background:#ff788710;
+  border-color:#ff788740;
 }
 
 .message.success{
-  color:#8be1b1;
-
-  border:1px solid rgba(104,200,154,.18);
-
-  background:rgba(104,200,154,.08);
+  color:#9af0cb;
+  background:#51d6a010;
+  border-color:#51d6a040;
 }
 
-.screen{
-  display:none;
+.message.info{
+  color:var(--gold-light);
+  background:#d4af3710;
+  border-color:#d4af3735;
 }
 
-.screen.active{
+.workspace-option{
   display:block;
+  width:100%;
+  text-align:left;
+  padding:20px;
+  margin:14px 0;
+  border-radius:12px;
 }
 
-.auth-footer{
-  margin-top:22px;
-
-  text-align:center;
-
-  color:#5f6878;
-
-  font-size:9px;
+.workspace-option strong{
+  display:block;
+  font-size:15px;
+  margin-bottom:7px;
 }
 
-/* ---------------- LOADING ---------------- */
-
-.loading{
-  position:fixed;
-
-  inset:0;
-
-  z-index:999;
-
-  display:grid;
-
-  place-items:center;
-
-  text-align:center;
-
-  background:
-    radial-gradient(
-      circle at center,
-      #101725,
-      #03050a 70%
-    );
-}
-
-.loading-logo{
-  width:58px;
-  height:58px;
-
-  margin:0 auto 15px;
-
-  display:grid;
-
-  place-items:center;
-
-  border-radius:18px;
-
-  color:#171208;
-
-  background:
-    linear-gradient(
-      145deg,
-      var(--gold2),
-      var(--gold)
-    );
-
-  font-size:22px;
-
-  font-weight:1000;
-
-  box-shadow:
-    0 0 35px rgba(215,177,92,.2);
-}
-
-.loading h2{
-  margin:0 0 5px;
-
-  color:#fff4d8;
-}
-
-.loading p{
-  margin:0;
-
-  color:var(--muted);
-
+.workspace-option small{
   font-size:11px;
+  font-weight:500;
+  line-height:1.6;
 }
 
-.hidden{
+.divider{
+  height:1px;
+  background:var(--border);
+  margin:22px 0;
+}
+
+footer{
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  padding:25px;
+  line-height:1.8;
+}
+
+.spinner{
+  margin:22px auto;
+  width:30px;
+  height:30px;
+  border:3px solid #d4af3725;
+  border-top-color:var(--gold);
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+  to{
+    transform:rotate(360deg);
+  }
+}
+
+[hidden]{
   display:none!important;
 }
 
-/* ---------------- RESPONSIVE ---------------- */
+@media(max-width:850px){
 
-@media(max-width:900px){
-
-  .page{
+  main{
     grid-template-columns:1fr;
+    gap:35px;
+    max-width:560px;
+    padding:20px;
   }
 
-  .brand-side{
-    min-height:auto;
-
-    padding:
-      42px
-      26px
-      25px;
+  header{
+    padding:20px;
   }
 
-  .brand{
-    margin-bottom:34px;
+  .hero{
+    text-align:center;
   }
 
   .hero h1{
-    font-size:48px;
+    font-size:37px;
+    letter-spacing:-1px;
+  }
 
-    letter-spacing:-2px;
+  .hero p{
+    font-size:14px;
   }
 
   .features{
     display:none;
   }
 
-  .orbit{
-    display:none;
-  }
-
-  .form-side{
-    min-height:auto;
-
-    padding:
-      20px
-      20px
-      45px;
-  }
-
   .auth-card{
-    width:min(560px,100%);
+    padding:24px;
   }
+
 }
 
-@media(max-width:520px){
+@media(prefers-reduced-motion:reduce){
 
-  .brand-side{
-    padding:
-      30px
-      20px
-      15px;
+  *{
+    scroll-behavior:auto;
+    transition:none;
   }
 
-  .brand{
-    margin-bottom:28px;
+  .spinner{
+    animation:none;
   }
 
-  .logo{
-    width:43px;
-    height:43px;
-  }
-
-  .brand-name{
-    font-size:18px;
-  }
-
-  .hero h1{
-    font-size:39px;
-
-    letter-spacing:-1.8px;
-  }
-
-  .hero p{
-    margin-top:18px;
-
-    font-size:14px;
-  }
-
-  .form-side{
-    padding:
-      15px
-      14px
-      35px;
-  }
-
-  .auth-card{
-    padding:22px;
-
-    border-radius:18px;
-  }
 }
 </style>
 </head>
 
 <body>
 
-<canvas id="starfield"></canvas>
+<canvas id="stars"></canvas>
 
-<div class="space-glow glow-one"></div>
-<div class="space-glow glow-two"></div>
+<header>
 
-<div
-  id="loadingScreen"
-  class="loading"
->
-  <div>
+  <div class="brand">
+    Treasurery
+  </div>
 
-    <div class="loading-logo">
-      T
+  <div class="version">
+    Version 2.0
+  </div>
+
+</header>
+
+<main>
+
+  <section class="hero">
+
+    <div class="eyebrow">
+
+      Student Financial Management
+
     </div>
 
-    <h2>Treasurery</h2>
+    <h1>
+
+      Better finances.<br>
+
+      <span class="gold">
+
+        Stronger student organizations.
+
+      </span>
+
+    </h1>
 
     <p>
-      Opening your financial universe...
+
+      Manage your club's finances, organize fundraising,
+      track financial goals and collaborate with your
+      school — all in one workspace.
+
     </p>
-
-  </div>
-</div>
-
-<div class="page">
-
-<section class="brand-side">
-
-  <div class="orbit"></div>
-
-  <div class="brand-content">
-
-    <div class="brand">
-
-      <div class="logo">
-        T
-      </div>
-
-      <div class="brand-name">
-        Treasurery
-      </div>
-
-    </div>
-
-    <div class="hero">
-
-      <h1>
-        Club finances,
-        <span class="hero-gold">
-          finally in one place.
-        </span>
-      </h1>
-
-      <p>
-        Shared financial management built for student organizations and the officers who run them.
-      </p>
-
-    </div>
 
     <div class="features">
 
       <div class="feature">
 
-        <div class="feature-icon">
-          ✦
-        </div>
+        <div class="feature-icon">▤</div>
 
-        Shared club financial workspaces
+        <strong>Budget Management</strong>
 
-      </div>
+        <p>
 
-      <div class="feature">
+          Set financial targets and monitor your
+          organization's recorded finances.
 
-        <div class="feature-icon">
-          ↗
-        </div>
-
-        Budgets, fundraisers, goals, and monthly trends
+        </p>
 
       </div>
 
       <div class="feature">
 
-        <div class="feature-icon">
-          ◈
-        </div>
+        <div class="feature-icon">$</div>
 
-        Officer permissions and activity tracking
+        <strong>Fundraising & Income</strong>
+
+        <p>
+
+          Track fundraisers, donations, grants
+          and sponsorships.
+
+        </p>
+
+      </div>
+
+      <div class="feature">
+
+        <div class="feature-icon">↗</div>
+
+        <strong>Reports & Analytics</strong>
+
+        <p>
+
+          Understand financial trends and
+          prepare event projections.
+
+        </p>
+
+      </div>
+
+      <div class="feature">
+
+        <div class="feature-icon">◇</div>
+
+        <strong>School Collaboration</strong>
+
+        <p>
+
+          Connect student organizations with
+          authorized school personnel.
+
+        </p>
 
       </div>
 
     </div>
 
-  </div>
+  </section>
 
-</section>
+  <section class="auth-card">
 
-<section class="form-side">
+    <!-- INITIAL LOADING -->
 
-<div class="auth-card">
+    <div id="loadingView">
 
-  <!-- LOGIN / SIGNUP -->
+      <h2>Treasurery</h2>
 
-  <div
-    id="authScreen"
-    class="screen active"
-  >
+      <div class="spinner"></div>
 
-    <div class="auth-heading">
+      <p class="subtitle" style="text-align:center">
 
-      <h2>
-        Welcome to Treasurery
-      </h2>
+        Checking your session...
 
-      <p>
-        Sign in to your clubs or create your Treasurery account.
       </p>
 
     </div>
 
-    <div class="tabs">
+    <!-- AUTHENTICATION -->
 
-      <button
-        id="loginTab"
-        class="tab active"
-        type="button"
-        onclick="showLogin()"
-      >
-        Log In
-      </button>
+    <div id="authView" hidden>
 
-      <button
-        id="signupTab"
-        class="tab"
-        type="button"
-        onclick="showSignup()"
-      >
-        Create Account
-      </button>
+      <h2 id="authTitle">Welcome back</h2>
 
-    </div>
+      <p class="subtitle" id="authSubtitle">
 
-    <div
-      id="mainMessage"
-      class="message"
-    ></div>
+        Sign in to your Treasurery workspace.
 
-    <!-- LOGIN -->
+      </p>
 
-    <form id="loginForm">
+      <div class="tabs" id="authTabs">
 
-      <div class="field">
+        <button
+          type="button"
+          class="tab active"
+          id="loginTab"
+          onclick="showLogin()">
 
-        <label for="loginEmail">
-          Email
-        </label>
+          Sign In
 
-        <input
-          id="loginEmail"
-          type="email"
-          autocomplete="email"
-          placeholder="you@example.com"
-          required
-        >
+        </button>
+
+        <button
+          type="button"
+          class="tab"
+          id="signupTab"
+          onclick="showSignup()">
+
+          Create Account
+
+        </button>
 
       </div>
 
-      <div class="field">
+      <div
+        id="authMessage"
+        class="message"
+        role="status"
+        aria-live="polite"
+        hidden>
+      </div>
 
-        <div class="password-row">
+      <!-- LOGIN FORM -->
 
-          <label for="loginPassword">
-            Password
+      <form id="loginForm">
+
+        <div class="field">
+
+          <label for="loginEmail">
+
+            Email address
+
           </label>
 
-          <button
-            class="link-button"
-            type="button"
-            onclick="showForgot()"
-          >
-            Forgot password?
-          </button>
+          <input
+            id="loginEmail"
+            type="email"
+            autocomplete="email"
+            placeholder="Enter your email"
+            required>
 
         </div>
 
-        <input
-          id="loginPassword"
-          type="password"
-          autocomplete="current-password"
-          placeholder="Enter your password"
-          required
-        >
+        <div class="field">
 
-      </div>
+          <label for="loginPassword">
 
-      <button
-        id="loginButton"
-        class="primary"
-        type="submit"
-      >
-        Log In
-      </button>
+            Password
 
-    </form>
+          </label>
 
-    <!-- SIGNUP -->
+          <div class="password-wrap">
 
-    <form
-      id="signupForm"
-      class="hidden"
-    >
+            <input
+              id="loginPassword"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Enter your password"
+              required>
 
-      <div class="field">
+            <button
+              type="button"
+              class="password-toggle"
+              onclick="togglePassword('loginPassword',this)">
 
-        <label for="signupName">
-          Full Name
-        </label>
+              Show
 
-        <input
-          id="signupName"
-          type="text"
-          autocomplete="name"
-          placeholder="Your name"
-          required
-        >
+            </button>
 
-      </div>
+          </div>
 
-      <div class="field">
+          <div class="right">
 
-        <label for="signupEmail">
-          Email
-        </label>
+            <button
+              type="button"
+              class="link"
+              onclick="showForgot()">
 
-        <input
-          id="signupEmail"
-          type="email"
-          autocomplete="email"
-          placeholder="you@example.com"
-          required
-        >
+              Forgot password?
 
-      </div>
+            </button>
 
-      <div class="field">
+          </div>
 
-        <label for="signupPassword">
-          Password
-        </label>
+        </div>
 
-        <input
-          id="signupPassword"
-          type="password"
-          autocomplete="new-password"
-          minlength="6"
-          placeholder="At least 6 characters"
-          required
-        >
+        <button
+          class="primary block"
+          id="loginButton"
+          type="submit">
 
-      </div>
+          Sign In
 
-      <div class="field">
+        </button>
 
-        <label for="signupConfirm">
-          Confirm Password
-        </label>
+        <p class="help" style="text-align:center">
 
-        <input
-          id="signupConfirm"
-          type="password"
-          autocomplete="new-password"
-          minlength="6"
-          placeholder="Enter your password again"
-          required
-        >
+          New to Treasurery?
 
-      </div>
+          <button
+            class="link"
+            type="button"
+            onclick="showSignup()">
 
-      <button
-        id="signupButton"
-        class="primary"
-        type="submit"
-      >
-        Create Account
-      </button>
+            Create an account
 
-    </form>
+          </button>
 
-  </div>
+        </p>
 
-  <!-- FORGOT PASSWORD -->
+      </form>
 
-  <div
-    id="forgotScreen"
-    class="screen"
-  >
+      <!-- SIGNUP FORM -->
 
-    <div class="auth-heading">
+      <form id="signupForm" hidden>
 
-      <h2>
-        Reset your password
-      </h2>
+        <div class="field">
 
-      <p>
-        Enter your email and Treasurery will send you a password reset link.
-      </p>
+          <label for="signupName">
+
+            Full name
+
+          </label>
+
+          <input
+            id="signupName"
+            type="text"
+            autocomplete="name"
+            maxlength="100"
+            placeholder="Enter your full name"
+            required>
+
+        </div>
+
+        <div class="field">
+
+          <label for="signupEmail">
+
+            Email address
+
+          </label>
+
+          <input
+            id="signupEmail"
+            type="email"
+            autocomplete="email"
+            placeholder="Enter your email"
+            required>
+
+        </div>
+
+        <div class="field">
+
+          <label for="signupPassword">
+
+            Create password
+
+          </label>
+
+          <div class="password-wrap">
+
+            <input
+              id="signupPassword"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              placeholder="At least 8 characters"
+              required>
+
+            <button
+              type="button"
+              class="password-toggle"
+              onclick="togglePassword('signupPassword',this)">
+
+              Show
+
+            </button>
+
+          </div>
+
+        </div>
+
+        <div class="field">
+
+          <label for="signupConfirm">
+
+            Confirm password
+
+          </label>
+
+          <input
+            id="signupConfirm"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            placeholder="Confirm your password"
+            required>
+
+        </div>
+
+        <p class="help">
+
+          School staff and platform founder permissions
+          are assigned separately. Creating an account
+          does not automatically grant administrative access.
+
+        </p>
+
+        <button
+          class="primary block"
+          id="signupButton"
+          type="submit">
+
+          Create Account
+
+        </button>
+
+        <p class="help" style="text-align:center">
+
+          Already have an account?
+
+          <button
+            type="button"
+            class="link"
+            onclick="showLogin()">
+
+            Sign in
+
+          </button>
+
+        </p>
+
+      </form>
+
+      <!-- PASSWORD RECOVERY REQUEST -->
+
+      <form id="forgotForm" hidden>
+
+        <div class="field">
+
+          <label for="forgotEmail">
+
+            Email address
+
+          </label>
+
+          <input
+            id="forgotEmail"
+            type="email"
+            autocomplete="email"
+            placeholder="Enter your account email"
+            required>
+
+        </div>
+
+        <button
+          type="submit"
+          class="primary block"
+          id="forgotButton">
+
+          Send Recovery Link
+
+        </button>
+
+        <p class="help" style="text-align:center">
+
+          <button
+            type="button"
+            class="link"
+            onclick="showLogin()">
+
+            ← Return to Sign In
+
+          </button>
+
+        </p>
+
+      </form>
+
+      <!-- NEW PASSWORD FORM -->
+
+      <form id="resetForm" hidden>
+
+        <div class="field">
+
+          <label for="resetPassword">
+
+            New password
+
+          </label>
+
+          <input
+            id="resetPassword"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            placeholder="At least 8 characters"
+            required>
+
+        </div>
+
+        <div class="field">
+
+          <label for="resetConfirm">
+
+            Confirm new password
+
+          </label>
+
+          <input
+            id="resetConfirm"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            placeholder="Confirm your new password"
+            required>
+
+        </div>
+
+        <button
+          type="submit"
+          class="primary block"
+          id="resetButton">
+
+          Update Password
+
+        </button>
+
+      </form>
 
     </div>
 
-    <div
-      id="forgotMessage"
-      class="message"
-    ></div>
+    <!-- FOUNDER WORKSPACE CHOOSER -->
 
-    <form id="forgotForm">
+    <div id="workspaceView" hidden>
 
-      <div class="field">
+      <div class="eyebrow">
 
-        <label for="forgotEmail">
-          Email
-        </label>
-
-        <input
-          id="forgotEmail"
-          type="email"
-          placeholder="you@example.com"
-          required
-        >
+        Authorized Founder Account
 
       </div>
 
-      <button
-        id="forgotButton"
-        class="primary"
-        type="submit"
-      >
-        Send Reset Link
-      </button>
+      <h2 id="workspaceTitle">
+
+        Welcome back
+
+      </h2>
+
+      <p class="subtitle">
+
+        Select the workspace you would like to open.
+
+      </p>
 
       <button
-        class="secondary"
         type="button"
-        onclick="showLogin()"
-      >
-        Back to Log In
+        class="workspace-option"
+        onclick="openWorkspace('clubs.html')">
+
+        <strong>Club & School Workspace</strong>
+
+        <small>
+
+          Manage your clubs, financial records
+          and school memberships.
+
+        </small>
+
       </button>
 
-    </form>
+      <button
+        type="button"
+        class="workspace-option primary"
+        id="founderWorkspace"
+        hidden
+        onclick="openWorkspace('ceo.html')">
 
-  </div>
+        <strong>CEO Dashboard</strong>
 
-  <!-- NEW PASSWORD -->
+        <small>
 
-  <div
-    id="resetScreen"
-    class="screen"
-  >
+          Business analytics, school licenses,
+          expenses and platform growth.
 
-    <div class="auth-heading">
+        </small>
 
-      <h2>
-        Create a new password
-      </h2>
+      </button>
 
-      <p>
-        Enter your new Treasurery password below.
-      </p>
+      <div class="divider"></div>
+
+      <button
+        class="block"
+        type="button"
+        onclick="logout()">
+
+        Sign Out
+
+      </button>
 
     </div>
 
-    <div
-      id="resetMessage"
-      class="message"
-    ></div>
+  </section>
 
-    <form id="resetForm">
+</main>
 
-      <div class="field">
+<footer>
 
-        <label for="newPassword">
-          New Password
-        </label>
+  Treasurery V2.0 · Student Financial Management
 
-        <input
-          id="newPassword"
-          type="password"
-          minlength="6"
-          required
-        >
+  <br>
 
-      </div>
+  Built for student organizations and school communities.
 
-      <div class="field">
-
-        <label for="newPasswordConfirm">
-          Confirm Password
-        </label>
-
-        <input
-          id="newPasswordConfirm"
-          type="password"
-          minlength="6"
-          required
-        >
-
-      </div>
-
-      <button
-        class="primary"
-        type="submit"
-      >
-        Save New Password
-      </button>
-
-    </form>
-
-  </div>
-
-  <div class="auth-footer">
-    Built for student organizations.
-  </div>
-
-</div>
-
-</section>
-
-</div>
-
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</footer>
 
 <script>
-/* =========================================================
-   ANIMATED STARFIELD
-   ========================================================= */
-
-const canvas =
-  document.getElementById(
-    "starfield"
-  );
-
-const ctx =
-  canvas.getContext(
-    "2d"
-  );
-
-let stars = [];
-
-let width = 0;
-let height = 0;
-
-const STAR_DENSITY =
-  0.00014;
-
-function randomBetween(
-  min,
-  max
-){
-  return (
-    Math.random() *
-    (
-      max - min
-    ) +
-    min
-  );
-}
-
-function createStar(
-  firstLoad = false
-){
-
-  const bright =
-    Math.random() < .11;
-
-  return {
-
-    x:
-      Math.random() *
-      width,
-
-    y:
-      firstLoad
-        ? Math.random() *
-          height
-        : -20,
-
-    size:
-      bright
-        ? randomBetween(
-            1.4,
-            2.7
-          )
-        : randomBetween(
-            .45,
-            1.35
-          ),
-
-    speed:
-      randomBetween(
-        .035,
-        .14
-      ),
-
-    drift:
-      randomBetween(
-        -.025,
-        .025
-      ),
-
-    alpha:
-      randomBetween(
-        .25,
-        .9
-      ),
-
-    twinkle:
-      randomBetween(
-        .006,
-        .022
-      ),
-
-    twinkleDirection:
-      Math.random() >
-      .5
-        ? 1
-        : -1,
-
-    bright,
-
-    tint:
-      Math.random()
-  };
-}
-
-function resizeStars(){
-
-  const ratio =
-    Math.min(
-      window.devicePixelRatio ||
-      1,
-      2
-    );
-
-  width =
-    window.innerWidth;
-
-  height =
-    window.innerHeight;
-
-  canvas.width =
-    width *
-    ratio;
-
-  canvas.height =
-    height *
-    ratio;
-
-  canvas.style.width =
-    width +
-    "px";
-
-  canvas.style.height =
-    height +
-    "px";
-
-  ctx.setTransform(
-    ratio,
-    0,
-    0,
-    ratio,
-    0,
-    0
-  );
-
-  const starCount =
-    Math.max(
-      75,
-      Math.floor(
-        width *
-        height *
-        STAR_DENSITY
-      )
-    );
-
-  stars =
-    Array.from(
-      {
-        length:
-          Math.min(
-            starCount,
-            260
-          )
-      },
-      () =>
-        createStar(
-          true
-        )
-    );
-}
-
-function drawStar(
-  star
-){
-
-  let color;
-
-  if(
-    star.tint <
-    .12
-  ){
-    color =
-      `rgba(244,216,143,${star.alpha})`;
-  }
-  else if(
-    star.tint <
-    .27
-  ){
-    color =
-      `rgba(170,191,255,${star.alpha})`;
-  }
-  else{
-    color =
-      `rgba(245,248,255,${star.alpha})`;
-  }
-
-  if(
-    star.bright
-  ){
-
-    const glow =
-      ctx.createRadialGradient(
-        star.x,
-        star.y,
-        0,
-        star.x,
-        star.y,
-        star.size *
-        4.6
-      );
-
-    glow.addColorStop(
-      0,
-      color
-    );
-
-    glow.addColorStop(
-      .18,
-      `rgba(225,235,255,${star.alpha * .65})`
-    );
-
-    glow.addColorStop(
-      1,
-      "rgba(255,255,255,0)"
-    );
-
-    ctx.beginPath();
-
-    ctx.fillStyle =
-      glow;
-
-    ctx.arc(
-      star.x,
-      star.y,
-      star.size *
-      4.6,
-      0,
-      Math.PI *
-      2
-    );
-
-    ctx.fill();
-  }
-
-  ctx.beginPath();
-
-  ctx.fillStyle =
-    color;
-
-  ctx.arc(
-    star.x,
-    star.y,
-    star.size,
-    0,
-    Math.PI *
-    2
-  );
-
-  ctx.fill();
-}
-
-function animateStars(){
-
-  ctx.clearRect(
-    0,
-    0,
-    width,
-    height
-  );
-
-  stars.forEach(
-    star => {
-
-      star.y +=
-        star.speed;
-
-      star.x +=
-        star.drift;
-
-      star.alpha +=
-        star.twinkle *
-        star.twinkleDirection;
-
-      if(
-        star.alpha >=
-        .95
-      ){
-        star.alpha =
-          .95;
-
-        star.twinkleDirection =
-          -1;
-      }
-
-      if(
-        star.alpha <=
-        .18
-      ){
-        star.alpha =
-          .18;
-
-        star.twinkleDirection =
-          1;
-      }
-
-      if(
-        star.y >
-        height +
-        25
-      ){
-
-        Object.assign(
-          star,
-          createStar(
-            false
-          )
-        );
-      }
-
-      if(
-        star.x <
-        -20
-      ){
-        star.x =
-          width +
-          20;
-      }
-
-      if(
-        star.x >
-        width +
-        20
-      ){
-        star.x =
-          -20;
-      }
-
-      drawStar(
-        star
-      );
-    }
-  );
-
-  requestAnimationFrame(
-    animateStars
-  );
-}
-
-window.addEventListener(
-  "resize",
-  resizeStars
-);
-
-resizeStars();
-animateStars();
-
-/* =========================================================
-   SUPABASE
-   ========================================================= */
+"use strict";
+
+/* ==========================================
+   SUPABASE CONNECTION
+   ========================================== */
 
 const SUPABASE_URL =
   "https://pnynheaaybivlexidgka.supabase.co";
@@ -1619,653 +1026,1066 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
   "sb_publishable_qP03WN5DLUAUAQiMI0Gbzw_fLwXJzCH";
 
-const supabaseClient =
-  window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
+const APP_URL =
+  "https://rocky-rfktmgk.github.io/Treasurery/";
+
+const $=id=>document.getElementById(id);
+
+let api;
+let user=null;
+let founderAuthorized=false;
+let routing=false;
+let mode="login";
+
+const initialHash=new URLSearchParams(
+  location.hash.slice(1)
+);
+
+const initialQuery=new URLSearchParams(
+  location.search
+);
+
+let recoveryMode=
+
+  initialHash.get("type")==="recovery"||
+
+  initialQuery.get("type")==="recovery"||
+
+  initialQuery.get("recovery")==="1";
+
+let recoveryEvent=false;
+
+const callbackError=
+
+  initialHash.get("error_description")||
+
+  initialQuery.get("error_description")||
+
+  "";
+
+/* ==========================================
+   ANIMATED STARS
+   ========================================== */
+
+const canvas=$("stars");
+const ctx=canvas.getContext("2d");
+
+let stars=[];
+let width=0;
+let height=0;
+
+const reducedMotion=window.matchMedia(
+  "(prefers-reduced-motion: reduce)"
+).matches;
+
+function resizeStars(){
+
+  const dpr=Math.min(
+    window.devicePixelRatio||1,2
   );
 
-let recoveryMode =
-  window.location.hash.includes(
-    "type=recovery"
-  );
+  width=window.innerWidth;
+  height=window.innerHeight;
 
-/* =========================================================
-   UI
-   ========================================================= */
+  canvas.width=width*dpr;
+  canvas.height=height*dpr;
 
-function setScreen(
-  screenId
-){
+  ctx.setTransform(dpr,0,0,dpr,0,0);
 
-  document
-    .querySelectorAll(
-      ".screen"
+  stars=Array.from({
+
+    length:Math.min(
+      180,Math.floor(width*height/6500)
     )
-    .forEach(
-      screen =>
-        screen.classList.remove(
-          "active"
-        )
-    );
 
-  document
-    .getElementById(
-      screenId
-    )
-    .classList.add(
-      "active"
-    );
+  },()=>({
+
+    x:Math.random()*width,
+
+    y:Math.random()*height,
+
+    radius:.3+Math.random()*1.3,
+
+    opacity:.2+Math.random()*.7,
+
+    speed:.04+Math.random()*.15,
+
+    phase:Math.random()*Math.PI*2,
+
+    gold:Math.random()<.14
+
+  }));
 }
 
-function clearMessages(){
+function drawStars(time=0){
 
-  document
-    .querySelectorAll(
-      ".message"
-    )
-    .forEach(
-      message => {
+  ctx.clearRect(0,0,width,height);
 
-        message.className =
-          "message";
+  stars.forEach(s=>{
 
-        message.textContent =
-          "";
+    const opacity=reducedMotion
+
+      ?s.opacity
+
+      :Math.max(
+        .05,
+        s.opacity*
+          (.7+.3*Math.sin(time/1300+s.phase))
+      );
+
+    ctx.beginPath();
+
+    ctx.fillStyle=s.gold
+
+      ?`rgba(212,175,55,${opacity})`
+
+      :`rgba(225,235,255,${opacity})`;
+
+    ctx.arc(
+      s.x,s.y,s.radius,0,Math.PI*2
+    );
+
+    ctx.fill();
+
+    if(!reducedMotion){
+
+      s.y-=s.speed;
+
+      if(s.y<0){
+        s.y=height;
       }
-    );
+    }
+  });
+
+  if(!reducedMotion){
+
+    requestAnimationFrame(drawStars);
+  }
 }
 
-function showMessage(
-  elementId,
-  text,
-  type = "error"
-){
+if(ctx){
 
-  const element =
-    document.getElementById(
-      elementId
-    );
+  resizeStars();
 
-  element.textContent =
-    text;
+  requestAnimationFrame(drawStars);
 
-  element.className =
-    `message show ${type}`;
+  window.addEventListener("resize",()=>{
+
+    resizeStars();
+
+    if(reducedMotion){
+      drawStars();
+    }
+
+  });
+}
+
+/* ==========================================
+   DISPLAY HELPERS
+   ========================================== */
+
+function displayView(view){
+
+  $("loadingView").hidden=view!=="loading";
+
+  $("authView").hidden=view!=="auth";
+
+  $("workspaceView").hidden=view!=="workspace";
+}
+
+function clearMessage(){
+
+  $("authMessage").hidden=true;
+
+  $("authMessage").textContent="";
+}
+
+function message(text,type="error"){
+
+  const element=$("authMessage");
+
+  element.textContent=text;
+
+  element.className="message "+type;
+
+  element.hidden=false;
+}
+
+function setBusy(buttonId,busy,label){
+
+  const button=$(buttonId);
+
+  button.disabled=busy;
+
+  button.textContent=label;
+}
+
+function togglePassword(id,button){
+
+  const input=$(id);
+
+  const visible=input.type==="password";
+
+  input.type=visible?"text":"password";
+
+  button.textContent=visible?"Hide":"Show";
+}
+
+function setForm(next){
+
+  mode=next;
+
+  displayView("auth");
+
+  clearMessage();
+
+  $("loginForm").hidden=next!=="login";
+
+  $("signupForm").hidden=next!=="signup";
+
+  $("forgotForm").hidden=next!=="forgot";
+
+  $("resetForm").hidden=next!=="reset";
+
+  $("authTabs").hidden=
+
+    next==="forgot"||
+
+    next==="reset";
+
+  $("loginTab").classList.toggle(
+    "active",next==="login"
+  );
+
+  $("signupTab").classList.toggle(
+    "active",next==="signup"
+  );
+
+  const content={
+
+    login:[
+
+      "Welcome back",
+
+      "Sign in to your Treasurery workspace."
+
+    ],
+
+    signup:[
+
+      "Create your account",
+
+      "Start managing your student organization's finances."
+
+    ],
+
+    forgot:[
+
+      "Recover your account",
+
+      "Enter your email to request a password recovery link."
+
+    ],
+
+    reset:[
+
+      "Create a new password",
+
+      "Choose a new password for your Treasurery account."
+
+    ]
+
+  }[next];
+
+  $("authTitle").textContent=content[0];
+
+  $("authSubtitle").textContent=content[1];
 }
 
 function showLogin(){
 
-  clearMessages();
-
-  setScreen(
-    "authScreen"
-  );
-
-  document
-    .getElementById(
-      "loginForm"
-    )
-    .classList.remove(
-      "hidden"
-    );
-
-  document
-    .getElementById(
-      "signupForm"
-    )
-    .classList.add(
-      "hidden"
-    );
-
-  document
-    .getElementById(
-      "loginTab"
-    )
-    .classList.add(
-      "active"
-    );
-
-  document
-    .getElementById(
-      "signupTab"
-    )
-    .classList.remove(
-      "active"
-    );
+  setForm("login");
 }
 
 function showSignup(){
 
-  clearMessages();
-
-  setScreen(
-    "authScreen"
-  );
-
-  document
-    .getElementById(
-      "loginForm"
-    )
-    .classList.add(
-      "hidden"
-    );
-
-  document
-    .getElementById(
-      "signupForm"
-    )
-    .classList.remove(
-      "hidden"
-    );
-
-  document
-    .getElementById(
-      "loginTab"
-    )
-    .classList.remove(
-      "active"
-    );
-
-  document
-    .getElementById(
-      "signupTab"
-    )
-    .classList.add(
-      "active"
-    );
+  setForm("signup");
 }
 
 function showForgot(){
 
-  clearMessages();
+  $("forgotEmail").value=
 
-  setScreen(
-    "forgotScreen"
-  );
+    $("loginEmail").value;
+
+  setForm("forgot");
 }
 
 function showReset(){
 
-  clearMessages();
+  recoveryMode=true;
 
-  recoveryMode =
-    true;
-
-  setScreen(
-    "resetScreen"
-  );
+  setForm("reset");
 }
 
-/* =========================================================
-   AUTH INITIALIZE
-   ========================================================= */
+function friendlyError(error){
 
-async function initialize(){
+  const text=error?.message||
 
-  supabaseClient
-    .auth
-    .onAuthStateChange(
-      (
-        event,
-        session
-      ) => {
+    "Something went wrong. Please try again.";
 
-        if(
-          event ===
-          "PASSWORD_RECOVERY"
-        ){
+  const lower=text.toLowerCase();
+
+  if(lower.includes("invalid login credentials")){
+
+    return "Incorrect email or password. Please try again.";
+  }
+
+  if(lower.includes("email not confirmed")){
+
+    return "Please confirm your email address before signing in.";
+  }
+
+  if(
+    lower.includes("rate limit")||
+    lower.includes("too many requests")
+  ){
+
+    return "Too many requests. Please try again later.";
+  }
+
+  if(lower.includes("failed to fetch")){
+
+    return "Unable to connect. Check your internet connection.";
+  }
+
+  return text;
+}
+
+/* ==========================================
+   WORKSPACE ROUTING
+   ========================================== */
+
+function openWorkspace(destination){
+
+  if(!user){
+
+    showLogin();
+
+    return;
+  }
+
+  if(destination==="ceo.html"&&!founderAuthorized){
+
+    return;
+  }
+
+  if(![
+    "ceo.html","clubs.html"
+  ].includes(destination))return;
+
+  sessionStorage.removeItem("selectedClubId");
+
+  location.href=destination;
+}
+
+async function routeSession(session){
+
+  if(routing||recoveryMode)return;
+
+  if(!session?.user){
+
+    showLogin();
+
+    return;
+  }
+
+  routing=true;
+
+  try{
+
+    user=session.user;
+
+    founderAuthorized=false;
+
+    const result=await api.rpc(
+      "is_platform_admin"
+    );
+
+    founderAuthorized=
+
+      !result.error&&
+
+      result.data===true;
+
+    if(founderAuthorized){
+
+      const name=
+
+        user.user_metadata?.full_name||
+
+        "";
+
+      $("workspaceTitle").textContent=
+
+        name
+
+          ?"Welcome, "+name.split(" ")[0]
+
+          :"Welcome back";
+
+      $("founderWorkspace").hidden=false;
+
+      displayView("workspace");
+
+    }
+    else{
+
+      sessionStorage.removeItem(
+        "selectedClubId"
+      );
+
+      location.replace("clubs.html");
+    }
+
+  }
+  catch(error){
+
+    showLogin();
+
+    message(friendlyError(error));
+  }
+  finally{
+
+    routing=false;
+  }
+}
+
+/* ==========================================
+   SIGN IN
+   ========================================== */
+
+$("loginForm").addEventListener(
+  "submit",
+  async e=>{
+
+    e.preventDefault();
+
+    if(!api){
+
+      return message(
+        "Authentication is unavailable. Reload the page."
+      );
+    }
+
+    clearMessage();
+
+    setBusy(
+      "loginButton",true,"Signing in..."
+    );
+
+    try{
+
+      const email=$("loginEmail")
+        .value.trim();
+
+      const password=$("loginPassword")
+        .value;
+
+      const result=
+
+        await api.auth.signInWithPassword({
+
+          email,
+
+          password
+
+        });
+
+      if(result.error){
+
+        throw result.error;
+      }
+
+      $("loginPassword").value="";
+
+      await routeSession(
+        result.data.session
+      );
+
+    }
+    catch(error){
+
+      message(friendlyError(error));
+
+    }
+    finally{
+
+      setBusy(
+        "loginButton",false,"Sign In"
+      );
+    }
+  }
+);
+
+/* ==========================================
+   CREATE ACCOUNT
+   ========================================== */
+
+$("signupForm").addEventListener(
+  "submit",
+  async e=>{
+
+    e.preventDefault();
+
+    if(!api){
+
+      return message(
+        "Authentication is unavailable. Reload the page."
+      );
+    }
+
+    clearMessage();
+
+    const name=$("signupName")
+      .value.trim();
+
+    const email=$("signupEmail")
+      .value.trim();
+
+    const password=$("signupPassword")
+      .value;
+
+    const confirmation=$("signupConfirm")
+      .value;
+
+    if(!name){
+
+      return message("Enter your full name.");
+    }
+
+    if(password.length<8){
+
+      return message(
+        "Your password must have at least 8 characters."
+      );
+    }
+
+    if(password!==confirmation){
+
+      return message(
+        "Your passwords do not match."
+      );
+    }
+
+    setBusy(
+      "signupButton",true,"Creating account..."
+    );
+
+    try{
+
+      const result=await api.auth.signUp({
+
+        email,
+
+        password,
+
+        options:{
+
+          data:{
+
+            full_name:name
+
+          },
+
+          emailRedirectTo:
+            APP_URL+"index.html"
+
+        }
+
+      });
+
+      if(result.error){
+
+        throw result.error;
+      }
+
+      $("signupPassword").value="";
+
+      $("signupConfirm").value="";
+
+      if(result.data.session){
+
+        await routeSession(
+          result.data.session
+        );
+
+      }
+      else{
+
+        $("loginEmail").value=email;
+
+        showLogin();
+
+        message(
+
+          "If confirmation is required, check your "+
+          "email for a confirmation link. "+
+          "You can then sign in to your account.",
+
+          "success"
+
+        );
+      }
+
+    }
+    catch(error){
+
+      message(friendlyError(error));
+
+    }
+    finally{
+
+      setBusy(
+
+        "signupButton",
+
+        false,
+
+        "Create Account"
+
+      );
+    }
+  }
+);
+
+/* ==========================================
+   SEND PASSWORD RECOVERY LINK
+   ========================================== */
+
+$("forgotForm").addEventListener(
+  "submit",
+  async e=>{
+
+    e.preventDefault();
+
+    if(!api){
+
+      return message(
+        "Authentication is unavailable. Reload the page."
+      );
+    }
+
+    clearMessage();
+
+    setBusy(
+      "forgotButton",true,"Sending link..."
+    );
+
+    try{
+
+      const email=$("forgotEmail")
+        .value.trim();
+
+      const result=
+
+        await api.auth.resetPasswordForEmail(
+
+          email,
+
+          {
+
+            redirectTo:
+              APP_URL+"index.html?recovery=1"
+
+          }
+
+        );
+
+      if(result.error){
+
+        throw result.error;
+      }
+
+      message(
+
+        "If an account exists for that email, "+
+        "a password recovery link has been requested. "+
+        "Check your inbox and spam folder.",
+
+        "success"
+
+      );
+
+    }
+    catch(error){
+
+      message(friendlyError(error));
+
+    }
+    finally{
+
+      setBusy(
+
+        "forgotButton",
+
+        false,
+
+        "Send Recovery Link"
+
+      );
+    }
+  }
+);
+
+/* ==========================================
+   UPDATE PASSWORD
+   ========================================== */
+
+$("resetForm").addEventListener(
+  "submit",
+  async e=>{
+
+    e.preventDefault();
+
+    clearMessage();
+
+    if(!api||!recoveryMode||!recoveryEvent){
+
+      return message(
+        "Open a valid password recovery link first."
+      );
+    }
+
+    const password=$("resetPassword").value;
+
+    const confirmation=$("resetConfirm").value;
+
+    if(password.length<8){
+
+      return message(
+        "Your password must have at least 8 characters."
+      );
+    }
+
+    if(password!==confirmation){
+
+      return message(
+        "Your passwords do not match."
+      );
+    }
+
+    setBusy(
+
+      "resetButton",
+
+      true,
+
+      "Updating password..."
+
+    );
+
+    try{
+
+      const result=
+
+        await api.auth.updateUser({
+
+          password
+
+        });
+
+      if(result.error){
+
+        throw result.error;
+      }
+
+      $("resetPassword").value="";
+
+      $("resetConfirm").value="";
+
+      await api.auth.signOut();
+
+      recoveryMode=false;
+
+      recoveryEvent=false;
+
+      user=null;
+
+      founderAuthorized=false;
+
+      history.replaceState(
+
+        null,
+
+        "",
+
+        location.pathname
+
+      );
+
+      showLogin();
+
+      message(
+
+        "Your password was updated. "+
+        "Sign in using your new password.",
+
+        "success"
+
+      );
+
+    }
+    catch(error){
+
+      message(friendlyError(error));
+
+    }
+    finally{
+
+      setBusy(
+
+        "resetButton",
+
+        false,
+
+        "Update Password"
+
+      );
+    }
+  }
+);
+
+/* ==========================================
+   SIGN OUT
+   ========================================== */
+
+async function logout(){
+
+  try{
+
+    const result=await api.auth.signOut();
+
+    if(result.error){
+
+      throw result.error;
+    }
+
+    user=null;
+
+    founderAuthorized=false;
+
+    recoveryMode=false;
+
+    recoveryEvent=false;
+
+    $("founderWorkspace").hidden=true;
+
+    sessionStorage.removeItem(
+      "selectedClubId"
+    );
+
+    showLogin();
+
+    message(
+
+      "You have been signed out.",
+
+      "success"
+
+    );
+
+  }
+  catch(error){
+
+    alert(friendlyError(error));
+  }
+}
+
+/* ==========================================
+   INITIALIZATION
+   ========================================== */
+
+async function init(){
+
+  displayView("loading");
+
+  try{
+
+    if(!window.supabase){
+
+      throw new Error(
+
+        "Supabase could not load. "+
+        "Check your internet connection and reload."
+
+      );
+    }
+
+    api=window.supabase.createClient(
+
+      SUPABASE_URL,
+
+      SUPABASE_KEY,
+
+      {
+
+        auth:{
+
+          persistSession:true,
+
+          autoRefreshToken:true,
+
+          detectSessionInUrl:true
+
+        }
+
+      }
+
+    );
+
+    api.auth.onAuthStateChange(
+      (event,session)=>{
+
+        if(event==="PASSWORD_RECOVERY"){
+
+          recoveryEvent=true;
+
+          recoveryMode=true;
+
+          user=session?.user||null;
 
           showReset();
 
-          document
-            .getElementById(
-              "loadingScreen"
-            )
-            .classList.add(
-              "hidden"
-            );
-
-          return;
         }
 
-        if(
-          event ===
-          "SIGNED_IN" &&
-          session &&
-          !recoveryMode
-        ){
+        if(event==="SIGNED_OUT"){
 
-          window.location.replace(
-            "clubs.html"
-          );
+          user=null;
+
+          founderAuthorized=false;
+
+          $("founderWorkspace").hidden=true;
+
+          if(!recoveryMode){
+
+            showLogin();
+          }
         }
       }
     );
 
-  const {
-    data:{
-      session
-    }
-  } =
-    await supabaseClient
-      .auth
-      .getSession();
+    const result=await api.auth.getSession();
 
-  if(
-    recoveryMode
-  ){
+    if(callbackError){
 
-    showReset();
+      recoveryMode=false;
 
-    document
-      .getElementById(
-        "loadingScreen"
-      )
-      .classList.add(
-        "hidden"
+      recoveryEvent=false;
+
+      showLogin();
+
+      message(
+
+        "This authentication link may be invalid "+
+        "or expired. Request a new link and try again."
+
       );
 
-    return;
+      history.replaceState(
+
+        null,
+
+        "",
+
+        location.pathname
+
+      );
+
+      return;
+    }
+
+    if(result.error){
+
+      throw result.error;
+    }
+
+    if(recoveryEvent){
+
+      showReset();
+
+      return;
+    }
+
+    if(recoveryMode){
+
+      if(
+
+        result.data.session&&
+
+        initialHash.get("type")==="recovery"&&
+
+        initialHash.has("access_token")
+
+      ){
+
+        recoveryEvent=true;
+
+        showReset();
+
+        return;
+      }
+
+      recoveryMode=false;
+
+      showForgot();
+
+      message(
+
+        "A valid recovery session could not be "+
+        "established. Please request a new recovery link.",
+
+        "info"
+
+      );
+
+      return;
+    }
+
+    if(result.data.session){
+
+      const verified=await api.auth.getUser();
+
+      if(verified.error||!verified.data.user){
+
+        await api.auth.signOut();
+
+        showLogin();
+
+        return;
+      }
+
+      await routeSession(
+        result.data.session
+      );
+
+    }
+    else{
+
+      showLogin();
+    }
+
   }
+  catch(error){
 
-  if(
-    session
-  ){
+    showLogin();
 
-    window.location.replace(
-      "clubs.html"
-    );
-
-    return;
+    message(friendlyError(error));
   }
-
-  document
-    .getElementById(
-      "loadingScreen"
-    )
-    .classList.add(
-      "hidden"
-    );
 }
 
-/* =========================================================
-   LOGIN
-   ========================================================= */
+init();
 
-document
-  .getElementById(
-    "loginForm"
-  )
-  .addEventListener(
-    "submit",
-    async event => {
-
-      event.preventDefault();
-
-      clearMessages();
-
-      const button =
-        document.getElementById(
-          "loginButton"
-        );
-
-      button.disabled =
-        true;
-
-      button.textContent =
-        "Logging in...";
-
-      const email =
-        document
-          .getElementById(
-            "loginEmail"
-          )
-          .value
-          .trim();
-
-      const password =
-        document
-          .getElementById(
-            "loginPassword"
-          )
-          .value;
-
-      const {
-        error
-      } =
-        await supabaseClient
-          .auth
-          .signInWithPassword({
-            email,
-            password
-          });
-
-      button.disabled =
-        false;
-
-      button.textContent =
-        "Log In";
-
-      if(
-        error
-      ){
-
-        showMessage(
-          "mainMessage",
-          error.message
-        );
-
-        return;
-      }
-
-      window.location.replace(
-        "clubs.html"
-      );
-    }
-  );
-
-/* =========================================================
-   SIGN UP
-   ========================================================= */
-
-document
-  .getElementById(
-    "signupForm"
-  )
-  .addEventListener(
-    "submit",
-    async event => {
-
-      event.preventDefault();
-
-      clearMessages();
-
-      const name =
-        document
-          .getElementById(
-            "signupName"
-          )
-          .value
-          .trim();
-
-      const email =
-        document
-          .getElementById(
-            "signupEmail"
-          )
-          .value
-          .trim();
-
-      const password =
-        document
-          .getElementById(
-            "signupPassword"
-          )
-          .value;
-
-      const confirmPassword =
-        document
-          .getElementById(
-            "signupConfirm"
-          )
-          .value;
-
-      if(
-        password !==
-        confirmPassword
-      ){
-
-        showMessage(
-          "mainMessage",
-          "Passwords do not match."
-        );
-
-        return;
-      }
-
-      const button =
-        document.getElementById(
-          "signupButton"
-        );
-
-      button.disabled =
-        true;
-
-      button.textContent =
-        "Creating account...";
-
-      const {
-        data,
-        error
-      } =
-        await supabaseClient
-          .auth
-          .signUp({
-            email,
-            password,
-
-            options:{
-              data:{
-                full_name:
-                  name
-              }
-            }
-          });
-
-      button.disabled =
-        false;
-
-      button.textContent =
-        "Create Account";
-
-      if(
-        error
-      ){
-
-        showMessage(
-          "mainMessage",
-          error.message
-        );
-
-        return;
-      }
-
-      if(
-        data.session
-      ){
-
-        window.location.replace(
-          "clubs.html"
-        );
-
-        return;
-      }
-
-      showMessage(
-        "mainMessage",
-        "Account created. Check your email if confirmation is required.",
-        "success"
-      );
-    }
-  );
-
-/* =========================================================
-   FORGOT PASSWORD
-   ========================================================= */
-
-document
-  .getElementById(
-    "forgotForm"
-  )
-  .addEventListener(
-    "submit",
-    async event => {
-
-      event.preventDefault();
-
-      clearMessages();
-
-      const email =
-        document
-          .getElementById(
-            "forgotEmail"
-          )
-          .value
-          .trim();
-
-      const button =
-        document.getElementById(
-          "forgotButton"
-        );
-
-      button.disabled =
-        true;
-
-      button.textContent =
-        "Sending...";
-
-      const redirectUrl =
-        new URL(
-          "index.html",
-          window.location.href
-        ).href;
-
-      const {
-        error
-      } =
-        await supabaseClient
-          .auth
-          .resetPasswordForEmail(
-            email,
-            {
-              redirectTo:
-                redirectUrl
-            }
-          );
-
-      button.disabled =
-        false;
-
-      button.textContent =
-        "Send Reset Link";
-
-      if(
-        error
-      ){
-
-        showMessage(
-          "forgotMessage",
-          error.message
-        );
-
-        return;
-      }
-
-      showMessage(
-        "forgotMessage",
-        "Password reset link sent. Check your email.",
-        "success"
-      );
-    }
-  );
-
-/* =========================================================
-   RESET PASSWORD
-   ========================================================= */
-
-document
-  .getElementById(
-    "resetForm"
-  )
-  .addEventListener(
-    "submit",
-    async event => {
-
-      event.preventDefault();
-
-      clearMessages();
-
-      const password =
-        document
-          .getElementById(
-            "newPassword"
-          )
-          .value;
-
-      const confirmPassword =
-        document
-          .getElementById(
-            "newPasswordConfirm"
-          )
-          .value;
-
-      if(
-        password !==
-        confirmPassword
-      ){
-
-        showMessage(
-          "resetMessage",
-          "Passwords do not match."
-        );
-
-        return;
-      }
-
-      const {
-        error
-      } =
-        await supabaseClient
-          .auth
-          .updateUser({
-            password
-          });
-
-      if(
-        error
-      ){
-
-        showMessage(
-          "resetMessage",
-          error.message
-        );
-
-        return;
-      }
-
-      recoveryMode =
-        false;
-
-      showMessage(
-        "resetMessage",
-        "Password updated successfully.",
-        "success"
-      );
-
-      setTimeout(
-        () => {
-
-          window.location.replace(
-            "clubs.html"
-          );
-
-        },
-        700
-      );
-    }
-  );
-
-window.showLogin =
-  showLogin;
-
-window.showSignup =
-  showSignup;
-
-window.showForgot =
-  showForgot;
-
-initialize();
 </script>
 
 </body>
