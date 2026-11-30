@@ -601,6 +601,14 @@ footer{
 
       <span id="accountName" class="small"></span>
 
+<button
+  id="ceoButton"
+  class="primary"
+  style="display:none"
+  onclick="location.href='ceo.html'">
+  CEO Dashboard
+</button>
+      
       <button onclick="accountModal()">
         My Account
       </button>
@@ -3890,6 +3898,12 @@ async function init(){
 
     user=result.data.user;
 
+const founderCheck = await api.rpc("is_platform_admin");
+
+if (!founderCheck.error && founderCheck.data === true) {
+  $("ceoButton").style.display = "inline-block";
+}
+    
     sessionStorage.removeItem("selectedClubId");
 
     profile=check(
