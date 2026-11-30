@@ -1,0 +1,4033 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#080e1b">
+<title>Treasurery | Founder Dashboard</title>
+
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+  --bg:#080e1b;
+  --sidebar:#0b1221;
+  --panel:#131e31;
+  --border:#293448;
+  --gold:#d4af37;
+  --gold-light:#f4dc8c;
+  --text:#edf1f7;
+  --muted:#95a2b6;
+  --green:#51d6a0;
+  --red:#ff7887;
+  --blue:#72aaff;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(
+    ellipse at top right,#17253c,#080e1b 55%
+  );
+  background-attachment:fixed;
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+button,input,select,textarea{font:inherit}
+
+button{
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:10px 14px;
+  color:var(--text);
+  background:#1b283c;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+button:hover{filter:brightness(1.15)}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.primary{
+  background:linear-gradient(135deg,#f3dc8c,#b99328);
+  color:#151515;
+  border:0;
+}
+
+.sidebar{
+  position:fixed;
+  inset:0 auto 0 0;
+  width:245px;
+  background:var(--sidebar);
+  border-right:1px solid var(--border);
+  padding:24px 15px;
+  overflow:auto;
+  z-index:30;
+}
+
+.brand{
+  margin:0 9px 25px;
+}
+
+.brand h1{
+  margin:0;
+  font-size:28px;
+  letter-spacing:-1px;
+  background:linear-gradient(135deg,#fff0b6,#c49d2e);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.brand small{
+  font-size:9px;
+  letter-spacing:1.6px;
+  color:var(--muted);
+}
+
+.identity{
+  border:1px solid #d4af3735;
+  background:#d4af3708;
+  border-radius:12px;
+  padding:15px;
+  margin-bottom:25px;
+}
+
+.identity strong{
+  display:block;
+  color:var(--gold-light);
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+
+.identity small{
+  color:var(--muted);
+  font-size:11px;
+}
+
+.nav-label{
+  text-transform:uppercase;
+  font-size:10px;
+  letter-spacing:1.4px;
+  color:var(--muted);
+  margin:24px 10px 8px;
+}
+
+.nav{
+  display:block;
+  width:100%;
+  margin:4px 0;
+  padding:12px;
+  text-align:left;
+  background:transparent;
+  border-color:transparent;
+  color:var(--muted);
+}
+
+.nav.active{
+  color:var(--gold-light);
+  border-color:#d4af3725;
+  background:#d4af3710;
+  box-shadow:inset 3px 0 var(--gold);
+}
+
+.sidebar-bottom{
+  display:grid;
+  gap:9px;
+  margin-top:25px;
+}
+
+main{
+  margin-left:245px;
+  min-height:100vh;
+}
+
+header{
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:#0b1221f5;
+  border-bottom:1px solid var(--border);
+  padding:15px 25px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+#content{
+  max-width:1550px;
+  padding:28px;
+  margin:auto;
+}
+
+.heading{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:15px;
+  margin-bottom:22px;
+}
+
+h2{
+  margin:0 0 8px;
+  font-size:29px;
+  letter-spacing:-.6px;
+}
+
+h3{
+  font-size:16px;
+  margin:0 0 16px;
+}
+
+p{
+  font-size:13px;
+  color:var(--muted);
+  line-height:1.65;
+}
+
+.heading p{margin:0}
+
+.eyebrow{
+  color:var(--gold-light);
+  letter-spacing:1.4px;
+  text-transform:uppercase;
+  font-size:10px;
+  margin-bottom:10px;
+}
+
+.card{
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:linear-gradient(145deg,#152137,#101a2a);
+  padding:20px;
+  min-width:0;
+  margin-bottom:16px;
+  box-shadow:0 8px 25px #0002;
+}
+
+.metrics,.grid2,.grid3{
+  display:grid;
+  gap:15px;
+}
+
+.metrics{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+
+.grid2{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+
+.grid3{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+
+.metric-label{
+  font-size:10px;
+  letter-spacing:.8px;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-weight:750;
+}
+
+.metric-value{
+  font-size:29px;
+  font-weight:800;
+  margin:12px 0 7px;
+  overflow-wrap:anywhere;
+}
+
+.gold{color:var(--gold-light)}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.blue{color:var(--blue)}
+.muted{color:var(--muted)}
+
+.small{
+  font-size:11px;
+  color:var(--muted);
+}
+
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+}
+
+.summary{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  padding:12px 0;
+  border-bottom:1px solid #ffffff0a;
+  font-size:13px;
+}
+
+.summary span:first-child{
+  color:var(--muted);
+}
+
+.summary strong{
+  text-align:right;
+  overflow-wrap:anywhere;
+}
+
+.badge{
+  display:inline-block;
+  border-radius:20px;
+  padding:5px 9px;
+  font-size:10px;
+  font-weight:750;
+  background:#ffffff09;
+}
+
+.progress{
+  height:9px;
+  background:#ffffff0b;
+  border-radius:20px;
+  overflow:hidden;
+  margin:14px 0;
+}
+
+.progress div{
+  height:100%;
+  background:linear-gradient(90deg,#a78222,#f3dc8c);
+  border-radius:20px;
+}
+
+.table-wrap{overflow:auto}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  white-space:nowrap;
+  font-size:12px;
+}
+
+td,th{
+  text-align:left;
+  padding:13px 10px;
+  border-bottom:1px solid #ffffff0a;
+}
+
+th{
+  color:var(--muted);
+  text-transform:uppercase;
+  font-size:10px;
+}
+
+td button{
+  padding:7px 10px;
+  font-size:11px;
+}
+
+.empty{
+  text-align:center;
+  padding:30px 15px;
+  font-size:13px;
+  color:var(--muted);
+}
+
+.notice{
+  padding:14px;
+  border:1px solid #d4af3735;
+  background:#d4af370b;
+  color:#e2d1a6;
+  border-radius:10px;
+  font-size:12px;
+  line-height:1.65;
+  margin-bottom:17px;
+}
+
+.error{
+  color:#ffb1b9;
+  background:#ff788710;
+  border-color:#ff788740;
+}
+
+label{
+  display:block;
+  color:#bdc8db;
+  font-size:12px;
+  font-weight:650;
+  margin-bottom:8px;
+}
+
+input,select,textarea{
+  width:100%;
+  min-width:0;
+  color:var(--text);
+  background:#080f1c;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:11px;
+  outline:none;
+  color-scheme:dark;
+}
+
+input:focus,select:focus,textarea:focus{
+  border-color:var(--gold);
+}
+
+textarea{resize:vertical}
+
+.field{
+  min-width:0;
+  margin-bottom:16px;
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0 15px;
+}
+
+.full{grid-column:1/-1}
+
+dialog{
+  background:#131e30;
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:24px;
+  width:min(700px,calc(100% - 26px));
+  max-height:92vh;
+  overflow:auto;
+}
+
+dialog::backdrop{
+  background:#000b;
+  backdrop-filter:blur(6px);
+}
+
+.dialog-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+.dialog-head h3{
+  margin:0;
+  font-size:21px;
+}
+
+.chart{overflow:auto}
+
+.chart svg{
+  width:100%;
+  min-width:570px;
+  height:auto;
+}
+
+#loading{
+  position:fixed;
+  inset:0;
+  background:#080e1b;
+  z-index:200;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:25px;
+}
+
+.spinner{
+  width:32px;
+  height:32px;
+  border:3px solid #d4af3720;
+  border-top-color:var(--gold);
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+  margin:20px auto;
+}
+
+@keyframes spin{
+  to{transform:rotate(360deg)}
+}
+
+#toast{
+  display:none;
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  max-width:90%;
+  padding:14px 20px;
+  border-radius:10px;
+  background:#c39b31;
+  color:#111;
+  font-size:13px;
+  font-weight:750;
+  z-index:100;
+}
+
+#menu{display:none}
+
+@media(max-width:1150px){
+
+  .metrics,.grid3{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+}
+
+@media(max-width:850px){
+
+  .grid2{
+    grid-template-columns:1fr;
+  }
+
+}
+
+@media(max-width:700px){
+
+  .sidebar{
+    transform:translateX(-100%);
+    transition:.2s;
+  }
+
+  .sidebar.open{
+    transform:translateX(0);
+  }
+
+  main{margin-left:0}
+  #menu{display:inline-block}
+  #content{padding:17px}
+  header{padding:13px 16px}
+
+}
+
+@media(max-width:450px){
+
+  .metrics,.grid3,.form-grid{
+    grid-template-columns:1fr;
+  }
+
+  .card{padding:17px}
+
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">
+  <div>
+    <h2 class="gold">Treasurery</h2>
+    <div class="spinner"></div>
+    <p>Verifying founder authorization...</p>
+  </div>
+</div>
+
+<aside class="sidebar" id="sidebar">
+
+  <div class="brand">
+    <h1>Treasurery</h1>
+    <small>PLATFORM ADMINISTRATION</small>
+  </div>
+
+  <div class="identity">
+
+    <strong id="founderName">Founder</strong>
+
+    <small>Authorized platform access</small>
+
+  </div>
+
+  <div class="nav-label">Business Intelligence</div>
+
+  <button class="nav active" data-page="overview">
+    ◈ Business Overview
+  </button>
+
+  <button class="nav" data-page="users">
+    ♙ User Analytics
+  </button>
+
+  <button class="nav" data-page="growth">
+    ↗ Growth Analytics
+  </button>
+
+  <div class="nav-label">Operations</div>
+
+  <button class="nav" data-page="schools">
+    ▤ School Management
+  </button>
+
+  <button class="nav" data-page="packages">
+    ▣ License Packages
+  </button>
+
+  <button class="nav" data-page="finances">
+    $ Business Finances
+  </button>
+
+  <div class="nav-label">Performance</div>
+
+  <button class="nav" data-page="impact">
+    ◎ Platform Impact
+  </button>
+
+  <button class="nav" data-page="reports">
+    ▧ Reports & Evidence
+  </button>
+
+  <button class="nav" data-page="settings">
+    ⚙ Founder Settings
+  </button>
+
+  <div class="sidebar-bottom">
+
+    <button onclick="location.href='clubs.html'">
+      ← Club Workspace
+    </button>
+
+    <button onclick="logout()">
+      Sign Out
+    </button>
+
+    <div class="small" style="text-align:center;padding:8px">
+      Treasurery Founder V2.0
+    </div>
+
+  </div>
+
+</aside>
+
+<main>
+
+<header>
+
+  <div class="actions">
+
+    <button id="menu">☰</button>
+
+    <strong id="pageTitle">Business Overview</strong>
+
+  </div>
+
+  <div class="actions">
+
+    <span class="small green">● Authorized</span>
+
+    <button onclick="refreshDashboard()">
+      Refresh
+    </button>
+
+  </div>
+
+</header>
+
+<div id="content"></div>
+
+</main>
+
+<dialog id="modal">
+
+  <div class="dialog-head">
+
+    <h3 id="modalTitle">Manage Record</h3>
+
+    <button onclick="closeModal()" type="button">
+      ×
+    </button>
+
+  </div>
+
+  <form id="modalForm">
+
+    <div id="modalError"></div>
+
+    <div class="form-grid" id="modalFields"></div>
+
+    <div class="actions" style="justify-content:flex-end">
+
+      <button type="button" onclick="closeModal()">
+        Cancel
+      </button>
+
+      <button class="primary" type="submit" id="modalSave">
+        Save
+      </button>
+
+    </div>
+
+  </form>
+
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* ==========================================
+   SUPABASE CONNECTION
+   ========================================== */
+
+const SUPABASE_URL =
+  "https://pnynheaaybivlexidgka.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_qP03WN5DLUAUAQiMI0Gbzw_fLwXJzCH";
+
+const $=id=>document.getElementById(id);
+
+let api;
+let user;
+let authorized=false;
+let page="overview";
+let monthsBack=12;
+let toastTimer;
+let financeTab="payments";
+
+let db={
+  analytics:{},
+  growth:[],
+  schools:[],
+  packages:[],
+  payments:[],
+  expenses:[],
+  snapshots:[],
+  activity:[],
+  admins:[]
+};
+
+/* ==========================================
+   GENERAL HELPERS
+   ========================================== */
+
+function num(value){
+
+  const n=Number(value);
+
+  return Number.isFinite(n)?n:0;
+}
+
+function money(value){
+
+  return num(value).toLocaleString("en-US",{
+    style:"currency",
+    currency:"USD"
+  });
+}
+
+function count(value){
+
+  return num(value).toLocaleString("en-US");
+}
+
+function esc(value){
+
+  return String(value??"").replace(
+    /[&<>"']/g,
+    c=>({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    })[c]
+  );
+}
+
+function validId(value){
+
+  return typeof value==="string"&&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
+function safeId(value){
+
+  if(!validId(value)){
+    throw new Error("Invalid record ID.");
+  }
+
+  return value;
+}
+
+function today(){
+
+  const d=new Date();
+
+  return [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,"0"),
+    String(d.getDate()).padStart(2,"0")
+  ].join("-");
+}
+
+function dateText(value){
+
+  if(!value)return "—";
+
+  const d=new Date(
+    String(value).slice(0,10)+"T00:00:00"
+  );
+
+  return Number.isNaN(d.getTime())
+    ?esc(value)
+    :d.toLocaleDateString("en-US",{
+      month:"short",
+      day:"numeric",
+      year:"numeric"
+    });
+}
+
+function timeText(value){
+
+  if(!value)return "—";
+
+  const d=new Date(value);
+
+  return Number.isNaN(d.getTime())
+    ?esc(value)
+    :d.toLocaleString("en-US");
+}
+
+function titleCase(value){
+
+  return String(value||"")
+    .replaceAll("_"," ")
+    .replace(/\b\w/g,c=>c.toUpperCase());
+}
+
+function requiredName(value){
+
+  const text=String(value||"").trim();
+
+  if(!text){
+    throw new Error("Enter a name or description.");
+  }
+
+  return text;
+}
+
+function check(result){
+
+  if(result.error){
+
+    throw new Error(result.error.message);
+  }
+
+  return result.data;
+}
+
+function find(collection,id){
+
+  return db[collection].find(x=>x.id===id);
+}
+
+function stat(key){
+
+  return num(db.analytics[key]);
+}
+
+function percent(value,total){
+
+  return total>0?value/total*100:0;
+}
+
+function notify(message){
+
+  $("toast").textContent=message;
+
+  $("toast").style.display="block";
+
+  clearTimeout(toastTimer);
+
+  toastTimer=setTimeout(()=>{
+
+    $("toast").style.display="none";
+
+  },3000);
+}
+
+function schoolStatus(school){
+
+  if(school.license_status==="suspended"){
+    return "suspended";
+  }
+
+  if(
+    school.license_end&&
+    school.license_end<today()
+  ){
+    return "expired";
+  }
+
+  if(
+    school.license_start&&
+    school.license_start>today()
+  ){
+    return "scheduled";
+  }
+
+  return school.license_status;
+}
+
+/* ==========================================
+   SECURE API ACCESS
+   ========================================== */
+
+async function rpc(name,args={}){
+
+  if(!authorized){
+
+    throw new Error(
+      "Founder authorization required."
+    );
+  }
+
+  return check(await api.rpc(name,args));
+}
+
+async function verifyAuthorization(){
+
+  const result=await api.auth.getUser();
+
+  if(result.error||!result.data.user){
+
+    location.replace("index.html");
+
+    return false;
+  }
+
+  user=result.data.user;
+
+  authorized=Boolean(
+
+    check(
+      await api.rpc("is_platform_admin")
+    )
+
+  );
+
+  if(!authorized){
+
+    throw new Error(
+      "Your account is not authorized to access "+
+      "the Treasurery Founder Dashboard."
+    );
+  }
+
+  return true;
+}
+
+async function loadData(){
+
+  const results=await Promise.all([
+
+    rpc("get_platform_analytics"),
+
+    rpc("get_platform_growth",{
+      months_back:monthsBack
+    }),
+
+    rpc("get_platform_schools"),
+
+    rpc("get_platform_packages"),
+
+    rpc("get_platform_payments"),
+
+    rpc("get_platform_expenses"),
+
+    rpc("get_platform_snapshots"),
+
+    rpc("get_platform_activity"),
+
+    rpc("get_platform_admins")
+
+  ]);
+
+  db.analytics=results[0]||{};
+  db.growth=results[1]||[];
+  db.schools=results[2]||[];
+  db.packages=results[3]||[];
+  db.payments=results[4]||[];
+  db.expenses=results[5]||[];
+  db.snapshots=results[6]||[];
+  db.activity=results[7]||[];
+  db.admins=results[8]||[];
+
+  const founder=db.admins.find(
+    a=>a.user_id===user.id
+  );
+
+  $("founderName").textContent=
+
+    founder?.full_name||
+
+    user.user_metadata?.full_name||
+
+    "Platform Founder";
+}
+
+async function refreshDashboard(){
+
+  try{
+
+    await verifyAuthorization();
+
+    if(!authorized)return;
+
+    await loadData();
+
+    render();
+
+    notify("Dashboard refreshed");
+
+  }
+  catch(error){
+
+    showBlocked(error.message);
+  }
+}
+
+/* ==========================================
+   UI COMPONENTS
+   ========================================== */
+
+function button(text,action,style=""){
+
+  return `<button
+    class="${style}"
+    onclick="${action}">
+    ${esc(text)}
+  </button>`;
+}
+
+function heading(title,description,actions=""){
+
+  return `<div class="heading">
+
+    <div>
+
+      <h2>${esc(title)}</h2>
+
+      <p>${esc(description)}</p>
+
+    </div>
+
+    <div class="actions">${actions}</div>
+
+  </div>`;
+}
+
+function card(title,body){
+
+  return `<div class="card">
+
+    <h3>${esc(title)}</h3>
+
+    ${body}
+
+  </div>`;
+}
+
+function metric(label,value,sub="",color=""){
+
+  return `<div class="card">
+
+    <div class="metric-label">${esc(label)}</div>
+
+    <div class="metric-value ${color}">
+      ${value}
+    </div>
+
+    <div class="small">${esc(sub)}</div>
+
+  </div>`;
+}
+
+function row(label,value){
+
+  return `<div class="summary">
+
+    <span>${esc(label)}</span>
+
+    <strong>${value}</strong>
+
+  </div>`;
+}
+
+function notice(text,type=""){
+
+  return `<div class="notice ${type}">
+    ${esc(text)}
+  </div>`;
+}
+
+function empty(text="No records yet."){
+
+  return `<div class="empty">${esc(text)}</div>`;
+}
+
+function progress(value){
+
+  return `<div class="progress">
+
+    <div style="width:${
+      Math.max(0,Math.min(100,num(value)))
+    }%"></div>
+
+  </div>`;
+}
+
+function badge(value){
+
+  const color={
+
+    active:"green",
+    received:"green",
+    pilot:"gold",
+    pending:"gold",
+    scheduled:"blue",
+    expired:"red",
+    suspended:"red",
+    refunded:"red",
+    cancelled:"muted"
+
+  }[value]||"muted";
+
+  return `<span class="badge ${color}">
+    ${esc(titleCase(value))}
+  </span>`;
+}
+
+function table(headers,rows){
+
+  if(!rows.length)return empty();
+
+  return `<div class="table-wrap">
+
+    <table>
+
+      <thead>
+
+        <tr>
+          ${headers.map(h=>`<th>${esc(h)}</th>`).join("")}
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        ${rows.map(r=>`
+
+          <tr>
+            ${r.map(c=>`<td>${c}</td>`).join("")}
+          </tr>
+
+        `).join("")}
+
+      </tbody>
+
+    </table>
+
+  </div>`;
+}
+
+function field(label,name,value="",type="text",extra=""){
+
+  return `<div class="field">
+
+    <label for="f-${esc(name)}">
+      ${esc(label)}
+    </label>
+
+    <input
+      id="f-${esc(name)}"
+      name="${esc(name)}"
+      type="${esc(type)}"
+      value="${esc(value)}"
+      ${extra}>
+
+  </div>`;
+}
+
+function numeric(label,name,value=0,integer=false){
+
+  return field(
+    label,name,value,"number",
+    `min="0" step="${integer?1:".01"}" required`
+  );
+}
+
+function selectField(label,name,options,value=""){
+
+  return `<div class="field">
+
+    <label for="f-${esc(name)}">
+      ${esc(label)}
+    </label>
+
+    <select id="f-${esc(name)}" name="${esc(name)}">
+
+      ${options.map(([k,t])=>`
+
+        <option
+          value="${esc(k)}"
+          ${String(k)===String(value)?"selected":""}>
+
+          ${esc(t)}
+
+        </option>
+
+      `).join("")}
+
+    </select>
+
+  </div>`;
+}
+
+function notesField(label,name,value=""){
+
+  return `<div class="field full">
+
+    <label>${esc(label)}</label>
+
+    <textarea
+      name="${esc(name)}"
+      rows="3">${esc(value)}</textarea>
+
+  </div>`;
+}
+
+/* ==========================================
+   MODALS
+   ========================================== */
+
+function modal(title,fields,callback,saveLabel="Save"){
+
+  $("modalTitle").textContent=title;
+
+  $("modalFields").innerHTML=fields;
+
+  $("modalError").innerHTML="";
+
+  $("modalSave").textContent=saveLabel;
+
+  $("modalSave").disabled=false;
+
+  $("modalForm").onsubmit=async e=>{
+
+    e.preventDefault();
+
+    const save=$("modalSave");
+
+    if(save.disabled)return;
+
+    save.disabled=true;
+
+    save.textContent="Saving...";
+
+    $("modalError").innerHTML="";
+
+    try{
+
+      const values=Object.fromEntries(
+        new FormData(e.target)
+      );
+
+      await callback(values);
+
+    }
+    catch(error){
+
+      $("modalError").innerHTML=
+        notice(error.message,"error");
+
+    }
+    finally{
+
+      save.disabled=false;
+
+      save.textContent=saveLabel;
+    }
+  };
+
+  if(!$("modal").open){
+    $("modal").showModal();
+  }
+}
+
+function closeModal(){
+
+  if($("modal").open){
+    $("modal").close();
+  }
+}
+
+async function afterWrite(message){
+
+  closeModal();
+
+  try{
+
+    await loadData();
+
+    render();
+
+    notify(message);
+
+  }
+  catch(error){
+
+    alert(
+      "The record was saved, but refreshing failed. "+
+      "Reload your dashboard. "+error.message
+    );
+  }
+}
+
+/* ==========================================
+   CHARTS
+   ========================================== */
+
+function monthLabel(value){
+
+  const date=new Date(value+"-01T00:00:00");
+
+  return date.toLocaleDateString("en-US",{
+    month:"short",
+    year:"2-digit"
+  });
+}
+
+function lineChart(rows,series,currency=false){
+
+  if(!rows.length)return empty("No chart data.");
+
+  const width=850;
+  const height=300;
+
+  const left=85;
+  const right=820;
+  const top=20;
+  const bottom=250;
+
+  const values=[
+    0,
+    ...rows.flatMap(r=>series.map(s=>num(r[s.key])))
+  ];
+
+  const low=Math.min(...values);
+
+  let high=Math.max(...values);
+
+  if(low===high)high=low+1;
+
+  const x=i=>left+
+    i*(right-left)/Math.max(1,rows.length-1);
+
+  const y=v=>bottom-
+    (v-low)/(high-low)*(bottom-top);
+
+  let grid="";
+
+  for(let i=0;i<=4;i++){
+
+    const value=low+(high-low)*i/4;
+
+    grid+=`
+
+      <line
+        x1="${left}"
+        x2="${right}"
+        y1="${y(value)}"
+        y2="${y(value)}"
+        stroke="#293448"/>
+
+      <text
+        x="${left-10}"
+        y="${y(value)+4}"
+        text-anchor="end"
+        fill="#95a2b6"
+        font-size="10">
+
+        ${currency?money(value):Number(value.toFixed(1))}
+
+      </text>`;
+  }
+
+  const lines=series.map(s=>`
+
+    <polyline
+      points="${rows.map((r,i)=>
+        `${x(i)},${y(num(r[s.key]))}`
+      ).join(" ")}"
+      fill="none"
+      stroke="${s.color}"
+      stroke-width="3"
+      stroke-linejoin="round"
+      stroke-linecap="round"/>
+
+    ${rows.map((r,i)=>`
+
+      <circle
+        cx="${x(i)}"
+        cy="${y(num(r[s.key]))}"
+        r="3.5"
+        fill="${s.color}">
+
+        <title>
+          ${esc(r.month)}:
+          ${currency?money(r[s.key]):count(r[s.key])}
+        </title>
+
+      </circle>
+
+    `).join("")}
+
+  `).join("");
+
+  const labelStep=Math.max(
+    1,Math.ceil(rows.length/12)
+  );
+
+  return `<div class="chart">
+
+    <svg
+      viewBox="0 0 ${width} ${height}"
+      role="img"
+      aria-label="Business growth chart">
+
+      ${grid}
+
+      ${lines}
+
+      ${rows.map((r,i)=>
+
+        i%labelStep===0||i===rows.length-1
+
+          ?`<text
+            x="${x(i)}"
+            y="275"
+            text-anchor="middle"
+            font-size="10"
+            fill="#95a2b6">
+
+            ${esc(monthLabel(r.month))}
+
+          </text>`
+
+          :""
+
+      ).join("")}
+
+    </svg>
+
+    <div class="actions">
+
+      ${series.map(s=>`
+
+        <span class="small">
+
+          <span style="color:${s.color}">●</span>
+
+          ${esc(s.label)}
+
+        </span>
+
+      `).join("")}
+
+    </div>
+
+  </div>`;
+}
+
+/* ==========================================
+   BUSINESS OVERVIEW
+   ========================================== */
+
+function overviewPage(){
+
+  const revenue=stat("recorded_business_revenue");
+  const expenses=stat("recorded_business_expenses");
+  const profit=stat("recorded_business_net_income");
+
+  return heading(
+
+    "Business Overview",
+
+    "Monitor Treasurery's adoption, operations and financial performance.",
+
+    button(
+      "Save Statistics Snapshot",
+      "saveSnapshot()",
+      "primary"
+    )
+
+  )+
+
+  `<div class="card">
+
+    <div class="eyebrow">Founder Workspace</div>
+
+    <h2>Building the future of student finances.</h2>
+
+    <p>
+
+      Track the growth of Treasurery, manage school
+      partnerships and measure your platform's impact.
+
+    </p>
+
+    <div class="small">
+
+      Statistics generated:
+      ${timeText(db.analytics.generated_at)}
+
+    </div>
+
+  </div>
+
+  <div class="metrics">
+
+    ${metric(
+      "Registered Users",
+      count(stat("total_users")),
+      `+${count(stat("new_users_last_7_days"))} in the last 7 days`,
+      "gold"
+    )}
+
+    ${metric(
+      "Recent Sign-ins",
+      count(stat("users_signed_in_last_30_days")),
+      "Users signed in during last 30 days"
+    )}
+
+    ${metric(
+      "Active Clubs",
+      count(stat("active_clubs")),
+      "Non-archived club accounts"
+    )}
+
+    ${metric(
+      "Schools Onboarded",
+      count(stat("total_schools")),
+      `${count(stat("pilot_schools"))} current pilots`
+    )}
+
+    ${metric(
+      "Business Revenue",
+      money(revenue),
+      "Recorded received payments",
+      "gold"
+    )}
+
+    ${metric(
+      "Business Expenses",
+      money(expenses),
+      "Recorded expenses"
+    )}
+
+    ${metric(
+      "Business Net Income",
+      money(profit),
+      "Recorded revenue minus expenses",
+      profit>=0?"green":"red"
+    )}
+
+    ${metric(
+      "Annual License Value",
+      money(stat("annual_contracted_revenue")),
+      "Current active license pricing"
+    )}
+
+  </div>
+
+  ${card(
+
+    "Registered User Growth",
+
+    lineChart(db.growth,[
+      {
+        key:"cumulative_users",
+        label:"Registered users",
+        color:"#d4af37"
+      }
+    ])
+
+  )}
+
+  <div class="grid2">
+
+    ${card(
+
+      "School Adoption",
+
+      row(
+        "Current pilot schools",
+        count(stat("pilot_schools"))
+      )+
+
+      row(
+        "Active licensed schools",
+        count(stat("active_licensed_schools"))
+      )+
+
+      row(
+        "Schools with recorded license payments",
+        count(stat("paid_license_schools"))
+      )+
+
+      row(
+        "Pending club requests",
+        count(stat("pending_school_requests"))
+      )+
+
+      row(
+        "Affiliated clubs",
+        count(stat("school_affiliated_clubs"))
+      )
+
+    )}
+
+    ${card(
+
+      "Platform Impact",
+
+      row(
+        "Club revenue recorded",
+        money(stat("total_club_revenue"))
+      )+
+
+      row(
+        "Club net income recorded",
+        money(stat("total_club_net_income"))
+      )+
+
+      row(
+        "Fundraisers created",
+        count(stat("total_fundraisers"))
+      )+
+
+      row(
+        "Event goals created",
+        count(stat("total_event_goals"))
+      )+
+
+      row(
+        "Club memberships",
+        count(stat("total_club_memberships"))
+      )
+
+    )}
+
+  </div>
+
+  ${notice(
+
+    "Club financial activity is not Treasurery business revenue. "+
+    "Payments are manually recorded, and registered users "+
+    "may include test accounts."
+
+  )}
+
+  `;
+}
+
+/* ==========================================
+   USER ANALYTICS
+   ========================================== */
+
+function usersPage(){
+
+  const total=stat("total_users");
+
+  const recent=stat("users_signed_in_last_30_days");
+
+  const members=stat("users_with_club_membership");
+
+  return heading(
+
+    "User Analytics",
+
+    "Track account registrations and engagement indicators.",
+
+    button(
+      "Export Statistics",
+      "exportCSV('analytics')"
+    )
+
+  )+
+
+  `<div class="metrics">
+
+    ${metric(
+      "Registered Accounts",
+      count(total),"","gold"
+    )}
+
+    ${metric(
+      "New Users — 7 Days",
+      count(stat("new_users_last_7_days"))
+    )}
+
+    ${metric(
+      "New Users — 30 Days",
+      count(stat("new_users_last_30_days"))
+    )}
+
+    ${metric(
+      "Users With Club Membership",
+      count(members)
+    )}
+
+    ${metric(
+      "Sign-ins — 7 Days",
+      count(stat("users_signed_in_last_7_days"))
+    )}
+
+    ${metric(
+      "Sign-ins — 30 Days",
+      count(recent)
+    )}
+
+    ${metric(
+      "Confirmed Accounts",
+      count(stat("confirmed_users"))
+    )}
+
+    ${metric(
+      "Recent Sign-in Rate",
+      percent(recent,total).toFixed(1)+"%"
+    )}
+
+  </div>
+
+  <div class="grid2">
+
+    ${card(
+
+      "Recent Sign-in Rate",
+
+      `<div class="metric-value gold">
+
+        ${percent(recent,total).toFixed(1)}%
+
+      </div>`+
+
+      progress(percent(recent,total))+
+
+      `<p>
+
+        ${count(recent)} of ${count(total)} registered
+        accounts have a recorded sign-in in the past
+        30 days.
+
+      </p>`
+
+    )}
+
+    ${card(
+
+      "Club Participation",
+
+      `<div class="metric-value green">
+
+        ${percent(members,total).toFixed(1)}%
+
+      </div>`+
+
+      progress(percent(members,total))+
+
+      `<p>
+
+        ${count(members)} registered users belong to
+        at least one club.
+
+      </p>`
+
+    )}
+
+  </div>
+
+  ${card(
+
+    "Monthly Registrations",
+
+    lineChart(db.growth,[
+      {
+        key:"new_users",
+        label:"New registered users",
+        color:"#72aaff"
+      }
+    ])
+
+  )}
+
+  ${notice(
+
+    "Sign-in counts are engagement indicators, not exact "+
+    "daily or monthly active usage. A user can continue "+
+    "using an existing session without signing in again. "+
+    "Confirmed accounts may include automatically "+
+    "confirmed accounts if email verification is disabled."
+
+  )}
+
+  `;
+}
+
+/* ==========================================
+   GROWTH ANALYTICS
+   ========================================== */
+
+async function changeMonths(value){
+
+  try{
+
+    const requested=Number(value);
+
+    const rows=await rpc(
+      "get_platform_growth",
+      {months_back:requested}
+    );
+
+    monthsBack=requested;
+
+    db.growth=rows||[];
+
+    render();
+
+  }
+  catch(error){
+
+    alert(error.message);
+  }
+}
+
+function growthPage(){
+
+  return heading(
+
+    "Growth Analytics",
+
+    "Measure adoption over time and identify business trends.",
+
+    button("Export Growth","exportCSV('growth')")
+
+  )+
+
+  `<div class="card">
+
+    <label>Reporting period</label>
+
+    <select
+      style="max-width:220px"
+      onchange="changeMonths(this.value)">
+
+      ${[3,6,12,24,36,60].map(n=>`
+
+        <option value="${n}"
+          ${monthsBack===n?"selected":""}>
+
+          Last ${n} months
+
+        </option>
+
+      `).join("")}
+
+    </select>
+
+  </div>
+
+  ${card(
+
+    "Cumulative Registered Users",
+
+    lineChart(db.growth,[
+      {
+        key:"cumulative_users",
+        label:"Registered users",
+        color:"#d4af37"
+      }
+    ])
+
+  )}
+
+  ${card(
+
+    "Cumulative Club Growth",
+
+    lineChart(db.growth,[
+      {
+        key:"cumulative_clubs",
+        label:"Clubs created",
+        color:"#72aaff"
+      }
+    ])
+
+  )}
+
+  ${card(
+
+    "School Growth",
+
+    lineChart(db.growth,[
+      {
+        key:"cumulative_schools",
+        label:"Schools onboarded",
+        color:"#51d6a0"
+      }
+    ])
+
+  )}
+
+  ${card(
+
+    "Business Revenue & Expenses",
+
+    lineChart(db.growth,[
+
+      {
+        key:"business_revenue",
+        label:"Recorded revenue",
+        color:"#51d6a0"
+      },
+
+      {
+        key:"business_expenses",
+        label:"Recorded expenses",
+        color:"#ff7887"
+      }
+
+    ],true)
+
+  )}
+
+  ${card(
+
+    "Monthly Growth Table",
+
+    table([
+
+      "Month","New Users","Total Users",
+      "New Clubs","Total Clubs","New Schools",
+      "Fundraisers","Revenue","Expenses"
+
+    ],db.growth.map(r=>[
+
+      esc(r.month),
+
+      count(r.new_users),
+
+      count(r.cumulative_users),
+
+      count(r.new_clubs),
+
+      count(r.cumulative_clubs),
+
+      count(r.new_schools),
+
+      count(r.new_fundraisers),
+
+      money(r.business_revenue),
+
+      money(r.business_expenses)
+
+    ]))
+
+  )}
+
+  ${notice(
+
+    "Historical growth charts are reconstructed from "+
+    "existing database records. Deleted accounts or clubs "+
+    "may change historical totals. Save periodic snapshots "+
+    "to preserve dated statistics."
+
+  )}
+
+  `;
+}
+
+/* ==========================================
+   SCHOOL MANAGEMENT
+   ========================================== */
+
+function schoolCard(s){
+
+  const id=safeId(s.id);
+
+  const capacity=
+    num(s.club_limit)+num(s.additional_clubs);
+
+  return `<div class="card">
+
+    <div class="heading" style="margin-bottom:12px">
+
+      <div>
+
+        <h3>${esc(s.name)}</h3>
+
+        <p>${esc(s.district_name||"School workspace")}</p>
+
+      </div>
+
+      ${badge(schoolStatus(s))}
+
+    </div>
+
+    ${row(
+      "License package",
+      esc(s.package_name||"Custom / Pilot")
+    )}
+
+    ${row(
+      "Club capacity",
+      `${count(s.club_count)} / ${count(capacity)}`
+    )}
+
+    ${progress(
+      percent(num(s.club_count),capacity)
+    )}
+
+    ${row(
+      "Annual license price",
+      money(s.annual_price)
+    )}
+
+    ${row(
+      "Additional club slots",
+      count(s.additional_clubs)
+    )}
+
+    ${row(
+      "Price per extra club",
+      money(s.additional_club_price)
+    )}
+
+    ${row(
+      "License start",
+      dateText(s.license_start)
+    )}
+
+    ${row(
+      "License expiration",
+      dateText(s.license_end)
+    )}
+
+    ${row(
+      "Recorded payments",
+      money(s.recorded_payments)
+    )}
+
+    ${row(
+      "Authorized staff",
+      count(s.staff_count)
+    )}
+
+    ${row(
+      "Pending requests",
+      count(s.pending_requests)
+    )}
+
+    <div style="margin-top:18px">
+
+      <div class="metric-label">
+        School Affiliation Code
+      </div>
+
+      <div class="metric-value gold"
+        style="font-size:20px;letter-spacing:2px">
+
+        ${esc(s.school_code)}
+
+      </div>
+
+      <div class="actions">
+
+        ${button(
+          "Copy Code",
+          `copySchoolCode('${id}')`
+        )}
+
+        ${button(
+          "Edit License",
+          `schoolModal('${id}')`,
+          "primary"
+        )}
+
+        ${button(
+          "Authorize Staff",
+          `staffModal('${id}')`
+        )}
+
+        ${button(
+          "Record Payment",
+          `paymentModal(null,'${id}')`
+        )}
+
+      </div>
+
+    </div>
+
+  </div>`;
+}
+
+function schoolsPage(){
+
+  return heading(
+
+    "School Management",
+
+    "Onboard schools, manage licensing and establish staff access.",
+
+    button(
+      "+ Add School",
+      "schoolModal()",
+      "primary"
+    )
+
+  )+
+
+  `<div class="metrics">
+
+    ${metric(
+      "Total Schools",
+      count(stat("total_schools"))
+    )}
+
+    ${metric(
+      "Pilot Schools",
+      count(stat("pilot_schools")),"","gold"
+    )}
+
+    ${metric(
+      "Active Licensed Schools",
+      count(stat("active_licensed_schools")),"","green"
+    )}
+
+    ${metric(
+      "Licensed Club Capacity",
+      count(stat("total_licensed_club_capacity"))
+    )}
+
+  </div>
+
+  <div class="grid2">
+
+    ${db.schools.map(schoolCard).join("")||
+
+      card(
+        "Your Schools",
+        empty("Add your first school to begin onboarding.")
+      )}
+
+  </div>
+
+  ${notice(
+
+    "School creation does not automatically authorize staff. "+
+    "Verify the identity of each school administrator before "+
+    "granting access. License suspension currently blocks "+
+    "new affiliations, not all existing school access."
+
+  )}
+
+  `;
+}
+
+function schoolModal(id=null){
+
+  const s=find("schools",id)||{};
+
+  modal(
+
+    id?"Edit School & License":"Onboard New School",
+
+    field(
+      "School name","name",s.name||"",
+      "text","required"
+    )+
+
+    field(
+      "School district","district_name",
+      s.district_name||""
+    )+
+
+    selectField(
+
+      "License package","package_id",
+
+      [
+        ["","Custom / Pilot"],
+        ...db.packages.map(p=>[p.id,p.name])
+      ],
+
+      s.package_id||""
+
+    )+
+
+    selectField(
+
+      "License status","license_status",
+
+      ["pilot","active","expired","suspended"]
+        .map(v=>[v,titleCase(v)]),
+
+      s.license_status||"pilot"
+
+    )+
+
+    numeric(
+      "Included club slots","club_limit",
+      s.club_limit??10,true
+    )+
+
+    numeric(
+      "Additional club slots","additional_clubs",
+      s.additional_clubs??0,true
+    )+
+
+    numeric(
+      "Annual base price ($)","annual_price",
+      s.annual_price??0
+    )+
+
+    numeric(
+      "Annual price per extra club ($)",
+      "additional_club_price",
+      s.additional_club_price??0.50
+    )+
+
+    field(
+      "License start","license_start",
+      s.license_start||today(),"date"
+    )+
+
+    field(
+      "License expiration","license_end",
+      s.license_end||"","date"
+    )+
+
+    `<div class="full">
+
+      ${notice(
+
+        "Selecting a package copies its pricing and capacity "+
+        "into this school license. You can customize these "+
+        "values before saving."
+
+      )}
+
+    </div>`,
+
+    async v=>{
+
+      await rpc("save_platform_school",{
+
+        school_name:requiredName(v.name),
+
+        school_district:
+          v.district_name.trim()||null,
+
+        selected_package_id:
+          v.package_id?safeId(v.package_id):null,
+
+        included_clubs:num(v.club_limit),
+
+        extra_clubs:num(v.additional_clubs),
+
+        yearly_price:num(v.annual_price),
+
+        extra_club_price:num(v.additional_club_price),
+
+        new_license_status:v.license_status,
+
+        start_date:v.license_start||null,
+
+        end_date:v.license_end||null,
+
+        existing_school_id:id?safeId(id):null
+
+      });
+
+      await afterWrite(
+        id?"School license updated":"School onboarded"
+      );
+    }
+  );
+
+  $("f-package_id").addEventListener(
+    "change",
+    e=>{
+
+      const p=find("packages",e.target.value);
+
+      if(!p)return;
+
+      $("f-club_limit").value=num(p.club_limit);
+
+      $("f-annual_price").value=num(p.annual_price);
+
+      $("f-additional_club_price").value=
+        num(p.additional_club_price);
+    }
+  );
+}
+
+function staffModal(schoolId){
+
+  const s=find("schools",schoolId);
+
+  if(!s)return;
+
+  modal(
+
+    "Authorize School Staff",
+
+    `<div class="full">
+
+      <h3>${esc(s.name)}</h3>
+
+      ${notice(
+
+        "Ask the staff member to create a Treasurery "+
+        "account and copy their account ID from "+
+        "My Account in the club workspace."
+
+      )}
+
+    </div>`+
+
+    field(
+      "Staff account ID","user_id",
+      "","text","required"
+    )+
+
+    selectField(
+
+      "School role","role",
+
+      [
+
+        ["school_admin","School Administrator"],
+
+        ["bookkeeper","Bookkeeper"],
+
+        ["sga_sponsor","SGA Sponsor"]
+
+      ],
+
+      "school_admin"
+
+    ),
+
+    async v=>{
+
+      const target=safeId(v.user_id.trim());
+
+      if(!confirm(
+
+        "Confirm that you have verified this person's "+
+        "identity and authority at the school."
+
+      ))return;
+
+      await rpc("assign_platform_school_staff",{
+
+        target_school_id:safeId(schoolId),
+
+        target_user_id:target,
+
+        target_role:v.role
+
+      });
+
+      await afterWrite("School staff authorized");
+
+    },
+
+    "Authorize Staff"
+  );
+}
+
+async function copySchoolCode(id){
+
+  const s=find("schools",id);
+
+  if(!s)return;
+
+  try{
+
+    await navigator.clipboard.writeText(
+      s.school_code
+    );
+
+    notify("School code copied");
+
+  }
+  catch{
+
+    prompt("Copy school code:",s.school_code);
+  }
+}
+
+/* ==========================================
+   LICENSE PACKAGES
+   ========================================== */
+
+function packagesPage(){
+
+  return heading(
+
+    "License Packages",
+
+    "Configure Treasurery's school pricing and licensed capacity.",
+
+    button(
+      "+ Create Package",
+      "packageModal()",
+      "primary"
+    )
+
+  )+
+
+  `<div class="grid3">
+
+    ${db.packages.map(p=>`
+
+      <div class="card">
+
+        <div class="heading" style="margin-bottom:10px">
+
+          <h3>${esc(p.name)}</h3>
+
+          <span class="badge ${
+            p.is_active?"green":"muted"
+          }">
+
+            ${p.is_active?"Available":"Inactive"}
+
+          </span>
+
+        </div>
+
+        <div class="metric-value gold">
+
+          ${money(p.annual_price)}
+
+          <span class="small">/ year</span>
+
+        </div>
+
+        <p>${esc(p.description||"School license package")}</p>
+
+        ${row(
+          "Included clubs",
+          count(p.club_limit)
+        )}
+
+        ${row(
+          "Extra club price",
+          money(p.additional_club_price)
+        )}
+
+        ${row(
+          "Schools assigned",
+          db.schools.filter(
+            s=>s.package_id===p.id
+          ).length
+        )}
+
+        <div class="actions" style="margin-top:18px">
+
+          ${button(
+            "Edit Package",
+            `packageModal('${safeId(p.id)}')`,
+            "primary"
+          )}
+
+        </div>
+
+      </div>
+
+    `).join("")||
+
+      card(
+        "License Packages",
+        empty("Create your first school license package.")
+      )}
+
+  </div>
+
+  ${notice(
+
+    "Changing a package does not automatically change "+
+    "existing school contracts. Each school retains its "+
+    "saved pricing and licensed capacity."
+
+  )}
+
+  `;
+}
+
+function packageModal(id=null){
+
+  const p=find("packages",id)||{};
+
+  modal(
+
+    id?"Edit License Package":"Create License Package",
+
+    field(
+      "Package name","name",
+      p.name||"","text","required"
+    )+
+
+    selectField(
+
+      "Availability","is_active",
+
+      [
+        ["true","Available"],
+        ["false","Inactive"]
+      ],
+
+      String(p.is_active??true)
+    )+
+
+    numeric(
+      "Included clubs","club_limit",
+      p.club_limit??10,true
+    )+
+
+    numeric(
+      "Annual price ($)","annual_price",
+      p.annual_price??0
+    )+
+
+    numeric(
+      "Annual price per extra club ($)",
+      "additional_club_price",
+      p.additional_club_price??0.50
+    )+
+
+    notesField(
+      "Package description",
+      "description",
+      p.description
+    ),
+
+    async v=>{
+
+      await rpc("save_platform_package",{
+
+        package_name:requiredName(v.name),
+
+        package_description:
+          v.description.trim()||null,
+
+        included_clubs:num(v.club_limit),
+
+        yearly_price:num(v.annual_price),
+
+        extra_club_price:num(v.additional_club_price),
+
+        package_active:v.is_active==="true",
+
+        existing_package_id:id?safeId(id):null
+
+      });
+
+      await afterWrite("License package saved");
+    }
+  );
+}
+
+/* ==========================================
+   BUSINESS FINANCES
+   ========================================== */
+
+function paymentsTable(){
+
+  return table([
+
+    "Description","School","Type",
+    "Date","Amount","Status","Actions"
+
+  ],db.payments.map(p=>[
+
+    esc(p.description),
+
+    esc(p.school_name||"—"),
+
+    esc(titleCase(p.payment_type)),
+
+    dateText(p.payment_date),
+
+    money(p.amount),
+
+    badge(p.status),
+
+    button(
+      "Edit",
+      `paymentModal('${safeId(p.id)}')`
+    )
+
+  ]));
+}
+
+function expensesTable(){
+
+  return table([
+
+    "Description","Category",
+    "Date","Amount","Notes","Actions"
+
+  ],db.expenses.map(e=>[
+
+    esc(e.description),
+
+    esc(titleCase(e.category)),
+
+    dateText(e.expense_date),
+
+    money(e.amount),
+
+    esc(e.notes||"—"),
+
+    button(
+      "Edit",
+      `expenseModal('${safeId(e.id)}')`
+    )
+
+  ]));
+}
+
+function financesPage(){
+
+  const profit=stat("recorded_business_net_income");
+
+  return heading(
+
+    "Business Finances",
+
+    "Track Treasurery's own revenue, expenses and license values.",
+
+    button("+ Expense","expenseModal()")+
+
+    button("+ Payment","paymentModal()","primary")
+
+  )+
+
+  `<div class="metrics">
+
+    ${metric(
+      "Received Revenue",
+      money(stat("recorded_business_revenue")),
+      "Recorded payments","gold"
+    )}
+
+    ${metric(
+      "Business Expenses",
+      money(stat("recorded_business_expenses"))
+    )}
+
+    ${metric(
+      "Net Recorded Income",
+      money(profit),"",
+      profit>=0?"green":"red"
+    )}
+
+    ${metric(
+      "Pending Payments",
+      money(stat("pending_business_payments")),
+      "Not counted as received revenue"
+    )}
+
+  </div>
+
+  <div class="grid2">
+
+    ${card(
+
+      "License Value",
+
+      row(
+        "Annual active license value",
+        money(stat("annual_contracted_revenue"))
+      )+
+
+      row(
+        "Monthly equivalent",
+        money(stat("monthly_equivalent_contract_value"))
+      )+
+
+      row(
+        "Active licensed schools",
+        count(stat("active_licensed_schools"))
+      )+
+
+      `<p>
+
+        License values represent saved annual
+        pricing, not guaranteed or collected revenue.
+
+      </p>`
+
+    )}
+
+    ${card(
+
+      "Expense Breakdown",
+
+      ["hosting","database","domain","marketing",
+       "software","legal","other"].map(category=>{
+
+        const amount=db.expenses
+          .filter(e=>
+            e.category===category&&
+            e.expense_date<=today()
+          )
+          .reduce((sum,e)=>sum+num(e.amount),0);
+
+        return row(
+          titleCase(category),
+          money(amount)
+        );
+
+      }).join("")
+
+    )}
+
+  </div>
+
+  <div class="card">
+
+    <div class="actions" style="margin-bottom:18px">
+
+      ${button(
+        "Payments",
+        "financeTab='payments';render()",
+        financeTab==="payments"?"primary":""
+      )}
+
+      ${button(
+        "Expenses",
+        "financeTab='expenses';render()",
+        financeTab==="expenses"?"primary":""
+      )}
+
+      ${button(
+        "Export CSV",
+        "exportCSV(financeTab)"
+      )}
+
+    </div>
+
+    ${financeTab==="payments"
+
+      ?paymentsTable()
+
+      :expensesTable()}
+
+  </div>
+
+  ${card(
+
+    "Monthly Business Performance",
+
+    lineChart(db.growth,[
+
+      {
+        key:"business_revenue",
+        label:"Revenue",
+        color:"#51d6a0"
+      },
+
+      {
+        key:"business_expenses",
+        label:"Expenses",
+        color:"#ff7887"
+      }
+
+    ],true)
+
+  )}
+
+  ${notice(
+
+    "Payments and expenses are manually recorded. "+
+    "No bank account or payment processor is connected. "+
+    "Net recorded income is not an audited profit figure."
+
+  )}
+
+  `;
+}
+
+function paymentModal(id=null,schoolId=null){
+
+  const p=find("payments",id)||{};
+
+  modal(
+
+    id?"Edit Business Payment":"Record Business Payment",
+
+    field(
+      "Payment description","description",
+      p.description||"","text","required"
+    )+
+
+    selectField(
+
+      "Payment type","payment_type",
+
+      [
+
+        ["school_license","School License"],
+
+        ["additional_clubs","Additional Club Slots"],
+
+        ["other","Other Revenue"]
+
+      ],
+
+      p.payment_type||"school_license"
+    )+
+
+    selectField(
+
+      "Related school","school_id",
+
+      [
+        ["","No associated school"],
+        ...db.schools.map(s=>[s.id,s.name])
+      ],
+
+      p.school_id||schoolId||""
+
+    )+
+
+    numeric(
+      "Amount ($)","amount",
+      p.amount??0
+    )+
+
+    field(
+      "Payment date","payment_date",
+      p.payment_date||today(),
+      "date","required"
+    )+
+
+    selectField(
+
+      "Payment status","status",
+
+      [
+
+        ["pending","Pending"],
+
+        ["received","Received"],
+
+        ["refunded","Fully Refunded"],
+
+        ["cancelled","Cancelled"]
+
+      ],
+
+      p.status||"received"
+    )+
+
+    notesField(
+      "Payment notes",
+      "notes",
+      p.notes
+    )+
+
+    `<div class="full">
+
+      ${notice(
+
+        "Only mark a payment as received if the "+
+        "business has actually received the money."
+
+      )}
+
+    </div>`,
+
+    async v=>{
+
+      await rpc("save_platform_payment",{
+
+        payment_description:
+          requiredName(v.description),
+
+        payment_category:v.payment_type,
+
+        payment_amount:num(v.amount),
+
+        received_date:v.payment_date,
+
+        payment_status:v.status,
+
+        related_school_id:
+          v.school_id?safeId(v.school_id):null,
+
+        payment_notes:v.notes.trim()||null,
+
+        existing_payment_id:id?safeId(id):null
+
+      });
+
+      await afterWrite("Business payment saved");
+    }
+  );
+}
+
+function expenseModal(id=null){
+
+  const e=find("expenses",id)||{};
+
+  modal(
+
+    id?"Edit Business Expense":"Record Business Expense",
+
+    field(
+      "Expense description","description",
+      e.description||"","text","required"
+    )+
+
+    selectField(
+
+      "Expense category","category",
+
+      [
+
+        "hosting","database","domain","marketing",
+        "software","legal","other"
+
+      ].map(c=>[c,titleCase(c)]),
+
+      e.category||"software"
+    )+
+
+    numeric(
+      "Amount ($)","amount",
+      e.amount??0
+    )+
+
+    field(
+      "Expense date","expense_date",
+      e.expense_date||today(),
+      "date",`required max="${today()}"`
+    )+
+
+    notesField(
+      "Expense notes","notes",
+      e.notes
+    ),
+
+    async v=>{
+
+      await rpc("save_platform_expense",{
+
+        expense_description:
+          requiredName(v.description),
+
+        expense_category:v.category,
+
+        expense_amount:num(v.amount),
+
+        paid_date:v.expense_date,
+
+        expense_notes:v.notes.trim()||null,
+
+        existing_expense_id:id?safeId(id):null
+
+      });
+
+      await afterWrite("Business expense saved");
+    }
+  );
+}
+
+/* ==========================================
+   PLATFORM IMPACT
+   ========================================== */
+
+function impactPage(){
+
+  const revenue=stat("total_club_revenue");
+
+  const costs=stat("total_club_fundraiser_costs");
+
+  const net=stat("total_club_net_income");
+
+  return heading(
+
+    "Platform Impact",
+
+    "Measure how Treasurery supports student organizations.",
+
+    button(
+      "Export Impact Report",
+      "exportCSV('impact')",
+      "primary"
+    )
+
+  )+
+
+  `<div class="metrics">
+
+    ${metric(
+      "Club Revenue Recorded",
+      money(revenue),"","gold"
+    )}
+
+    ${metric(
+      "Fundraiser Costs",
+      money(costs)
+    )}
+
+    ${metric(
+      "Club Net Recorded Income",
+      money(net),"",net>=0?"green":"red"
+    )}
+
+    ${metric(
+      "Fundraisers Created",
+      count(stat("total_fundraisers"))
+    )}
+
+    ${metric(
+      "Completed Fundraisers",
+      count(stat("completed_fundraisers"))
+    )}
+
+    ${metric(
+      "Event Goals",
+      count(stat("total_event_goals"))
+    )}
+
+    ${metric(
+      "Event Projections",
+      count(stat("total_event_projections"))
+    )}
+
+    ${metric(
+      "Additional Income Records",
+      count(stat("total_income_records"))
+    )}
+
+  </div>
+
+  <div class="grid2">
+
+    ${card(
+
+      "Financial Activity",
+
+      row(
+        "Fundraising revenue",
+        money(stat("total_club_fundraiser_revenue"))
+      )+
+
+      row(
+        "Additional club income",
+        money(stat("total_club_additional_income"))
+      )+
+
+      row(
+        "Total revenue recorded",
+        money(revenue)
+      )+
+
+      row(
+        "Recorded fundraiser costs",
+        money(costs)
+      )+
+
+      row(
+        "Net recorded club income",
+        money(net)
+      )
+
+    )}
+
+    ${card(
+
+      "Student Organization Adoption",
+
+      row(
+        "Total clubs",
+        count(stat("total_clubs"))
+      )+
+
+      row(
+        "Active clubs",
+        count(stat("active_clubs"))
+      )+
+
+      row(
+        "Archived clubs",
+        count(stat("archived_clubs"))
+      )+
+
+      row(
+        "Active independent clubs",
+        count(stat("independent_clubs"))
+      )+
+
+      row(
+        "School-affiliated clubs",
+        count(stat("school_affiliated_clubs"))
+      )+
+
+      row(
+        "Unique users with club membership",
+        count(stat("users_with_club_membership"))
+      )
+
+    )}
+
+  </div>
+
+  ${card(
+
+    "Fundraisers Created per Month",
+
+    lineChart(db.growth,[
+      {
+        key:"new_fundraisers",
+        label:"New fundraiser records",
+        color:"#d4af37"
+      }
+    ])
+
+  )}
+
+  ${notice(
+
+    "These statistics describe financial records entered "+
+    "by Treasurery users. They do not establish that "+
+    "Treasurery caused the fundraising results, nor do "+
+    "they represent verified bank transactions. "+
+    "Test records may be included."
+
+  )}
+
+  `;
+}
+
+/* ==========================================
+   REPORTS AND HISTORICAL EVIDENCE
+   ========================================== */
+
+async function saveSnapshot(){
+
+  if(!confirm(
+
+    "Save a dated snapshot of the current platform "+
+    "statistics for historical reporting?"
+
+  ))return;
+
+  try{
+
+    await rpc("save_platform_snapshot");
+
+    await afterWrite("Historical snapshot saved");
+
+  }
+  catch(error){
+
+    alert(error.message);
+  }
+}
+
+function reportsPage(){
+
+  return heading(
+
+    "Reports & Evidence",
+
+    "Document Treasurery's adoption and business milestones.",
+
+    button(
+      "Save Today's Snapshot",
+      "saveSnapshot()",
+      "primary"
+    )
+
+  )+
+
+  `<div class="metrics">
+
+    ${metric(
+      "Saved Snapshots",
+      count(db.snapshots.length)
+    )}
+
+    ${metric(
+      "Registered Users",
+      count(stat("total_users")),"","gold"
+    )}
+
+    ${metric(
+      "Active Clubs",
+      count(stat("active_clubs"))
+    )}
+
+    ${metric(
+      "Schools Onboarded",
+      count(stat("total_schools"))
+    )}
+
+  </div>
+
+  ${card(
+
+    "Competition & Presentation Reports",
+
+    `<p>
+
+      Export dated statistics for your business records,
+      competition submissions, school presentations
+      and progress reviews.
+
+    </p>
+
+    <div class="actions">
+
+      ${button(
+        "Current Business Statistics",
+        "exportCSV('analytics')",
+        "primary"
+      )}
+
+      ${button(
+        "Monthly Growth",
+        "exportCSV('growth')"
+      )}
+
+      ${button(
+        "Historical Snapshots",
+        "exportCSV('snapshots')"
+      )}
+
+      ${button(
+        "Platform Impact",
+        "exportCSV('impact')"
+      )}
+
+      ${button(
+        "School Licensing",
+        "exportCSV('schools')"
+      )}
+
+      ${button(
+        "Business Payments",
+        "exportCSV('payments')"
+      )}
+
+      ${button(
+        "Business Expenses",
+        "exportCSV('expenses')"
+      )}
+
+    </div>`
+
+  )}
+
+  ${card(
+
+    "Historical Statistics",
+
+    table([
+
+      "Saved At","Users","Active Clubs","Schools",
+      "Fundraisers","Business Revenue","Report"
+
+    ],db.snapshots.map(s=>[
+
+      timeText(s.created_at),
+
+      count(s.statistics?.total_users),
+
+      count(s.statistics?.active_clubs),
+
+      count(s.statistics?.total_schools),
+
+      count(s.statistics?.total_fundraisers),
+
+      money(s.statistics?.recorded_business_revenue),
+
+      button(
+        "Export Snapshot",
+        `exportSnapshot('${safeId(s.id)}')`
+      )
+
+    ]))
+
+  )}
+
+  ${notice(
+
+    "Snapshots preserve the aggregate values returned "+
+    "by Supabase when you save them. They are internally "+
+    "generated evidence, not independently certified "+
+    "business or financial records."
+
+  )}
+
+  `;
+}
+
+/* ==========================================
+   FOUNDER SETTINGS
+   ========================================== */
+
+function settingsPage(){
+
+  return heading(
+
+    "Founder Settings",
+
+    "Review authorized platform accounts and administrative activity."
+
+  )+
+
+  `<div class="grid2">
+
+    ${card(
+
+      "Your Account",
+
+      row(
+        "Account name",
+        esc($("founderName").textContent)
+      )+
+
+      row(
+        "Email",
+        esc(user.email||"")
+      )+
+
+      row(
+        "Platform authorization",
+        '<span class="green">Authorized</span>'
+      )+
+
+      row(
+        "Account ID",
+        esc(user.id)
+      )+
+
+      `<p>
+
+        Your platform authorization is separate
+        from your club and school memberships.
+
+      </p>`
+
+    )}
+
+    ${card(
+
+      "Platform Security",
+
+      row(
+        "Founder access check",
+        '<span class="green">Verified for this session</span>'
+      )+
+
+      row(
+        "Authorization provider",
+        "Supabase"
+      )+
+
+      row(
+        "Administrative data access",
+        "Protected RPC functions"
+      )+
+
+      row(
+        "Founder enrollment",
+        "Manual developer authorization"
+      )+
+
+      `<p>
+
+        Founder roles cannot be assigned through
+        the public signup page.
+
+      </p>`
+
+    )}
+
+  </div>
+
+  ${card(
+
+    "Authorized Platform Administrators",
+
+    table([
+
+      "Name","Role","Status","Authorized Since"
+
+    ],db.admins.map(a=>[
+
+      esc(a.full_name||"Platform Administrator")+
+
+      (a.user_id===user.id?" (You)":""),
+
+      esc(titleCase(a.role)),
+
+      a.is_active
+
+        ?'<span class="green">Active</span>'
+
+        :'<span class="red">Inactive</span>',
+
+      dateText(a.created_at)
+
+    ]))+
+
+    `<p>
+
+      Founder access is assigned and revoked
+      through authorized Supabase database administration.
+
+    </p>`
+
+  )}
+
+  ${card(
+
+    "Administrative Activity",
+
+    table([
+
+      "Time","Administrator","Action","Details"
+
+    ],db.activity.map(a=>[
+
+      timeText(a.created_at),
+
+      esc(a.actor_name||"Platform Administrator"),
+
+      esc(a.action),
+
+      esc(JSON.stringify(a.details||{}))
+
+    ]))
+
+  )}
+
+  ${notice(
+
+    "Keep founder accounts secure. Never share passwords, "+
+    "database credentials or secret Supabase API keys. "+
+    "The administrative activity history is an operational "+
+    "record, not an independently certified audit."
+
+  )}
+
+  `;
+}
+
+/* ==========================================
+   CSV REPORTS
+   ========================================== */
+
+function csvCell(value){
+
+  let text=String(value??"");
+
+  if(typeof value==="string"&&
+    /^[\s]*[=+\-@\t\r]/.test(text)){
+
+    text="'"+text;
+  }
+
+  return `"${text.replaceAll('"','""')}"`;
+}
+
+function downloadCSV(name,rows){
+
+  const content="\uFEFF"+rows.map(r=>
+
+    r.map(csvCell).join(",")
+
+  ).join("\r\n");
+
+  const url=URL.createObjectURL(
+
+    new Blob([content],{
+
+      type:"text/csv;charset=utf-8"
+
+    })
+
+  );
+
+  const link=document.createElement("a");
+
+  link.href=url;
+
+  link.download=name;
+
+  document.body.appendChild(link);
+
+  link.click();
+
+  link.remove();
+
+  setTimeout(
+    ()=>URL.revokeObjectURL(url),
+    1000
+  );
+}
+
+function statisticRows(stats){
+
+  return [
+
+    ["Metric","Value"],
+
+    ...Object.entries(stats).map(
+      ([key,value])=>[
+
+        titleCase(key),
+
+        typeof value==="object"
+          ?JSON.stringify(value)
+          :value
+
+      ]
+    )
+
+  ];
+}
+
+function exportCSV(type){
+
+  if(!authorized)return;
+
+  let rows=[];
+
+  if(type==="analytics"){
+
+    rows=statisticRows(db.analytics);
+
+  }
+
+  else if(type==="growth"){
+
+    rows=[
+
+      [
+        "Month","New Users","Cumulative Users",
+        "New Clubs","Cumulative Clubs",
+        "New Schools","Cumulative Schools",
+        "New Fundraisers","Business Revenue",
+        "Business Expenses"
+      ],
+
+      ...db.growth.map(r=>[
+
+        r.month,
+
+        num(r.new_users),
+
+        num(r.cumulative_users),
+
+        num(r.new_clubs),
+
+        num(r.cumulative_clubs),
+
+        num(r.new_schools),
+
+        num(r.cumulative_schools),
+
+        num(r.new_fundraisers),
+
+        num(r.business_revenue),
+
+        num(r.business_expenses)
+
+      ])
+
+    ];
+  }
+
+  else if(type==="snapshots"){
+
+    rows=[
+
+      [
+        "Snapshot Date","Saved At","Total Users",
+        "Active Clubs","Total Schools","Fundraisers",
+        "Business Revenue","Business Expenses",
+        "Club Revenue Recorded"
+      ],
+
+      ...db.snapshots.map(s=>[
+
+        s.snapshot_date,
+
+        s.created_at,
+
+        num(s.statistics?.total_users),
+
+        num(s.statistics?.active_clubs),
+
+        num(s.statistics?.total_schools),
+
+        num(s.statistics?.total_fundraisers),
+
+        num(s.statistics?.recorded_business_revenue),
+
+        num(s.statistics?.recorded_business_expenses),
+
+        num(s.statistics?.total_club_revenue)
+
+      ])
+
+    ];
+  }
+
+  else if(type==="schools"){
+
+    rows=[
+
+      [
+        "School","District","Package","License Status",
+        "Included Clubs","Additional Clubs","Used Slots",
+        "Annual Base Price","Extra Club Price",
+        "License Start","License End","Recorded Payments"
+      ],
+
+      ...db.schools.map(s=>[
+
+        s.name,
+
+        s.district_name,
+
+        s.package_name,
+
+        schoolStatus(s),
+
+        num(s.club_limit),
+
+        num(s.additional_clubs),
+
+        num(s.club_count),
+
+        num(s.annual_price),
+
+        num(s.additional_club_price),
+
+        s.license_start,
+
+        s.license_end,
+
+        num(s.recorded_payments)
+
+      ])
+
+    ];
+  }
+
+  else if(type==="payments"){
+
+    rows=[
+
+      [
+        "Description","School","Payment Type",
+        "Date","Amount","Status","Notes"
+      ],
+
+      ...db.payments.map(p=>[
+
+        p.description,
+
+        p.school_name,
+
+        p.payment_type,
+
+        p.payment_date,
+
+        num(p.amount),
+
+        p.status,
+
+        p.notes
+
+      ])
+
+    ];
+  }
+
+  else if(type==="expenses"){
+
+    rows=[
+
+      [
+        "Description","Category",
+        "Date","Amount","Notes"
+      ],
+
+      ...db.expenses.map(e=>[
+
+        e.description,
+
+        e.category,
+
+        e.expense_date,
+
+        num(e.amount),
+
+        e.notes
+
+      ])
+
+    ];
+  }
+
+  else if(type==="impact"){
+
+    const keys=[
+
+      "total_users",
+
+      "users_with_club_membership",
+
+      "total_clubs",
+
+      "active_clubs",
+
+      "total_schools",
+
+      "pilot_schools",
+
+      "total_fundraisers",
+
+      "completed_fundraisers",
+
+      "total_event_goals",
+
+      "total_event_projections",
+
+      "total_club_fundraiser_revenue",
+
+      "total_club_additional_income",
+
+      "total_club_revenue",
+
+      "total_club_fundraiser_costs",
+
+      "total_club_net_income"
+
+    ];
+
+    rows=[
+
+      ["Metric","Value"],
+
+      ["Generated At",db.analytics.generated_at],
+
+      ...keys.map(k=>[
+        titleCase(k),
+        stat(k)
+      ])
+
+    ];
+  }
+
+  if(!rows.length)return;
+
+  downloadCSV(
+
+    `Treasurery-Founder-${type}-${today()}.csv`,
+
+    rows
+
+  );
+
+  notify("Report exported");
+}
+
+function exportSnapshot(id){
+
+  const snapshot=find("snapshots",id);
+
+  if(!snapshot)return;
+
+  downloadCSV(
+
+    `Treasurery-Snapshot-${snapshot.snapshot_date}-${safeId(id)}.csv`,
+
+    statisticRows(snapshot.statistics||{})
+
+  );
+
+  notify("Snapshot exported");
+}
+
+/* ==========================================
+   NAVIGATION
+   ========================================== */
+
+const pages={
+
+  overview:overviewPage,
+
+  users:usersPage,
+
+  growth:growthPage,
+
+  schools:schoolsPage,
+
+  packages:packagesPage,
+
+  finances:financesPage,
+
+  impact:impactPage,
+
+  reports:reportsPage,
+
+  settings:settingsPage
+
+};
+
+function render(){
+
+  if(!authorized)return;
+
+  $("content").innerHTML=pages[page]();
+
+  document.querySelectorAll(".nav").forEach(b=>{
+
+    b.classList.toggle(
+
+      "active",
+
+      b.dataset.page===page
+
+    );
+  });
+
+  const active=document.querySelector(
+    `[data-page="${page}"]`
+  );
+
+  $("pageTitle").textContent=
+
+    active.textContent.trim().replace(/^[^\w]+/,"");
+}
+
+function switchPage(next){
+
+  if(!authorized||!pages[next])return;
+
+  page=next;
+
+  render();
+
+  $("sidebar").classList.remove("open");
+
+  window.scrollTo(0,0);
+}
+
+document.querySelectorAll(".nav").forEach(b=>{
+
+  b.addEventListener("click",()=>{
+
+    switchPage(b.dataset.page);
+  });
+});
+
+$("menu").addEventListener("click",()=>{
+
+  $("sidebar").classList.toggle("open");
+});
+
+/* ==========================================
+   AUTHORIZATION AND SIGN OUT
+   ========================================== */
+
+function clearPrivateData(){
+
+  authorized=false;
+
+  db={
+    analytics:{},
+    growth:[],
+    schools:[],
+    packages:[],
+    payments:[],
+    expenses:[],
+    snapshots:[],
+    activity:[],
+    admins:[]
+  };
+
+  $("content").innerHTML="";
+
+  $("founderName").textContent="Founder";
+
+  closeModal();
+
+  $("modalFields").innerHTML="";
+}
+
+function showBlocked(message){
+
+  clearPrivateData();
+
+  const loading=$("loading");
+
+  loading.style.display="flex";
+
+  loading.innerHTML="";
+
+  const wrap=document.createElement("div");
+
+  wrap.style.maxWidth="480px";
+
+  const title=document.createElement("h2");
+
+  title.textContent="Founder Access Restricted";
+
+  title.className="gold";
+
+  const text=document.createElement("p");
+
+  text.textContent=message;
+
+  const back=document.createElement("button");
+
+  back.textContent="Return to Club Workspace";
+
+  back.onclick=()=>location.replace("clubs.html");
+
+  const retry=document.createElement("button");
+
+  retry.textContent="Try Again";
+
+  retry.style.marginLeft="10px";
+
+  retry.onclick=()=>location.reload();
+
+  wrap.append(title,text,back,retry);
+
+  loading.appendChild(wrap);
+}
+
+async function logout(){
+
+  try{
+
+    check(await api.auth.signOut());
+
+    clearPrivateData();
+
+    sessionStorage.removeItem("selectedClubId");
+
+    location.replace("index.html");
+
+  }
+  catch(error){
+
+    alert(error.message);
+  }
+}
+
+/* ==========================================
+   INITIALIZATION
+   ========================================== */
+
+async function init(){
+
+  try{
+
+    if(!window.supabase){
+
+      throw new Error(
+
+        "Supabase failed to load. "+
+        "Check your internet connection."
+
+      );
+    }
+
+    api=window.supabase.createClient(
+
+      SUPABASE_URL,
+
+      SUPABASE_KEY
+
+    );
+
+    const allowed=await verifyAuthorization();
+
+    if(!allowed)return;
+
+    await loadData();
+
+    render();
+
+    $("loading").style.display="none";
+
+    api.auth.onAuthStateChange(event=>{
+
+      if(event==="SIGNED_OUT"){
+
+        clearPrivateData();
+
+        location.replace("index.html");
+      }
+
+    });
+
+    window.addEventListener("focus",async()=>{
+
+      if(!authorized)return;
+
+      try{
+
+        await verifyAuthorization();
+
+      }
+      catch(error){
+
+        showBlocked(error.message);
+      }
+
+    });
+
+  }
+  catch(error){
+
+    showBlocked(error.message);
+  }
+}
+
+init();
+
+</script>
+
+</body>
+</html>
