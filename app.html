@@ -3541,13 +3541,9 @@ function settingsPage(){
           ?esc(profileName(a.actor_id))
           :"Authorized user",
 
-        esc(a.action),
+        esc(formatActivity(a.action)),
 
-        esc(
-          typeof a.details==="object"
-            ?JSON.stringify(a.details)
-            :a.details||""
-        )
+esc(formatActivityDetails(a.action, a.details))
 
       ])
     )+
@@ -4367,6 +4363,109 @@ async function init(){
 
 init();
 
+function formatActivity(action) {
+
+  const labels = {
+    fundraiser_created: "Fundraiser Created",
+    fundraiser_updated: "Fundraiser Updated",
+    fundraiser_deleted: "Fundraiser Deleted",
+    budget_updated: "Budget Updated",
+    officer_role_updated: "Officer Role Updated",
+    member_removed: "Member Removed",
+    club_profile_updated: "Club Profile Updated",
+    event_goal_created: "Event Goal Created",
+    event_goal_updated: "Event Goal Updated",
+    event_goal_deleted: "Event Goal Deleted",
+    income_created: "Income Added",
+    income_updated: "Income Updated",
+    income_deleted: "Income Removed",
+    projection_created: "Projection Created",
+    projection_updated: "Projection Updated",
+    projection_deleted: "Projection Removed",
+    club_archived: "Club Archived",
+    club_restored: "Club Restored",
+    member_joined: "Member Joined"
+  };
+
+  return labels[action] ||
+    String(action || "Activity")
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function formatActivityDetails(action, details) {
+
+  let d = details || {};
+
+  if (typeof d === "string") {
+    try {
+      d = JSON.parse(d);
+    } catch {
+      return "Record updated";
+    }
+  }
+
+  if (!d || typeof d !== "object") {
+    d = {};
+  }
+
+  const titleCase = value =>
+    String(value || "")
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, c => c.toUpperCase());
+
+  if (action === "officer_role_updated") {
+
+    const role = titleCase(
+      d.custom_role_name || d.role
+    );
+
+    const permission = d.permission_level
+      ? " · " + titleCase(d.permission_level) + " access"
+      : "";
+
+    return role
+      ? "Assigned " + role + " role" + permission
+      : "Officer permissions updated";
+  }
+
+  if (d.fundraiser_name) {
+    return d.fundraiser_name +
+      (d.business_partner
+        ? " · " + d.business_partner
+        : "");
+  }
+
+  if (d.event_name) {
+    return d.event_name;
+  }
+
+  if (d.income_name) {
+    return d.income_name;
+  }
+
+  if (d.projection_name) {
+    return d.projection_name;
+  }
+
+  const descriptions = {
+    budget_updated: "Club budget plan updated",
+    club_profile_updated: "Club information updated",
+    member_removed: "A club member was removed",
+    member_joined: "A member joined the club",
+    club_archived: "Club moved to archives",
+    club_restored: "Club restored to active status",
+    income_created: "Additional income recorded",
+    income_updated: "Income record updated",
+    income_deleted: "Income record removed",
+    projection_created: "Financial projection added",
+    projection_updated: "Financial projection updated",
+    projection_deleted: "Financial projection removed"
+  };
+
+  return descriptions[action] || "Record updated";
+}
+  
 </script>
 
 </body>
