@@ -3,3196 +3,4469 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#081523">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#080e1b">
+<title>Treasurery | Club Financial Management</title>
 
-<title>EventPass | School Event Management</title>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 
 <style>
 :root{
-  --bg:#07121e;
-  --panel:#111f30;
-  --light:#192e43;
-  --border:#2b435b;
-  --ice:#a9ddff;
-  --text:#f0f6ff;
-  --muted:#99afc5;
-  --green:#54d6a0;
-  --red:#ff8293;
-  --yellow:#ffdc91;
+  --bg:#080e1b;
+  --sidebar:#0b1221;
+  --panel:#111c2e;
+  --border:#293448;
+  --gold:#d4af37;
+  --gold-light:#f4dc8c;
+  --text:#edf1f7;
+  --muted:#94a1b6;
+  --green:#51d6a0;
+  --red:#ff7887;
+  --blue:#72aaff;
 }
+
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+
 body{
   margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   min-height:100vh;
-  color:var(--text);
-  background:radial-gradient(
-    ellipse at top,#203d59,#081523 48%,#050c16
-  );
-  background-attachment:fixed;
-  font-family:Inter,system-ui,-apple-system,
-    BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
-[hidden]{display:none!important}
-button,input,select,textarea{font:inherit}
-button,a.button{
-  cursor:pointer;
-  border:1px solid var(--border);
-  background:var(--light);
-  color:var(--text);
-  padding:12px 17px;
-  border-radius:10px;
-  font-size:13px;
-  font-weight:700;
-  text-decoration:none;
-  display:inline-block;
-}
-button:hover,a.button:hover{filter:brightness(1.17)}
-button:disabled{opacity:.4;cursor:not-allowed}
-.primary{
-  background:linear-gradient(135deg,#d1efff,#75bdf2);
-  color:#081523;
-  border:0;
-}
-.success{
-  color:var(--green);
-  background:#54d6a015;
-  border-color:#54d6a044;
-}
-.danger{
-  color:var(--red);
-  background:#ff829315;
-  border-color:#ff829344;
-}
-.block{width:100%;text-align:center}
-.ice{color:var(--ice)}
-.green{color:var(--green)}
-.red{color:var(--red)}
-.yellow{color:var(--yellow)}
-.small{
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.7;
-}
-#snow{
+
+body::before{
+  content:"";
   position:fixed;
   inset:0;
-  width:100%;
-  height:100%;
   pointer-events:none;
+  background-image:
+    radial-gradient(1px 1px at 25px 35px,#ffffff50 95%,transparent),
+    radial-gradient(1px 1px at 110px 85px,#ffffff25 95%,transparent),
+    radial-gradient(1px 1px at 180px 155px,#d4af3750 95%,transparent),
+    radial-gradient(1px 1px at 65px 170px,#ffffff30 95%,transparent);
+  background-size:230px 200px;
+  opacity:.5;
+  z-index:-1;
 }
-header,main,footer,.banner{position:relative}
-header{
-  max-width:1320px;
-  margin:auto;
-  padding:24px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:14px;
-  flex-wrap:wrap;
-}
-.brand{
-  font-size:29px;
-  font-weight:850;
-  letter-spacing:-1.2px;
-  color:var(--ice);
-}
-.brand-sub{
-  font-size:9px;
-  letter-spacing:2px;
-  color:var(--muted);
-}
-.actions{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:9px;
-}
-.banner{
-  background:#ffdc9110;
-  border-top:1px solid #ffdc9130;
-  border-bottom:1px solid #ffdc9130;
-  padding:12px;
-  text-align:center;
+
+button,input,select,textarea{font:inherit}
+
+button{
+  cursor:pointer;
+  color:var(--text);
+  background:#1a2639;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:10px 14px;
   font-size:12px;
-  color:var(--yellow);
-  line-height:1.6;
+  font-weight:700;
+  transition:.15s;
 }
-main{
-  max-width:1150px;
-  margin:auto;
-  padding:28px 22px 60px;
-  min-height:75vh;
+
+button:hover{filter:brightness(1.15)}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
 }
-.hero{
-  padding:45px 10px;
-  text-align:center;
+
+.primary{
+  background:linear-gradient(135deg,#f3dc8c,#b99328);
+  color:#131313;
+  border:0;
 }
-.hero h1{
-  font-size:clamp(38px,7vw,76px);
-  line-height:1.08;
-  letter-spacing:-2px;
-  margin:15px 0;
-  background:linear-gradient(135deg,#fff,#8dceff);
-  background-clip:text;
+
+.danger{
+  color:var(--red);
+  background:#ff788710;
+  border-color:#ff788730;
+}
+
+.sidebar{
+  position:fixed;
+  inset:0 auto 0 0;
+  width:240px;
+  background:var(--sidebar);
+  border-right:1px solid var(--border);
+  padding:24px 15px;
+  overflow:auto;
+  z-index:30;
+}
+
+.brand{
+  margin:0 8px 25px;
+}
+
+.brand h1{
+  margin:0;
+  font-size:26px;
+  letter-spacing:-1px;
+  background:linear-gradient(135deg,#fff0b6,#c49d2e);
   -webkit-background-clip:text;
+  background-clip:text;
   color:transparent;
 }
-.hero p{
-  max-width:650px;
-  margin:18px auto;
+
+.brand small{
+  font-size:9px;
+  letter-spacing:1.4px;
   color:var(--muted);
-  line-height:1.8;
 }
-.hero .actions{justify-content:center;margin-top:25px}
-.snow-icon{
-  font-size:68px;
-  color:var(--ice);
-  text-shadow:0 0 35px #8ddaff60;
-}
-.eyebrow{
-  text-transform:uppercase;
-  font-size:10px;
-  letter-spacing:2px;
-  font-weight:750;
-  color:var(--ice);
-  margin:12px 0;
-}
-.card{
-  background:linear-gradient(145deg,#15283b,#0e1c2b);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:24px;
-  margin-bottom:16px;
-}
-.card h2,.card h3{margin-top:0}
-.card p{
-  color:var(--muted);
-  font-size:14px;
-  line-height:1.7;
-}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:15px;
-}
-.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.four{grid-template-columns:repeat(4,minmax(0,1fr))}
-.metric{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:18px;
-}
-.metric-label{
-  color:var(--muted);
-  font-size:10px;
-  text-transform:uppercase;
-  letter-spacing:1px;
-}
-.metric-value{
-  font-size:30px;
-  font-weight:800;
-  margin-top:8px;
-}
-.field{margin-bottom:18px}
-label,legend{
-  display:block;
-  color:#dce9f6;
-  font-size:13px;
-  font-weight:650;
-  margin-bottom:8px;
-}
-input:not([type=checkbox]):not([type=radio]),
-select,textarea{
-  width:100%;
+
+.club-identity{
   padding:13px;
-  border-radius:9px;
   border:1px solid var(--border);
-  background:#091522;
-  color:var(--text);
-  outline:none;
-  color-scheme:dark;
-}
-input:focus,select:focus,textarea:focus{
-  border-color:var(--ice)!important;
-}
-textarea{min-height:90px;resize:vertical}
-input[type=checkbox],input[type=radio]{
-  accent-color:#75bdf2;
-  width:17px;
-  height:17px;
-  flex-shrink:0;
-}
-.option{
+  background:#ffffff05;
+  border-radius:12px;
+  margin-bottom:24px;
   display:flex;
+  align-items:center;
   gap:10px;
-  align-items:flex-start;
-  background:#08152380;
-  border:1px solid var(--border);
+}
+
+.club-icon{
+  flex-shrink:0;
+  width:40px;
+  height:40px;
   border-radius:10px;
+  background:#d4af371b;
+  color:var(--gold);
+  display:grid;
+  place-items:center;
+  font-weight:800;
+  overflow:hidden;
+}
+
+.club-icon img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.club-identity strong{
+  display:block;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+
+.club-identity small{
+  color:var(--muted);
+  font-size:10px;
+}
+
+.nav-label{
+  margin:24px 10px 8px;
+  color:var(--muted);
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:1.3px;
+}
+
+.nav{
+  display:block;
+  width:100%;
+  text-align:left;
   padding:12px;
-  line-height:1.6;
-  cursor:pointer;
+  margin:4px 0;
+  color:var(--muted);
+  background:transparent;
+  border:1px solid transparent;
 }
-fieldset{border:0;padding:0;margin:0 0 18px}
-.notice{
-  background:#a9ddff0a;
-  border:1px solid #a9ddff30;
-  border-radius:11px;
-  padding:15px;
-  margin:15px 0;
-  font-size:13px;
-  color:#cbdff0;
-  line-height:1.7;
+
+.nav.active{
+  color:var(--gold-light);
+  background:#d4af3710;
+  border-color:#d4af3725;
+  box-shadow:inset 3px 0 var(--gold);
 }
-.message{
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:13px;
-  margin:13px 0;
-  line-height:1.7;
-  font-size:13px;
-  color:var(--ice);
+
+.sidebar-bottom{
+  margin-top:26px;
+  display:grid;
+  gap:8px;
 }
-.message.error{color:var(--red);border-color:#ff829350}
-.message.ok{color:var(--green);border-color:#54d6a050}
-.divider{
-  height:1px;
-  background:var(--border);
-  margin:20px 0;
+
+main{
+  margin-left:240px;
+  min-height:100vh;
 }
-.toolbar{
+
+header{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:12px;
-  flex-wrap:wrap;
-  margin-bottom:18px;
+  padding:15px 25px;
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:#0b1221f5;
+  border-bottom:1px solid var(--border);
 }
-.toolbar h1,.toolbar h3{margin:0}
-.tabs{
+
+#content{
+  max-width:1550px;
+  margin:auto;
+  padding:27px;
+}
+
+.heading{
   display:flex;
-  gap:8px;
+  align-items:flex-start;
+  justify-content:space-between;
   flex-wrap:wrap;
-  margin-bottom:20px;
+  gap:15px;
+  margin-bottom:22px;
 }
-.tabs button.active{
-  color:var(--ice);
-  border-color:var(--ice);
-  background:#75bdf21a;
+
+h2{
+  font-size:28px;
+  margin:0 0 8px;
+  letter-spacing:-.6px;
 }
-.table-wrap{overflow-x:auto}
+
+h3{
+  font-size:16px;
+  margin:0 0 15px;
+}
+
+p{
+  font-size:13px;
+  line-height:1.65;
+  color:var(--muted);
+}
+
+.heading p{margin:0}
+
+.card{
+  background:linear-gradient(145deg,#142035,#101a2a);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:20px;
+  margin-bottom:16px;
+  min-width:0;
+  box-shadow:0 8px 24px #0002;
+}
+
+.metrics,.grid2,.grid3{
+  display:grid;
+  gap:15px;
+}
+
+.metrics{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+
+.grid2{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+
+.grid3{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+
+.metric-label{
+  text-transform:uppercase;
+  letter-spacing:.8px;
+  font-weight:750;
+  color:var(--muted);
+  font-size:10px;
+}
+
+.metric-value{
+  font-size:27px;
+  font-weight:800;
+  margin:12px 0 7px;
+  overflow-wrap:anywhere;
+}
+
+.small{
+  font-size:11px;
+  color:var(--muted);
+}
+
+.gold{color:var(--gold-light)}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.blue{color:var(--blue)}
+.muted{color:var(--muted)}
+
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+}
+
+.summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:12px 0;
+  border-bottom:1px solid #ffffff09;
+  font-size:13px;
+}
+
+.summary span:first-child{
+  color:var(--muted);
+}
+
+.progress{
+  height:9px;
+  background:#ffffff0b;
+  border-radius:20px;
+  overflow:hidden;
+  margin:14px 0;
+}
+
+.progress div{
+  height:100%;
+  border-radius:20px;
+  background:linear-gradient(90deg,#a78222,#f3dc8c);
+}
+
+.badge{
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:20px;
+  background:#ffffff09;
+  font-size:10px;
+  font-weight:750;
+}
+
+.table-wrap{overflow:auto}
+
 table{
   width:100%;
   border-collapse:collapse;
+  white-space:nowrap;
   font-size:12px;
 }
+
+th,td{
+  text-align:left;
+  padding:12px 10px;
+  border-bottom:1px solid #ffffff09;
+}
+
 th{
+  text-transform:uppercase;
   font-size:10px;
   color:var(--muted);
-  text-transform:uppercase;
-  letter-spacing:.7px;
-  text-align:left;
-  padding:12px 8px;
 }
-td{
-  padding:14px 8px;
-  border-top:1px solid #29425980;
-  line-height:1.7;
-}
+
 td button{
-  padding:7px 10px;
-  font-size:11px;
-  margin:3px;
-}
-.badge{
-  display:inline-block;
-  border-radius:30px;
-  padding:6px 10px;
   font-size:10px;
-  font-weight:800;
-  text-transform:uppercase;
+  padding:7px 10px;
 }
-.badge.pending,.badge.waitlisted{
-  background:#ffdc9118;color:var(--yellow)
+
+.empty{
+  padding:28px 12px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
 }
-.badge.approved{background:#54d6a018;color:var(--green)}
-.badge.rejected,.badge.cancelled{
-  background:#ff829318;color:var(--red)
+
+label{
+  display:block;
+  font-size:12px;
+  color:#bac7d9;
+  font-weight:650;
+  margin:0 0 7px;
 }
-.badge.used{background:#75bdf220;color:var(--ice)}
-.ticket{
-  max-width:430px;
-  margin:25px auto;
-  background:linear-gradient(155deg,#234764,#0c1a2a);
-  border:1px solid #87c9e780;
-  border-radius:25px;
-  padding:28px;
-  box-shadow:0 24px 65px #0005;
+
+input,select,textarea{
+  width:100%;
+  min-width:0;
+  background:#080f1b;
+  border:1px solid var(--border);
+  border-radius:8px;
+  color:var(--text);
+  padding:11px;
+  outline:none;
+  color-scheme:dark;
 }
-.ticket-top{text-align:center}
-.ticket-name{
-  font-size:27px;
-  font-weight:800;
-  margin:8px 0 20px;
+
+input:focus,select:focus,textarea:focus{
+  border-color:var(--gold);
 }
-.perforation{
-  border-top:2px dashed #9bc7e055;
-  margin:24px -10px;
+
+textarea{resize:vertical}
+
+.field{
+  margin-bottom:15px;
+  min-width:0;
 }
-.qr{
-  width:220px;
-  min-height:220px;
-  background:white;
-  padding:15px;
-  margin:20px auto;
-  border-radius:13px;
-  color:#081523;
+
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0 15px;
+}
+
+.full{grid-column:1/-1}
+
+.notice{
+  padding:13px;
+  border:1px solid #d4af3735;
+  background:#d4af370a;
+  color:#e0cfa4;
+  border-radius:9px;
+  font-size:12px;
+  line-height:1.6;
+  margin-bottom:17px;
+}
+
+.error{
+  color:#ffb0b8;
+  background:#ff788711;
+  border-color:#ff788740;
+}
+
+dialog{
+  width:min(700px,calc(100% - 24px));
+  max-height:92vh;
+  overflow:auto;
+  background:#131e30;
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:24px;
+}
+
+dialog::backdrop{
+  background:#000b;
+  backdrop-filter:blur(6px);
+}
+
+.dialog-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:20px;
+}
+
+.dialog-head h3{
+  margin:0;
+  font-size:21px;
+}
+
+#toast{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  max-width:90%;
+  background:#c49c31;
+  color:#111;
+  font-weight:700;
+  padding:13px 20px;
+  border-radius:10px;
+  display:none;
+  z-index:100;
+  font-size:13px;
+}
+
+.chart{overflow:auto}
+
+.chart svg{
+  width:100%;
+  min-width:590px;
+  height:auto;
+}
+
+#menu{display:none}
+
+#loading{
+  position:fixed;
+  inset:0;
+  z-index:200;
+  background:#080e1b;
   display:flex;
   align-items:center;
   justify-content:center;
-}
-.qr img,.qr canvas{max-width:100%}
-.code{
   text-align:center;
-  overflow-wrap:anywhere;
-  font-family:monospace;
-  color:var(--ice);
-  font-size:15px;
+  padding:25px;
 }
-.live-line{
-  height:4px;
-  border-radius:4px;
-  background:linear-gradient(
-    90deg,transparent,#75bdf2,#54d6a0,transparent
-  );
-  background-size:200% 100%;
-  animation:live 2s linear infinite;
+
+.spinner{
+  margin:20px auto;
+  width:30px;
+  height:30px;
+  border:3px solid #d4af3720;
+  border-top-color:var(--gold);
+  border-radius:50%;
+  animation:spin 1s linear infinite;
 }
-@keyframes live{
-  to{background-position:200% 0}
+
+@keyframes spin{
+  to{transform:rotate(360deg)}
 }
-.progress{
-  height:10px;
-  background:#263b50;
-  border-radius:12px;
-  overflow:hidden;
-}
-.progress div{
-  height:100%;
-  background:linear-gradient(90deg,#75bdf2,#54d6a0);
-  border-radius:12px;
-}
-.result{text-align:center;padding:20px}
-.result-icon{font-size:55px}
-.email{
-  max-width:600px;
-  margin:auto;
-  background:#f4f8fb;
-  color:#162638;
-  border-radius:16px;
-  overflow:hidden;
-}
-.email-header{
-  background:#102940;
-  color:#b6e3ff;
-  padding:27px;
-  text-align:center;
-}
-.email-body{padding:24px}
-.email-body p{line-height:1.8;color:#31475b}
-.email-body .button{
-  background:#183b57;
-  color:white;
-  margin-bottom:9px;
-}
-.email-meta{
-  padding:15px;
-  border-bottom:1px solid #cdd9e3;
-  font-size:12px;
-  line-height:1.8;
-}
-#reader{
-  background:#fff;
-  color:#111;
-  border-radius:12px;
-  overflow:hidden;
-}
-footer{
-  padding:28px;
-  text-align:center;
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.9;
-  border-top:1px solid #29425970;
-}
-@media(max-width:720px){
-  header{padding:18px}
-  main{padding:18px 13px 40px}
-  .grid,.three,.four{
-    grid-template-columns:1fr
+
+@media(max-width:1150px){
+  .metrics,.grid3{
+    grid-template-columns:repeat(2,minmax(0,1fr));
   }
-  .card{padding:18px}
-  .hero{padding:25px 5px}
-  .hero h1{font-size:40px}
-  .actions button{font-size:12px}
-  .ticket{padding:22px}
 }
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .live-line{animation:none}
+
+@media(max-width:850px){
+  .grid2{grid-template-columns:1fr}
+}
+
+@media(max-width:700px){
+  .sidebar{
+    transform:translateX(-100%);
+    transition:.2s;
+  }
+
+  .sidebar.open{transform:translateX(0)}
+  main{margin-left:0}
+  #menu{display:inline-block}
+  #content{padding:17px}
+  header{padding:13px 16px}
+}
+
+@media(max-width:460px){
+  .metrics,.grid3,.form-grid{
+    grid-template-columns:1fr;
+  }
+
+  .card{padding:16px}
+  dialog{padding:17px}
 }
 </style>
 </head>
 
 <body>
 
-<canvas id="snow" aria-hidden="true"></canvas>
-
-<header>
+<div id="loading">
   <div>
-    <div class="brand">EventPass</div>
-    <div class="brand-sub">SCHOOL EVENT MANAGEMENT</div>
+    <h2 class="gold">Treasurery</h2>
+    <div class="spinner"></div>
+    <p id="loadingText">Loading your club workspace...</p>
   </div>
-
-  <div class="actions">
-    <button onclick="go('home')">Home</button>
-    <button onclick="go('lookup')">My Ticket</button>
-    <button onclick="openStaff()">Staff Demo</button>
-  </div>
-</header>
-
-<div class="banner">
-  INTERACTIVE DEMONSTRATION ONLY · Fictional records
-  stored in this browser. No emails are actually sent.
-  Tickets are not valid for school admission.
 </div>
+
+<aside class="sidebar" id="sidebar">
+
+  <div class="brand">
+    <h1>Treasurery</h1>
+    <small>STUDENT FINANCIAL MANAGEMENT</small>
+  </div>
+
+  <div class="club-identity">
+    <div class="club-icon" id="clubIcon">T</div>
+
+    <div>
+      <strong id="clubName">Club</strong>
+      <small id="roleName">Loading...</small>
+    </div>
+  </div>
+
+  <div class="nav-label">Workspace</div>
+
+  <button class="nav active" data-page="dashboard">
+    ◈ Dashboard
+  </button>
+
+  <button class="nav" data-page="budget">
+    ▤ Budget
+  </button>
+
+  <button class="nav" data-page="fundraisers">
+    $ Fundraisers
+  </button>
+
+  <button class="nav" data-page="income">
+    + Additional Income
+  </button>
+
+  <button class="nav" data-page="events">
+    ◎ Event Goals
+  </button>
+
+  <div class="nav-label">Analytics</div>
+
+  <button class="nav" data-page="trends">
+    ↗ Monthly Trends
+  </button>
+
+  <button class="nav" data-page="reports">
+    ▣ Reports
+  </button>
+
+  <div class="nav-label">Administration</div>
+
+  <button class="nav" data-page="settings">
+    ⚙ Settings
+  </button>
+
+  <div class="sidebar-bottom">
+
+    <button onclick="window.location.href='clubs.html'">
+      ← My Clubs
+    </button>
+
+    <button onclick="logout()">
+      Sign Out
+    </button>
+
+    <div class="small" style="text-align:center;padding:8px">
+      Treasurery V2.0
+    </div>
+
+  </div>
+
+</aside>
 
 <main>
 
-<!-- HOME -->
+<header>
 
-<section id="homePage">
+  <div class="actions">
+    <button id="menu">☰</button>
+    <strong id="pageTitle">Dashboard</strong>
+  </div>
 
-  <div class="hero">
-    <div class="snow-icon">❄</div>
+  <div class="actions">
 
-    <div class="eyebrow">
-      Student Government Association
-    </div>
+    <select id="schoolYear"
+      style="width:125px;font-size:11px">
+    </select>
 
-    <h1 id="heroName"></h1>
+    <span id="connectionStatus" class="small green">
+      ● Connected
+    </span>
 
-    <p id="heroDescription"></p>
+  </div>
 
-    <div id="registrationStatus"></div>
+</header>
 
-    <div class="actions">
-      <button id="registerButton" class="primary"
-        onclick="go('register')">
-        Register Now →
+<div id="content"></div>
+
+</main>
+
+<dialog id="modal">
+
+  <div class="dialog-head">
+    <h3 id="modalTitle">Add Record</h3>
+    <button type="button" onclick="closeModal()">×</button>
+  </div>
+
+  <form id="modalForm">
+
+    <div id="modalError"></div>
+
+    <div class="form-grid" id="modalFields"></div>
+
+    <div class="actions" style="justify-content:flex-end">
+
+      <button type="button" onclick="closeModal()">
+        Cancel
       </button>
 
-      <button onclick="go('lookup')">
-        View My Ticket
+      <button class="primary" id="modalSave" type="submit">
+        Save Record
       </button>
-    </div>
-  </div>
 
-  <div class="grid">
-    <div class="card">
-      <div class="eyebrow">Event Date</div>
-      <h2 id="homeDate"></h2>
-      <p id="homeLocation"></p>
-    </div>
-
-    <div class="card">
-      <div class="eyebrow">Registration Deadline</div>
-      <h2 id="homeDeadline"></h2>
-      <p>Eastern Time</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>Eligibility Requirements</h2>
-    <p>✓ At least a 2.0 unweighted GPA.</p>
-    <p>✓ No Level 3 or Level 4 referrals this year.</p>
-    <p>✓ Meet the school's attendance requirements.</p>
-
-    <div class="notice">
-      Registration does not guarantee admission.
-      Authorized school personnel must verify eligibility.
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>Entrance Instructions</h2>
-
-    <div class="grid">
-      <div class="metric">
-        <div class="metric-label">Grades 10 and 11</div>
-        <h3 id="mainEntrance"></h3>
-      </div>
-
-      <div class="metric">
-        <div class="metric-label">Grades 9 and 12</div>
-        <h3 id="sideEntrance"></h3>
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>How EventPass Works</h2>
-    <div class="grid three">
-      <div>
-        <h3 class="ice">01. Register</h3>
-        <p>Complete and review your application.</p>
-      </div>
-      <div>
-        <h3 class="ice">02. Get Approved</h3>
-        <p>Receive your digital ticket after verification.</p>
-      </div>
-      <div>
-        <h3 class="ice">03. Check In</h3>
-        <p>Present your ticket and confirm your identity.</p>
-      </div>
-    </div>
-  </div>
-
-</section>
-
-<!-- REGISTRATION -->
-
-<section id="registerPage" hidden>
-
-  <button onclick="go('home')">← Home</button>
-
-  <h1>Event Registration</h1>
-
-  <div class="notice">
-    Use fictional information only.
-    Example ID: DEMO003.
-    Example email: student3@example.com.
-  </div>
-
-  <div id="regMessage"></div>
-
-  <form id="registrationForm">
-
-    <div class="card">
-      <h3>01 · Student Information</h3>
-
-      <div class="grid">
-        <div class="field">
-          <label for="lastName">Last Name</label>
-          <input id="lastName" maxlength="80" required>
-        </div>
-
-        <div class="field">
-          <label for="firstName">First Name</label>
-          <input id="firstName" maxlength="80" required>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="studentId">Student ID</label>
-        <input id="studentId"
-          placeholder="DEMO003" maxlength="30" required>
-      </div>
-
-      <div class="field">
-        <label for="email">School Email (fictional)</label>
-        <input id="email" type="email"
-          placeholder="student3@example.com" required>
-      </div>
-
-      <div class="field">
-        <label for="grade">Grade Level</label>
-
-        <select id="grade" required>
-          <option value="">Select grade</option>
-          <option value="9">9th Grade</option>
-          <option value="10">10th Grade</option>
-          <option value="11">11th Grade</option>
-          <option value="12">12th Grade</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="teacher">7th Period Teacher</label>
-        <input id="teacher" maxlength="100" required>
-      </div>
-
-      <div class="field">
-        <label for="classroom">Classroom Number</label>
-        <input id="classroom" maxlength="30" required>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>02 · Academic Eligibility</h3>
-
-      <label>I have at least a 2.0 unweighted GPA.</label>
-
-      <label class="option">
-        <input name="gpa" type="radio"
-          value="true" required> True
-      </label>
-
-      <label class="option">
-        <input name="gpa" type="radio"
-          value="false"> False
-      </label>
-    </div>
-
-    <div class="card">
-      <h3>03 · Discipline</h3>
-
-      <label>
-        I do not have Level 3 or 4 referrals this year.
-      </label>
-
-      <label class="option">
-        <input name="discipline" type="radio"
-          value="true" required> True
-      </label>
-
-      <label class="option">
-        <input name="discipline" type="radio"
-          value="false"> False
-      </label>
-
-      <p>
-        Attendance and tardies must also be verified
-        by authorized school personnel.
-      </p>
-    </div>
-
-    <div class="card">
-      <h3>04 · Pep Rally Games</h3>
-
-      <label for="games">Interested in participating?</label>
-
-      <select id="games" onchange="toggleGames()" required>
-        <option value="">Select answer</option>
-        <option value="yes">Yes</option>
-        <option value="no">No</option>
-      </select>
-
-      <div id="gameOptions" hidden>
-
-        <div class="notice">
-          Selected students must attend a mandatory
-          rehearsal. Participation is limited.
-        </div>
-
-        <label for="gameChoice">Choose a game</label>
-
-        <select id="gameChoice">
-          <option value="">Select game</option>
-          <option>Wrapping Toss Relay</option>
-          <option>Do you want to build a snowman?</option>
-          <option>None</option>
-        </select>
-
-        <h3 style="margin-top:20px">Wrapping Toss Relay</h3>
-
-        <p>
-          Students use their feet to collect wrapping
-          paper, then throw snowballs through a target.
-          Each successful throw earns 10 points.
-        </p>
-
-        <h3>Do you want to build a snowman?</h3>
-
-        <p>
-          Three students from each grade take turns
-          assembling parts of a snowman.
-        </p>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>05 · Acknowledgment</h3>
-
-      <label class="option">
-        <input type="checkbox" id="agreement" required>
-
-        I confirm my answers are accurate and understand
-        that registration does not guarantee admission.
-      </label>
-
-      <button class="primary block" type="submit">
-        Review My Registration →
-      </button>
     </div>
 
   </form>
 
-</section>
+</dialog>
 
-<!-- REVIEW -->
-
-<section id="reviewPage" hidden>
-
-  <button onclick="go('register')">← Edit Answers</button>
-
-  <h1>Review Your Registration</h1>
-
-  <div class="card">
-    <div id="reviewContent"></div>
-
-    <div class="notice">
-      Please verify all answers before submitting.
-      This is not an admission ticket.
-    </div>
-
-    <div id="reviewMessage"></div>
-
-    <button class="primary block"
-      onclick="submitRegistration()">
-      Submit Registration
-    </button>
-  </div>
-
-</section>
-
-<!-- CONFIRMATION -->
-
-<section id="confirmationPage" hidden>
-
-  <div class="card result"
-    style="max-width:600px;margin:auto">
-
-    <div class="result-icon green">✓</div>
-
-    <h1>Registration Received</h1>
-
-    <p>Your fictional application is pending approval.</p>
-
-    <div class="notice">
-      Your demo confirmation email is available in
-      Staff Demo → Email Outbox.
-    </div>
-
-    <button class="primary block" onclick="go('lookup')">
-      View Registration Status
-    </button>
-
-    <br><br>
-
-    <button class="block" onclick="go('home')">
-      Return Home
-    </button>
-  </div>
-
-</section>
-
-<!-- STUDENT TICKET -->
-
-<section id="lookupPage" hidden>
-
-  <button onclick="go('home')">← Home</button>
-
-  <div class="card" style="max-width:550px;margin:20px auto">
-
-    <h1>My Digital Ticket</h1>
-
-    <p>Use a fictional student ID to open a demo ticket.</p>
-
-    <form id="lookupForm">
-      <div class="field">
-        <label for="lookupId">Demo Student ID</label>
-        <input id="lookupId" value="DEMO001" required>
-      </div>
-
-      <button class="primary block" type="submit">
-        Find My Ticket
-      </button>
-    </form>
-
-    <div id="lookupMessage"></div>
-  </div>
-
-  <div id="ticketContent"></div>
-
-</section>
-
-<!-- STAFF -->
-
-<section id="staffPage" hidden>
-
-  <div class="toolbar">
-    <div>
-      <div class="eyebrow">Event Administration</div>
-      <h1>Staff Dashboard</h1>
-      <p class="small">Interactive role simulation</p>
-    </div>
-
-    <div class="actions">
-      <button onclick="go('home')">Student Website</button>
-      <button class="primary" onclick="go('scanner')">
-        Open Scanner
-      </button>
-    </div>
-  </div>
-
-  <div class="card">
-    <label for="demoRole">Simulate Staff Role</label>
-
-    <select id="demoRole" onchange="changeRole()">
-      <option value="admin">School Administrator</option>
-      <option value="reviewer">Authorized Reviewer</option>
-      <option value="scanner">SGA Check-In Member</option>
-    </select>
-
-    <p class="small">
-      This selector demonstrates permission differences.
-      It is not real authentication.
-    </p>
-  </div>
-
-  <div id="adminArea">
-
-    <div class="grid three" id="metrics"></div>
-
-    <br>
-
-    <div class="card">
-      <div class="toolbar">
-        <h3>Ticket Capacity</h3>
-        <span id="capacityText"></span>
-      </div>
-
-      <div class="progress">
-        <div id="capacityBar"></div>
-      </div>
-
-      <p id="capacityDescription" class="small"></p>
-    </div>
-
-    <div class="tabs" id="staffTabs">
-
-      <button id="tabRegistrations"
-        onclick="staffTab('registrations')">
-        Registrations
-      </button>
-
-      <button id="tabGames"
-        onclick="staffTab('games')">
-        Games
-      </button>
-
-      <button id="tabEmails"
-        onclick="staffTab('emails')">
-        Email Outbox
-      </button>
-
-      <button id="tabReports"
-        onclick="staffTab('reports')">
-        Reports
-      </button>
-
-      <button id="tabSettings"
-        onclick="staffTab('settings')">
-        Event Settings
-      </button>
-
-    </div>
-
-    <!-- REGISTRATIONS -->
-
-    <div id="registrationsPanel" class="card">
-
-      <div class="toolbar">
-        <h3>Student Registrations</h3>
-
-        <button class="success" onclick="bulkApprove()">
-          Approve Selected
-        </button>
-      </div>
-
-      <div class="grid">
-
-        <div class="field">
-          <label for="search">Search Students</label>
-          <input id="search" oninput="renderRegistrations()"
-            placeholder="Name or student ID">
-        </div>
-
-        <div class="field">
-          <label for="filter">Status</label>
-
-          <select id="filter" onchange="renderRegistrations()">
-            <option value="all">All Statuses</option>
-            <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
-            <option value="waitlisted">Waitlisted</option>
-            <option value="rejected">Rejected</option>
-            <option value="cancelled">Cancelled</option>
-            <option value="used">Checked In</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="notice">
-        Approval requires independent eligibility verification.
-        Only authorized school personnel should review
-        academic and disciplinary information.
-      </div>
-
-      <div id="staffMessage"></div>
-
-      <div class="table-wrap">
-
-        <table>
-          <thead>
-            <tr>
-              <th>
-                <input id="selectAll" type="checkbox"
-                  aria-label="Select all visible registrations"
-                  onchange="selectAllRows(this.checked)">
-              </th>
-              <th>Student</th>
-              <th>Grade</th>
-              <th>Eligibility</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-
-          <tbody id="studentRows"></tbody>
-        </table>
-
-      </div>
-
-    </div>
-
-    <!-- GAMES -->
-
-    <div id="gamesPanel" class="card" hidden>
-      <h3>Game Participants</h3>
-
-      <p>
-        Select approved students to participate in games.
-        A simulated selection email will be generated.
-      </p>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Student</th>
-              <th>Grade</th>
-              <th>Game</th>
-              <th>Selection</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="gameRows"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- EMAILS -->
-
-    <div id="emailsPanel" class="card" hidden>
-
-      <div class="toolbar">
-        <h3>Email Outbox</h3>
-
-        <button onclick="sendReminders()">
-          Generate Demo Reminders
-        </button>
-      </div>
-
-      <div class="notice">
-        Email previews only. No actual messages are sent.
-      </div>
-
-      <div class="table-wrap">
-
-        <table>
-          <thead>
-            <tr>
-              <th>Recipient</th>
-              <th>Subject</th>
-              <th>Created</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-
-          <tbody id="emailRows"></tbody>
-        </table>
-
-      </div>
-
-      <div id="emailPreview"></div>
-    </div>
-
-    <!-- REPORTS -->
-
-    <div id="reportsPanel" class="card" hidden>
-
-      <h3>Event Attendance Report</h3>
-
-      <div class="grid" id="gradeReports"></div>
-
-      <div class="divider"></div>
-
-      <div class="actions">
-        <button onclick="exportReport('attendance')">
-          Export Attendance CSV
-        </button>
-
-        <button onclick="exportReport('registrations')">
-          Export Registration CSV
-        </button>
-      </div>
-
-      <div class="divider"></div>
-
-      <h3>Recent Activity</h3>
-
-      <div id="activityRows"></div>
-    </div>
-
-    <!-- SETTINGS -->
-
-    <div id="settingsPanel" class="card" hidden>
-
-      <h3>Event Settings</h3>
-
-      <form id="settingsForm">
-
-        <div class="field">
-          <label for="settingName">Event Name</label>
-          <input id="settingName" required maxlength="120">
-        </div>
-
-        <div class="field">
-          <label for="settingDescription">Description</label>
-          <textarea id="settingDescription"
-            maxlength="500"></textarea>
-        </div>
-
-        <div class="field">
-          <label for="settingDate">Event Date</label>
-          <input id="settingDate" type="date" required>
-        </div>
-
-        <div class="grid">
-          <div class="field">
-            <label for="settingStart">Start Time (Eastern)</label>
-            <input id="settingStart" type="time" required>
-          </div>
-
-          <div class="field">
-            <label for="settingEnd">End Time (Eastern)</label>
-            <input id="settingEnd" type="time" required>
-          </div>
-        </div>
-
-        <div class="grid">
-
-          <div class="field">
-            <label for="settingDeadline">Registration Deadline</label>
-            <input id="settingDeadline" type="date" required>
-          </div>
-
-          <div class="field">
-            <label for="settingDeadlineTime">Deadline Time</label>
-            <input id="settingDeadlineTime"
-              type="time" required>
-          </div>
-
-        </div>
-
-        <div class="field">
-          <label for="settingLocation">Event Location</label>
-          <input id="settingLocation" maxlength="120" required>
-        </div>
-
-        <div class="field">
-          <label for="settingCapacity">
-            Maximum Student Capacity
-          </label>
-
-          <input id="settingCapacity"
-            type="number" min="1" max="100000" step="1" required>
-        </div>
-
-        <div class="grid">
-          <div class="field">
-            <label for="settingMain">Grades 10–11 Entrance</label>
-            <input id="settingMain" required maxlength="100">
-          </div>
-
-          <div class="field">
-            <label for="settingSide">Grades 9–12 Entrance</label>
-            <input id="settingSide" required maxlength="100">
-          </div>
-        </div>
-
-        <label class="option">
-          <input id="settingOpen" type="checkbox">
-          Accept new registrations
-        </label>
-
-        <label class="option">
-          <input id="settingWaitlist" type="checkbox">
-          Waitlist eligible students when capacity is reached
-        </label>
-
-        <label class="option">
-          <input id="settingEnforceDeadline" type="checkbox">
-          Enforce registration deadline in demonstration
-        </label>
-
-        <div id="settingsMessage"></div>
-
-        <button type="submit" class="primary block">
-          Save Event Settings
-        </button>
-      </form>
-
-      <div class="divider"></div>
-
-      <h3>Demonstration Controls</h3>
-
-      <div class="actions">
-        <button onclick="addSampleStudents()">
-          Add 12 Sample Students
-        </button>
-
-        <button class="danger" onclick="resetDemo()">
-          Reset Entire Demo
-        </button>
-      </div>
-
-      <p>
-        Resetting removes all fictional registrations,
-        emails, check-ins and settings stored by this demo.
-      </p>
-
-    </div>
-
-  </div>
-
-  <div id="scannerOnly" class="card" hidden>
-
-    <h2>Check-In Staff Workspace</h2>
-
-    <p>
-      Check-in members can verify and redeem tickets
-      without accessing eligibility declarations.
-    </p>
-
-    <button class="primary block" onclick="go('scanner')">
-      Open Ticket Scanner
-    </button>
-
-  </div>
-
-</section>
-
-<!-- CHECK-IN -->
-
-<section id="scannerPage" hidden>
-
-  <div class="toolbar">
-    <button onclick="openStaff()">← Staff Dashboard</button>
-    <span class="badge approved">Demo Check-In</span>
-  </div>
-
-  <h1>Ticket Verification</h1>
-
-  <div class="card" style="max-width:650px;margin:auto">
-
-    <h3>Scan a Digital Ticket</h3>
-
-    <div class="notice">
-      Scan a demo QR code from another screen,
-      or enter its code manually.
-    </div>
-
-    <div class="actions">
-      <button class="primary" onclick="startCamera()">
-        Open Camera
-      </button>
-
-      <button onclick="stopCamera()">
-        Close Camera
-      </button>
-    </div>
-
-    <br>
-
-    <div id="reader"></div>
-    <div id="cameraMessage"></div>
-
-    <div class="divider"></div>
-
-    <form id="scanForm">
-
-      <div class="field">
-        <label for="scanCode">Manual Ticket Code</label>
-        <input id="scanCode"
-          placeholder="DEMO-WINTER-001" required>
-      </div>
-
-      <button class="primary block" type="submit">
-        Verify Ticket
-      </button>
-
-    </form>
-
-    <div class="divider"></div>
-
-    <form id="manualForm">
-
-      <div class="field">
-        <label for="manualStudentId">
-          Student ID Lookup
-        </label>
-
-        <input id="manualStudentId"
-          placeholder="DEMO001" required>
-      </div>
-
-      <button class="block" type="submit">
-        Find Student Without Phone
-      </button>
-    </form>
-
-    <div id="scanResult"></div>
-
-    <div id="redeemArea" hidden>
-
-      <div class="divider"></div>
-
-      <label class="option">
-        <input type="checkbox" id="identityConfirmed">
-
-        I have verified that the attendee matches
-        the approved student's identity.
-      </label>
-
-      <button class="success block" onclick="redeemTicket()">
-        Confirm Admission
-      </button>
-    </div>
-
-  </div>
-
-</section>
-
-</main>
-
-<footer>
-  EventPass V2 · School Event Management
-  <br>
-  Interactive demonstration · No real student records
-</footer>
+<div id="toast"></div>
 
 <script>
 "use strict";
 
-/* ======================================
-   DEMONSTRATION DATABASE
-====================================== */
+/* ==========================================
+   SUPABASE CONNECTION
+   ========================================== */
 
-const STORAGE_KEY = "eventpass-v2-demo";
+const SUPABASE_URL =
+  "https://pnynheaaybivlexidgka.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_qP03WN5DLUAUAQiMI0Gbzw_fLwXJzCH";
 
 const $ = id => document.getElementById(id);
 
-const pages = [
-  "home","register","review","confirmation",
-  "lookup","staff","scanner"
-];
+let api;
+let user;
+let club;
+let membership=null;
+let schoolAccess=false;
 
-const panels = [
-  "registrations","games","emails","reports","settings"
-];
+let canEdit=false;
+let canManage=false;
+let isOwner=false;
 
-let role = "admin";
-let activeTab = "registrations";
-let pendingApplication = null;
-let currentTicket = null;
-let camera = null;
-let cameraBusy = false;
+let page="dashboard";
+let clubId=sessionStorage.getItem("selectedClubId");
+
+let selectedEvent=null;
+let reportEvent=null;
+
+let quarterRows=[];
+let quarterError="";
+let quarterLoading=false;
+let reportRequest=0;
+
+let fundraiserFilter="all";
+let fundraiserSearch="";
+let incomeFilter="all";
+
+let toastTimer;
+
+const now=new Date();
+
+let schoolYear=now.getMonth()>=7
+  ?now.getFullYear()
+  :now.getFullYear()-1;
+
+let db={
+  budget:null,
+  fundraisers:[],
+  income:[],
+  events:[],
+  projections:[],
+  members:[],
+  profiles:[],
+  activity:[]
+};
+
+/* ==========================================
+   UTILITIES
+   ========================================== */
+
+function num(value){
+  const v=Number(value);
+  return Number.isFinite(v)?v:0;
+}
+
+function money(value){
+  return num(value).toLocaleString("en-US",{
+    style:"currency",
+    currency:"USD"
+  });
+}
 
 function esc(value){
-  return String(value ?? "")
-    .replace(/&/g,"&amp;")
-    .replace(/</g,"&lt;")
-    .replace(/>/g,"&gt;")
-    .replace(/"/g,"&quot;")
-    .replace(/'/g,"&#39;");
+  return String(value??"").replace(
+    /[&<>"']/g,
+    c=>({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    })[c]
+  );
 }
 
-function uid(){
-  return crypto.randomUUID
-    ? crypto.randomUUID()
-    : Date.now()+"-"+Math.random().toString(36).slice(2);
+function validId(value){
+  return typeof value==="string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }
 
-function now(){
-  return new Date().toISOString();
+function safeId(value){
+  if(!validId(value))throw new Error("Invalid record ID.");
+  return value;
 }
 
-function demoCode(){
-  return "DEMO-"+uid().replace(/-/g,"").slice(0,16).toUpperCase();
+function localDate(d=new Date()){
+  return [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,"0"),
+    String(d.getDate()).padStart(2,"0")
+  ].join("-");
 }
 
-function sample(id,first,last,grade,status,game,code=""){
-  return {
-    id:uid(),
-    firstName:first,
-    lastName:last,
-    studentId:id,
-    email:id.toLowerCase()+"@example.com",
-    grade:String(grade),
-    teacher:"Sample Teacher",
-    classroom:"100",
-    gpa:"true",
-    discipline:"true",
-    games:game==="None"?"no":"yes",
-    gameChoice:game,
-    gameSelected:false,
-    status,
-    code,
-    createdAt:now(),
-    checkedInAt:"",
-    eligibilityVerified:status==="approved"
-  };
+function today(){return localDate()}
+
+function dateText(value){
+
+  if(!value)return "—";
+
+  const d=new Date(value.slice(0,10)+"T00:00:00");
+
+  return Number.isNaN(d.getTime())
+    ?esc(value)
+    :d.toLocaleDateString("en-US",{
+      month:"short",day:"numeric",year:"numeric"
+    });
 }
 
-function freshDemo(){
-
-  return {
-    settings:{
-      name:"Winter Workshop at the Creek",
-      description:
-        "Celebrate the season with school spirit, "+
-        "exciting games and our winter pep rally.",
-      date:"2026-12-17",
-      start:"13:30",
-      end:"14:30",
-      deadline:"2026-12-14",
-      deadlineTime:"23:59",
-      location:"School Gym",
-      capacity:100,
-      mainEntrance:"Main Double Doors",
-      sideEntrance:"Side Double Doors",
-      open:true,
-      waitlist:true,
-      enforceDeadline:false
-    },
-    records:[
-      sample(
-        "DEMO001","Alex","Example",12,"approved",
-        "Wrapping Toss Relay","DEMO-WINTER-001"
-      ),
-      sample(
-        "DEMO002","Jordan","Example",10,"pending",
-        "Do you want to build a snowman?"
-      ),
-      sample(
-        "DEMO003","Taylor","Example",11,"pending","None"
-      ),
-      sample(
-        "DEMO004","Morgan","Example",9,"pending",
-        "Wrapping Toss Relay"
-      )
-    ],
-    emails:[],
-    activity:[]
-  };
+function total(items,key){
+  return items.reduce((sum,item)=>sum+num(item[key]),0);
 }
 
-function loadState(){
+function clamp(value){
+  return Math.max(0,Math.min(100,num(value)));
+}
+
+function profitColor(value){
+  return value>=0?"green":"red";
+}
+
+function titleCase(value){
+  return String(value||"").replaceAll("_"," ")
+    .replace(/\b\w/g,c=>c.toUpperCase());
+}
+
+function status(value){
+  return String(value||"active").toLowerCase();
+}
+
+function fundraiserDate(f){
+  return f.event_date||f.deadline||f.created_at?.slice(0,10)||"";
+}
+
+function find(collection,id){
+  return db[collection].find(x=>x.id===id);
+}
+
+function requiredName(value){
+  const text=String(value||"").trim();
+  if(!text)throw new Error("Enter a name.");
+  return text;
+}
+
+function notify(message){
+  $("toast").textContent=message;
+  $("toast").style.display="block";
+  clearTimeout(toastTimer);
+
+  toastTimer=setTimeout(()=>{
+    $("toast").style.display="none";
+  },3000);
+}
+
+function check(result){
+
+  if(result.error){
+    throw new Error(result.error.message);
+  }
+
+  return result.data;
+}
+
+function roleLabel(member){
+
+  if(!member)return "School Financial Viewer";
+
+  const label=member.role==="custom"
+    ?member.custom_role_name||"Custom"
+    :titleCase(member.role||"unassigned");
+
+  if(member.is_owner){
+    return member.role==="unassigned"
+      ?"Owner"
+      :"Owner · "+label;
+  }
+
+  return label;
+}
+
+function profileName(id){
+
+  if(id===user?.id){
+    return db.profiles.find(p=>p.id===id)?.full_name
+      ||user.user_metadata?.full_name
+      ||user.email
+      ||"You";
+  }
+
+  return db.profiles.find(p=>p.id===id)?.full_name
+    ||"Club member";
+}
+
+function yearStart(){
+  return `${schoolYear}-08-01`;
+}
+
+function yearEnd(){
+  return `${schoolYear+1}-05-31`;
+}
+
+function within(value,start,end){
+  return Boolean(value&&value>=start&&value<=end);
+}
+
+function selectedFundraisers(){
+  return db.fundraisers.filter(f=>
+    within(fundraiserDate(f),yearStart(),yearEnd())
+  );
+}
+
+function selectedIncome(){
+  return db.income.filter(i=>
+    within(i.received_date,yearStart(),yearEnd())
+  );
+}
+
+function safeImage(value){
+
+  if(!value)return "";
+
   try{
-    const raw=localStorage.getItem(STORAGE_KEY);
-    if(raw){
-      const parsed=JSON.parse(raw);
-      if(parsed.settings && Array.isArray(parsed.records)
-        && Array.isArray(parsed.emails)
-        && Array.isArray(parsed.activity)){
-        return parsed;
-      }
+    const url=new URL(value);
+
+    if(url.protocol!=="https:")return "";
+
+    return url.href;
+  }
+  catch{
+    return "";
+  }
+}
+
+/* ==========================================
+   UI HELPERS
+   ========================================== */
+
+function button(text,action,style=""){
+  return `<button class="${style}"
+    onclick="${action}">${esc(text)}</button>`;
+}
+
+function heading(title,description,actions=""){
+
+  return `
+    <div class="heading">
+      <div>
+        <h2>${esc(title)}</h2>
+        <p>${esc(description)}</p>
+      </div>
+      <div class="actions">${actions}</div>
+    </div>`;
+}
+
+function card(title,body){
+
+  return `<div class="card">
+    <h3>${esc(title)}</h3>
+    ${body}
+  </div>`;
+}
+
+function metric(label,value,sub="",color=""){
+
+  return `<div class="card">
+    <div class="metric-label">${esc(label)}</div>
+    <div class="metric-value ${color}">${value}</div>
+    <div class="small">${esc(sub)}</div>
+  </div>`;
+}
+
+function row(label,value){
+
+  return `<div class="summary">
+    <span>${esc(label)}</span>
+    <strong>${value}</strong>
+  </div>`;
+}
+
+function progress(value){
+
+  return `<div class="progress">
+    <div style="width:${clamp(value)}%"></div>
+  </div>`;
+}
+
+function notice(text,type=""){
+
+  return `<div class="notice ${type}">${esc(text)}</div>`;
+}
+
+function empty(text="No records yet."){
+
+  return `<div class="empty">${esc(text)}</div>`;
+}
+
+function table(headers,rows){
+
+  if(!rows.length)return empty();
+
+  return `<div class="table-wrap">
+    <table>
+      <thead><tr>
+        ${headers.map(h=>`<th>${esc(h)}</th>`).join("")}
+      </tr></thead>
+      <tbody>
+        ${rows.map(r=>`<tr>
+          ${r.map(c=>`<td>${c}</td>`).join("")}
+        </tr>`).join("")}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function field(label,name,value="",type="text",extra=""){
+
+  return `<div class="field">
+    <label for="f-${esc(name)}">${esc(label)}</label>
+    <input id="f-${esc(name)}"
+      name="${esc(name)}"
+      type="${esc(type)}"
+      value="${esc(value)}"
+      ${extra}>
+  </div>`;
+}
+
+function numeric(label,name,value=0){
+
+  return field(
+    label,name,value,"number",
+    'min="0" step=".01" required'
+  );
+}
+
+function selectField(label,name,options,value=""){
+
+  return `<div class="field">
+    <label for="f-${esc(name)}">${esc(label)}</label>
+    <select id="f-${esc(name)}" name="${esc(name)}">
+      ${options.map(([k,t])=>`
+        <option value="${esc(k)}"
+          ${String(k)===String(value)?"selected":""}>
+          ${esc(t)}
+        </option>
+      `).join("")}
+    </select>
+  </div>`;
+}
+
+function notesField(value="",name="notes",label="Notes"){
+
+  return `<div class="field full">
+    <label>${esc(label)}</label>
+    <textarea name="${esc(name)}" rows="3">${esc(value)}</textarea>
+  </div>`;
+}
+
+function recordActions(edit,del){
+
+  return `<div class="actions">
+    ${canEdit?button("Edit",edit):""}
+    ${canManage?button("Delete",del,"danger"):""}
+  </div>`;
+}
+
+/* ==========================================
+   DATA LOADING
+   ========================================== */
+
+async function loadData(){
+
+  const results=await Promise.all([
+
+    api.from("budget_plans")
+      .select("*")
+      .eq("club_id",clubId)
+      .maybeSingle(),
+
+    api.from("fundraisers")
+      .select("*")
+      .eq("club_id",clubId)
+      .order("created_at",{ascending:false}),
+
+    api.from("club_income")
+      .select("*")
+      .eq("club_id",clubId)
+      .order("received_date",{ascending:false}),
+
+    api.from("event_goals")
+      .select("*")
+      .eq("club_id",clubId)
+      .order("created_at",{ascending:false}),
+
+    api.from("event_projections")
+      .select("*")
+      .eq("club_id",clubId)
+      .order("planned_date"),
+
+    api.from("activity_log")
+      .select("*")
+      .eq("club_id",clubId)
+      .order("created_at",{ascending:false})
+      .limit(100)
+
+  ]);
+
+  const values=results.map(check);
+
+  db.budget=values[0];
+  db.fundraisers=values[1]||[];
+  db.income=values[2]||[];
+  db.events=values[3]||[];
+  db.projections=values[4]||[];
+  db.activity=values[5]||[];
+
+  db.members=[];
+  db.profiles=[];
+
+  if(membership){
+
+    db.members=check(
+      await api.from("club_members")
+        .select("*")
+        .eq("club_id",clubId)
+    )||[];
+
+    const ids=db.members.map(m=>m.user_id);
+
+    if(ids.length){
+
+      db.profiles=check(
+        await api.from("profiles")
+          .select("id,full_name")
+          .in("id",ids)
+      )||[];
     }
-  }catch(error){
-    console.warn("Demo storage unavailable.");
   }
-  return freshDemo();
+
+  populateYears();
 }
 
-let state=loadState();
+function populateYears(){
 
-function save(){
-  try{
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
-  }catch(error){
-    alert("Browser storage unavailable. Changes may be lost.");
-  }
+  const current=new Date();
+
+  const thisYear=current.getMonth()>=7
+    ?current.getFullYear()
+    :current.getFullYear()-1;
+
+  const years=new Set([
+    thisYear-1,thisYear,thisYear+1,schoolYear
+  ]);
+
+  const values=[
+    ...db.fundraisers.map(fundraiserDate),
+    ...db.income.map(i=>i.received_date),
+    ...db.projections.map(p=>p.planned_date)
+  ];
+
+  values.forEach(value=>{
+
+    if(!/^\d{4}-\d{2}-\d{2}/.test(value||""))return;
+
+    const year=Number(value.slice(0,4));
+    const month=Number(value.slice(5,7));
+
+    if(year>=2000&&year<=2100){
+      years.add(month>=8?year:year-1);
+    }
+  });
+
+  $("schoolYear").innerHTML=[...years]
+    .filter(y=>y>=2000&&y<=2100)
+    .sort((a,b)=>b-a)
+    .map(y=>`
+      <option value="${y}" ${y===schoolYear?"selected":""}>
+        ${y}–${String(y+1).slice(2)}
+      </option>
+    `).join("");
 }
 
-function log(text){
-  state.activity.unshift({text,time:now(),role});
-  state.activity=state.activity.slice(0,200);
-}
+async function loadAccess(){
 
-function fullName(r){
-  return r.firstName+" "+r.lastName;
-}
+  const result=await api.auth.getUser();
 
-function recordById(id){
-  return state.records.find(r=>r.id===id);
-}
-
-function statusLabel(status){
-  return ({
-    pending:"Pending",
-    approved:"Approved",
-    waitlisted:"Waitlisted",
-    rejected:"Rejected",
-    cancelled:"Cancelled",
-    used:"Checked In"
-  })[status]||status;
-}
-
-function entrance(grade){
-  return ["10","11"].includes(String(grade))
-    ?state.settings.mainEntrance
-    :state.settings.sideEntrance;
-}
-
-function reservedCount(){
-  return state.records.filter(
-    r=>["approved","used"].includes(r.status)
-  ).length;
-}
-
-function checkedInCount(){
-  return state.records.filter(r=>r.status==="used").length;
-}
-
-function availableCount(){
-  return Math.max(0,state.settings.capacity-reservedCount());
-}
-
-function canReview(){
-  return role==="admin"||role==="reviewer";
-}
-
-function requireReviewer(){
-  if(!canReview()){
-    alert("This simulated role cannot review registrations.");
+  if(result.error||!result.data.user){
+    location.replace("index.html");
     return false;
   }
+
+  user=result.data.user;
+
+  if(!validId(clubId)){
+    location.replace("clubs.html");
+    return false;
+  }
+
+  club=check(
+    await api.from("clubs")
+      .select("*")
+      .eq("id",clubId)
+      .maybeSingle()
+  );
+
+  if(!club){
+    throw new Error("Club not found or access denied.");
+  }
+
+  membership=check(
+    await api.from("club_members")
+      .select("*")
+      .eq("club_id",clubId)
+      .eq("user_id",user.id)
+      .maybeSingle()
+  );
+
+  const results=await Promise.all([
+
+    api.rpc("can_view_school_club_finances",{
+      check_club_id:clubId
+    }),
+
+    api.rpc("can_edit_finances",{
+      check_club_id:clubId
+    }),
+
+    api.rpc("can_manage_finances",{
+      check_club_id:clubId
+    })
+
+  ]);
+
+  schoolAccess=Boolean(check(results[0]));
+
+  isOwner=Boolean(membership?.is_owner);
+
+  canEdit=Boolean(check(results[1]))&&
+    Boolean(membership)&&!club.archived_at;
+
+  canManage=Boolean(check(results[2]))&&
+    Boolean(membership)&&!club.archived_at;
+
+  if(!membership&&!schoolAccess){
+    throw new Error(
+      "You do not have financial access to this club."
+    );
+  }
+
+  updateIdentity();
+
   return true;
 }
 
-function message(id,text,type=""){
-  $(id).innerHTML=
-    '<div class="message '+esc(type)+'">'+esc(text)+'</div>';
+function updateIdentity(){
+
+  $("clubName").textContent=club.name;
+
+  $("roleName").textContent=
+    roleLabel(membership)+
+    (club.archived_at?" · Archived":"");
+
+  const icon=$("clubIcon");
+  const image=safeImage(club.logo_url);
+
+  icon.textContent=club.name?.slice(0,1).toUpperCase()||"T";
+
+  if(image){
+
+    const img=document.createElement("img");
+
+    img.src=image;
+    img.alt="Club logo";
+
+    img.onerror=()=>img.remove();
+
+    icon.appendChild(img);
+
+    icon.firstChild.nodeValue="";
+  }
 }
 
-function formatDate(date){
-  const value=new Date(date+"T12:00:00");
-  return value.toLocaleDateString("en-US",{
-    month:"long",day:"numeric",year:"numeric"
+/* ==========================================
+   MODALS AND DATABASE WRITES
+   ========================================== */
+
+function modal(title,fields,callback){
+
+  $("modalTitle").textContent=title;
+  $("modalFields").innerHTML=fields;
+  $("modalError").innerHTML="";
+
+  $("modalForm").onsubmit=async e=>{
+
+    e.preventDefault();
+
+    const saveButton=$("modalSave");
+
+    if(saveButton.disabled)return;
+
+    saveButton.disabled=true;
+    saveButton.textContent="Saving...";
+    $("modalError").innerHTML="";
+
+    try{
+
+      const values=Object.fromEntries(
+        new FormData(e.target)
+      );
+
+      await callback(values);
+
+    }
+    catch(error){
+
+      $("modalError").innerHTML=
+        notice(error.message,"error");
+
+    }
+    finally{
+
+      saveButton.disabled=false;
+      saveButton.textContent="Save Record";
+    }
+  };
+
+  if(!$("modal").open){
+    $("modal").showModal();
+  }
+}
+
+function closeModal(){
+
+  if($("modal").open){
+    $("modal").close();
+  }
+}
+
+async function logActivity(action,details={}){
+
+  if(!membership)return;
+
+  const result=await api.from("activity_log").insert({
+    club_id:clubId,
+    actor_id:user.id,
+    action,
+    details
   });
+
+  if(result.error){
+    console.warn("Activity log:",result.error.message);
+  }
 }
 
-function formatTime(time){
-  const [h,m]=time.split(":").map(Number);
-  return (h%12||12)+":"+String(m).padStart(2,"0")+
-    (h>=12?" PM":" AM");
+async function afterWrite(message,action,details={}){
+
+  closeModal();
+
+  if(action)await logActivity(action,details);
+
+  try{
+
+    await loadData();
+
+    render();
+
+    if(page==="reports"){
+      await loadQuarterReport();
+    }
+
+    notify(message);
+
+  }
+  catch(error){
+
+    alert(
+      "The change was saved, but refreshing the workspace failed. "+
+      "Reload the page. "+error.message
+    );
+  }
 }
 
-function easternNow(){
-  const parts=new Intl.DateTimeFormat("en-CA",{
-    timeZone:"America/New_York",
-    year:"numeric",month:"2-digit",day:"2-digit",
-    hour:"2-digit",minute:"2-digit",hourCycle:"h23"
-  }).formatToParts(new Date());
+async function saveRecord(tableName,id,values,message){
 
-  const p=Object.fromEntries(
-    parts.map(x=>[x.type,x.value])
+  if(!canEdit)throw new Error("You have read-only access.");
+
+  if(id){
+
+    safeId(id);
+
+    check(
+      await api.from(tableName)
+        .update({
+          ...values,
+          updated_at:new Date().toISOString()
+        })
+        .eq("id",id)
+        .eq("club_id",clubId)
+        .select("id")
+        .single()
+    );
+
+  }
+  else{
+
+    check(
+      await api.from(tableName)
+        .insert({
+          ...values,
+          club_id:clubId
+        })
+        .select("id")
+        .single()
+    );
+  }
+
+  await afterWrite(
+    message,
+    `${id?"Updated":"Created"} ${tableName}`,
+    {name:values.name||null}
+  );
+}
+
+async function deleteRecord(tableName,id,message){
+
+  if(!canManage){
+    return alert("You do not have delete permission.");
+  }
+
+  if(!confirm(message))return;
+
+  try{
+
+    safeId(id);
+
+    check(
+      await api.from(tableName)
+        .delete()
+        .eq("id",id)
+        .eq("club_id",clubId)
+        .select("id")
+        .single()
+    );
+
+    await afterWrite(
+      "Record deleted",
+      `Deleted ${tableName}`,
+      {record_id:id}
+    );
+
+  }
+  catch(error){
+    alert(error.message);
+  }
+}
+
+/* ==========================================
+   FINANCIAL CALCULATIONS
+   ========================================== */
+
+function financials(start="0000-01-01",end="9999-12-31"){
+
+  const fundraisers=db.fundraisers.filter(f=>
+    within(fundraiserDate(f),start,end)
   );
 
-  return p.year+"-"+p.month+"-"+p.day+
-    "T"+p.hour+":"+p.minute;
-}
+  const income=db.income.filter(i=>
+    within(i.received_date,start,end)
+  );
 
-function registrationOpen(){
-  const s=state.settings;
-  if(!s.open)return false;
-  if(!s.enforceDeadline)return true;
-  return easternNow()<=s.deadline+"T"+s.deadlineTime;
-}
+  const fundraisingRevenue=total(
+    fundraisers,"amount_raised"
+  );
 
-/* ======================================
-   NAVIGATION
-====================================== */
+  const additionalIncome=total(income,"amount");
 
-function go(page){
+  const revenue=fundraisingRevenue+additionalIncome;
 
-  if(!pages.includes(page))return;
+  const costs=total(fundraisers,"costs");
 
-  if(page==="register"&&!registrationOpen()){
-    alert("Registration is currently closed.");
-    return;
-  }
-
-  if(page==="review"&&!pendingApplication){
-    page="register";
-  }
-
-  if(page!=="scanner")stopCamera();
-
-  pages.forEach(p=>{
-    $(p+"Page").hidden=p!==page;
-  });
-
-  if(page==="home")renderHome();
-
-  if(page==="scanner"){
-    currentTicket=null;
-    $("scanResult").innerHTML="";
-    $("redeemArea").hidden=true;
-    $("identityConfirmed").checked=false;
-  }
-
-  window.scrollTo(0,0);
-}
-
-function renderHome(){
-  const s=state.settings;
-
-  $("heroName").textContent=s.name;
-  $("heroDescription").textContent=s.description;
-  $("homeDate").textContent=formatDate(s.date);
-
-  $("homeLocation").textContent=
-    s.location+" · "+formatTime(s.start)+
-    " – "+formatTime(s.end)+" ET (demo times)";
-
-  $("homeDeadline").textContent=
-    formatDate(s.deadline)+" · "+formatTime(s.deadlineTime);
-
-  $("mainEntrance").textContent=s.mainEntrance;
-  $("sideEntrance").textContent=s.sideEntrance;
-
-  const open=registrationOpen();
-
-  $("registerButton").disabled=!open;
-
-  $("registrationStatus").innerHTML=
-    '<span class="badge '+(open?"approved":"rejected")+'">'+
-    (open?"Registration Open":"Registration Closed")+
-    '</span>';
-}
-
-/* ======================================
-   REGISTRATION
-====================================== */
-
-function radio(name){
-  return document.querySelector(
-    'input[name="'+name+'"]:checked'
-  )?.value||"";
-}
-
-function toggleGames(){
-  const interested=$("games").value==="yes";
-  $("gameOptions").hidden=!interested;
-  $("gameChoice").required=interested;
-  $("gameChoice").disabled=!interested;
-
-  if(!interested)$("gameChoice").value="";
-}
-
-$("registrationForm").addEventListener("submit",e=>{
-  e.preventDefault();
-
-  if(!registrationOpen()){
-    return message("regMessage","Registration is closed.","error");
-  }
-
-  const r={
-    firstName:$("firstName").value.trim(),
-    lastName:$("lastName").value.trim(),
-    studentId:$("studentId").value.trim().toUpperCase(),
-    email:$("email").value.trim().toLowerCase(),
-    grade:$("grade").value,
-    teacher:$("teacher").value.trim(),
-    classroom:$("classroom").value.trim(),
-    gpa:radio("gpa"),
-    discipline:radio("discipline"),
-    games:$("games").value,
-    gameChoice:$("games").value==="yes"
-      ?$("gameChoice").value:"None"
+  return {
+    fundraisingRevenue,
+    additionalIncome,
+    revenue,
+    costs,
+    profit:revenue-costs,
+    count:fundraisers.length,
+    completed:fundraisers.filter(
+      f=>status(f.status)==="completed"
+    ).length
   };
+}
 
-  if(!/^DEMO[A-Z0-9-]+$/.test(r.studentId)
-    ||!r.email.endsWith("@example.com")){
-    return message(
-      "regMessage",
-      "Use a fictional DEMO student ID and example.com email.",
-      "error"
-    );
-  }
+function yearFinancials(){
+  return financials(yearStart(),yearEnd());
+}
 
-  if(!r.firstName||!r.lastName||!r.teacher||!r.classroom){
-    return message("regMessage","Complete every field.","error");
-  }
+function goalProgress(label,actual,target,spending=false){
 
-  pendingApplication=r;
+  const percent=target>0?actual/target*100:0;
 
-  const fields=[
-    ["Student",fullName(r)],
-    ["Student ID",r.studentId],
-    ["Email",r.email],
-    ["Grade",r.grade],
-    ["Teacher",r.teacher],
-    ["Classroom",r.classroom],
-    ["GPA Declaration",r.gpa],
-    ["Discipline Declaration",r.discipline],
-    ["Game Preference",r.gameChoice],
-    ["Entrance",entrance(r.grade)]
+  return `<div style="margin-bottom:20px">
+
+    <div class="actions" style="justify-content:space-between">
+
+      <strong>${esc(label)}</strong>
+
+      <span class="small">
+        ${money(actual)} / ${money(target)}
+      </span>
+
+    </div>
+
+    ${progress(percent)}
+
+    <span class="small">
+      ${target>0
+        ?percent.toFixed(1)+"% "+
+          (spending?"of limit used":"achieved")
+        :"No target set"}
+    </span>
+
+  </div>`;
+}
+
+/* ==========================================
+   DASHBOARD
+   ========================================== */
+
+function dashboardPage(){
+
+  const f=yearFinancials();
+  const all=financials();
+
+  const budget=db.budget||{};
+
+  const starting=num(budget.starting_balance);
+
+  const estimatedBalance=starting+all.profit;
+
+  return heading(
+    "Financial Overview",
+    `${club.name} · ${schoolYear}–${schoolYear+1} school year`,
+    canEdit
+      ?button("+ Income","incomeModal()")+
+       button("+ Fundraiser","fundraiserModal()","primary")
+      :""
+  )+
+
+  `<div class="metrics">
+
+    ${metric(
+      "Estimated Available Funds",
+      money(estimatedBalance),
+      "Starting balance + all recorded net income",
+      "gold"
+    )}
+
+    ${metric(
+      "Fundraising Revenue",
+      money(f.fundraisingRevenue),
+      "Selected school year"
+    )}
+
+    ${metric(
+      "Additional Income",
+      money(f.additionalIncome),
+      "Donations, grants and sponsorships",
+      "blue"
+    )}
+
+    ${metric(
+      "Total Revenue",
+      money(f.revenue),
+      "Fundraising + additional income",
+      "gold"
+    )}
+
+    ${metric(
+      "Fundraising Costs",
+      money(f.costs),
+      "Selected school year"
+    )}
+
+    ${metric(
+      "Net Recorded Income",
+      money(f.profit),
+      "Revenue minus recorded fundraiser costs",
+      profitColor(f.profit)
+    )}
+
+    ${metric(
+      "Fundraisers",
+      f.count,
+      `${f.completed} completed`
+    )}
+
+    ${metric(
+      "Event Goals",
+      db.events.length,
+      "All saved event goals"
+    )}
+
+  </div>
+
+  <div class="grid2">
+
+    ${card(
+      "Budget Progress",
+
+      goalProgress(
+        "Revenue",
+        f.revenue,
+        num(budget.revenue_goal)
+      )+
+
+      goalProgress(
+        "Profit",
+        f.profit,
+        num(budget.profit_goal)
+      )+
+
+      goalProgress(
+        "Spending limit",
+        f.costs,
+        num(budget.max_cost),
+        true
+      )
+    )}
+
+    ${card(
+      "Income Breakdown",
+
+      row("Fundraising",money(f.fundraisingRevenue))+
+
+      ["donation","sponsorship","grant","other"]
+        .map(type=>row(
+          titleCase(type),
+          money(total(
+            selectedIncome().filter(i=>i.income_type===type),
+            "amount"
+          ))
+        )).join("")+
+
+      row("Combined revenue",
+        `<span class="gold">${money(f.revenue)}</span>`)
+    )}
+
+  </div>
+
+  ${card(
+    "Recent Fundraisers",
+    fundraiserTable(selectedFundraisers().slice(0,5),false)
+  )}
+
+  ${card(
+    "Recent Additional Income",
+    incomeTable(selectedIncome().slice(0,5),false)
+  )}
+
+  ${card(
+    "Event Funding Progress",
+
+    db.events.length
+      ?db.events.map(e=>goalProgress(
+          e.name,
+          num(e.amount_raised),
+          num(e.amount_needed)
+        )).join("")
+      :empty("No event goals created.")
+  )}
+
+  ${notice(
+    "Treasurery tracks recorded financial activity. " +
+    "Estimated available funds are not a verified bank balance. " +
+    "Unrecorded expenses and transfers are not included."
+  )}
+
+  `;
+}
+
+/* ==========================================
+   BUDGET
+   ========================================== */
+
+function budgetPage(){
+
+  const b=db.budget||{};
+  const f=yearFinancials();
+
+  return heading(
+    "Budget Planning",
+    "Set financial targets and monitor club performance.",
+    canEdit?button("Edit Budget","budgetModal()","primary"):""
+  )+
+
+  notice(
+    "Your current budget plan is shared across school years. "+
+    "The selected year filters financial activity, "+
+    "not the stored budget targets."
+  )+
+
+  `<div class="metrics">
+
+    ${metric(
+      "Starting Balance",
+      money(b.starting_balance)
+    )}
+
+    ${metric(
+      "Revenue Goal",
+      money(b.revenue_goal)
+    )}
+
+    ${metric(
+      "Profit Goal",
+      money(b.profit_goal)
+    )}
+
+    ${metric(
+      "Maximum Costs",
+      money(b.max_cost)
+    )}
+
+  </div>
+
+  <div class="grid2">
+
+    ${card(
+      "Revenue & Profit Goals",
+
+      goalProgress(
+        "Revenue goal",
+        f.revenue,num(b.revenue_goal)
+      )+
+
+      goalProgress(
+        "Profit goal",
+        f.profit,num(b.profit_goal)
+      )+
+
+      row(
+        "Remaining revenue target",
+        money(Math.max(0,num(b.revenue_goal)-f.revenue))
+      )+
+
+      row(
+        "Remaining profit target",
+        money(Math.max(0,num(b.profit_goal)-f.profit))
+      )
+    )}
+
+    ${card(
+      "Cost Management",
+
+      goalProgress(
+        "Spending limit",
+        f.costs,num(b.max_cost),true
+      )+
+
+      row("Recorded costs",money(f.costs))+
+
+      row(
+        "Remaining spending allowance",
+        num(b.max_cost)>0
+          ?money(num(b.max_cost)-f.costs)
+          :"No limit set"
+      )+
+
+      (
+        num(b.max_cost)>0&&f.costs>num(b.max_cost)
+          ?notice("Your recorded costs exceed the budget.","error")
+          :""
+      )
+    )}
+
+  </div>`;
+}
+
+function budgetModal(){
+
+  if(!canEdit)return;
+
+  const b=db.budget||{};
+
+  modal(
+
+    "Edit Budget Plan",
+
+    numeric(
+      "Starting balance ($)",
+      "starting_balance",num(b.starting_balance)
+    )+
+
+    numeric(
+      "Revenue goal ($)",
+      "revenue_goal",num(b.revenue_goal)
+    )+
+
+    numeric(
+      "Profit goal ($)",
+      "profit_goal",num(b.profit_goal)
+    )+
+
+    numeric(
+      "Maximum fundraising costs ($)",
+      "max_cost",num(b.max_cost)
+    ),
+
+    async v=>{
+
+      check(
+        await api.from("budget_plans").upsert({
+
+          club_id:clubId,
+          starting_balance:num(v.starting_balance),
+          revenue_goal:num(v.revenue_goal),
+          profit_goal:num(v.profit_goal),
+          max_cost:num(v.max_cost),
+          updated_at:new Date().toISOString()
+
+        },{onConflict:"club_id"})
+        .select("club_id")
+        .single()
+      );
+
+      await afterWrite("Budget saved","Updated budget");
+    }
+  );
+}
+
+/* ==========================================
+   FUNDRAISERS
+   ========================================== */
+
+function statusColor(value){
+
+  return {
+    completed:"green",
+    active:"gold",
+    planned:"blue",
+    cancelled:"red",
+    canceled:"red"
+  }[status(value)]||"muted";
+}
+
+function fundraiserTable(items,actions=true){
+
+  const headers=[
+    "Fundraiser","Date","Status","Goal",
+    "Revenue","Costs","Profit","Partner"
   ];
 
-  $("reviewContent").innerHTML=fields.map(([k,v])=>
-    '<div class="field"><div class="metric-label">'+
-    esc(k)+'</div><p style="color:white">'+
-    esc(v)+'</p></div>'
-  ).join("");
-
-  $("reviewMessage").innerHTML="";
-  go("review");
-});
-
-function submitRegistration(){
-
-  if(!pendingApplication)return;
-
-  if(!registrationOpen()){
-    return message("reviewMessage","Registration closed.","error");
+  if(actions&&(canEdit||canManage)){
+    headers.push("Actions");
   }
 
-  const r=pendingApplication;
+  return table(headers,items.map(f=>{
 
-  if(state.records.some(x=>
-    x.studentId===r.studentId||x.email===r.email
-  )){
-    return message(
-      "reviewMessage",
-      "A registration already exists for this demo student.",
-      "error"
+    const profit=num(f.amount_raised)-num(f.costs);
+
+    const cells=[
+
+      `<strong>${esc(f.name)}</strong>`,
+
+      dateText(fundraiserDate(f)),
+
+      `<span class="badge ${statusColor(f.status)}">
+        ${esc(titleCase(f.status||"active"))}
+      </span>`,
+
+      money(f.goal),
+
+      money(f.amount_raised),
+
+      money(f.costs),
+
+      `<span class="${profitColor(profit)}">
+        ${money(profit)}
+      </span>`,
+
+      esc(f.business_partner||"Club-run")
+
+    ];
+
+    if(actions&&(canEdit||canManage)){
+
+      const id=safeId(f.id);
+
+      cells.push(recordActions(
+        `fundraiserModal('${id}')`,
+        `deleteFundraiser('${id}')`
+      ));
+    }
+
+    return cells;
+  }));
+}
+
+function filteredFundraisers(){
+
+  return selectedFundraisers().filter(f=>
+
+    (fundraiserFilter==="all"||
+      status(f.status)===fundraiserFilter)&&
+
+    `${f.name} ${f.business_partner||""}`
+      .toLowerCase()
+      .includes(fundraiserSearch.toLowerCase())
+
+  );
+}
+
+function fundraisersPage(){
+
+  const f=yearFinancials();
+
+  return heading(
+    "Fundraisers",
+    "Manage fundraising events and business partnerships.",
+    canEdit
+      ?button("+ Add Fundraiser","fundraiserModal()","primary")
+      :""
+  )+
+
+  `<div class="metrics">
+
+    ${metric("Fundraisers",f.count)}
+
+    ${metric("Revenue",money(f.fundraisingRevenue),"","gold")}
+
+    ${metric("Costs",money(f.costs))}
+
+    ${metric(
+      "Fundraising Profit",
+      money(f.fundraisingRevenue-f.costs),
+      "",
+      profitColor(f.fundraisingRevenue-f.costs)
+    )}
+
+  </div>
+
+  <div class="card">
+
+    <div class="actions" style="margin-bottom:17px">
+
+      <input id="fundraiserSearch"
+        placeholder="Search fundraisers..."
+        value="${esc(fundraiserSearch)}"
+        style="max-width:260px">
+
+      <select style="max-width:180px"
+        onchange="fundraiserFilter=this.value;render()">
+
+        ${["all","active","planned","completed","cancelled"]
+          .map(s=>`
+            <option value="${s}"
+              ${fundraiserFilter===s?"selected":""}>
+              ${s==="all"?"All statuses":titleCase(s)}
+            </option>
+          `).join("")}
+
+      </select>
+
+      ${button("Export CSV","exportCSV('fundraisers')")}
+
+    </div>
+
+    <div id="fundraiserResults">
+      ${fundraiserTable(filteredFundraisers())}
+    </div>
+
+  </div>`;
+}
+
+function fundraiserModal(id=null){
+
+  if(!canEdit)return;
+
+  const f=find("fundraisers",id)||{};
+
+  modal(
+
+    id?"Edit Fundraiser":"Add Fundraiser",
+
+    field(
+      "Fundraiser name","name",
+      f.name||"","text","required"
+    )+
+
+    selectField(
+      "Status","status",
+      [
+        ["Active","Active"],
+        ["Planned","Planned"],
+        ["Completed","Completed"],
+        ["Cancelled","Cancelled"]
+      ],
+      titleCase(f.status||"active")
+    )+
+
+    numeric("Revenue goal ($)","goal",num(f.goal))+
+
+    numeric(
+      "Actual amount raised ($)",
+      "amount_raised",num(f.amount_raised)
+    )+
+
+    numeric("Actual costs ($)","costs",num(f.costs))+
+
+    field(
+      "Event date","event_date",
+      f.event_date||today(),"date"
+    )+
+
+    field(
+      "Deadline","deadline",
+      f.deadline||"","date"
+    )+
+
+    field(
+      "Business partner (optional)",
+      "business_partner",f.business_partner||""
+    )+
+
+    field(
+      "Business location (optional)",
+      "business_location",f.business_location||""
+    ),
+
+    async v=>{
+
+      await saveRecord(
+        "fundraisers",
+        id,
+        {
+          name:requiredName(v.name),
+          status:v.status,
+          goal:num(v.goal),
+          amount_raised:num(v.amount_raised),
+          costs:num(v.costs),
+          event_date:v.event_date||null,
+          deadline:v.deadline||null,
+          business_partner:v.business_partner.trim()||null,
+          business_location:v.business_location.trim()||null
+        },
+        "Fundraiser saved"
+      );
+    }
+  );
+}
+
+function deleteFundraiser(id){
+
+  return deleteRecord(
+    "fundraisers",id,
+    "Delete this fundraiser? Any linked event projection "+
+    "will also be deleted."
+  );
+}
+
+/* ==========================================
+   ADDITIONAL INCOME
+   ========================================== */
+
+function incomeTable(items,actions=true){
+
+  const headers=[
+    "Income Source","Category","Date","Amount","Notes"
+  ];
+
+  if(actions&&(canEdit||canManage)){
+    headers.push("Actions");
+  }
+
+  return table(headers,items.map(i=>{
+
+    const cells=[
+
+      `<strong>${esc(i.name)}</strong>`,
+
+      `<span class="badge gold">
+        ${esc(titleCase(i.income_type))}
+      </span>`,
+
+      dateText(i.received_date),
+
+      `<span class="green">${money(i.amount)}</span>`,
+
+      esc(i.notes||"—")
+
+    ];
+
+    if(actions&&(canEdit||canManage)){
+
+      const id=safeId(i.id);
+
+      cells.push(recordActions(
+        `incomeModal('${id}')`,
+        `deleteIncome('${id}')`
+      ));
+    }
+
+    return cells;
+  }));
+}
+
+function incomePage(){
+
+  const records=selectedIncome();
+
+  return heading(
+    "Additional Income",
+    "Track donations, sponsorships, grants and other income.",
+    canEdit
+      ?button("+ Add Income","incomeModal()","primary")
+      :""
+  )+
+
+  `<div class="metrics">
+
+    ${metric(
+      "Total Additional Income",
+      money(total(records,"amount")),"","gold"
+    )}
+
+    ${["donation","sponsorship","grant"].map(type=>
+      metric(
+        titleCase(type)+"s",
+        money(total(
+          records.filter(i=>i.income_type===type),
+          "amount"
+        ))
+      )
+    ).join("")}
+
+  </div>
+
+  ${notice(
+    "Record only money actually received here. "+
+    "Do not enter fundraiser revenue again as additional income."
+  )}
+
+  <div class="card">
+
+    <div class="actions" style="margin-bottom:16px">
+
+      <select style="max-width:220px"
+        onchange="incomeFilter=this.value;render()">
+
+        ${["all","donation","sponsorship","grant","other"]
+          .map(type=>`
+            <option value="${type}"
+              ${incomeFilter===type?"selected":""}>
+              ${type==="all"?"All income categories":titleCase(type)}
+            </option>
+          `).join("")}
+
+      </select>
+
+      ${button("Export CSV","exportCSV('income')")}
+
+    </div>
+
+    ${incomeTable(
+      records.filter(i=>
+        incomeFilter==="all"||i.income_type===incomeFilter
+      )
+    )}
+
+  </div>`;
+}
+
+function incomeModal(id=null){
+
+  if(!canEdit)return;
+
+  const i=find("income",id)||{};
+
+  modal(
+
+    id?"Edit Additional Income":"Add Additional Income",
+
+    field(
+      "Income source / name","name",
+      i.name||"","text","required"
+    )+
+
+    selectField(
+      "Income category","income_type",
+      [
+        ["donation","Donation"],
+        ["sponsorship","Sponsorship"],
+        ["grant","Grant"],
+        ["other","Other income"]
+      ],
+      i.income_type||"donation"
+    )+
+
+    numeric("Amount received ($)","amount",num(i.amount))+
+
+    field(
+      "Date received","received_date",
+      i.received_date||today(),"date",
+      `max="${today()}" required`
+    )+
+
+    notesField(i.notes),
+
+    async v=>{
+
+      if(v.received_date>today()){
+        throw new Error("Income cannot have a future receipt date.");
+      }
+
+      await saveRecord(
+        "club_income",
+        id,
+        {
+          name:requiredName(v.name),
+          income_type:v.income_type,
+          amount:num(v.amount),
+          received_date:v.received_date,
+          notes:v.notes.trim()||null
+        },
+        "Income saved"
+      );
+    }
+  );
+}
+
+function deleteIncome(id){
+
+  return deleteRecord(
+    "club_income",id,
+    "Permanently delete this income record?"
+  );
+}
+
+/* ==========================================
+   EVENT GOALS AND PROJECTIONS
+   ========================================== */
+
+function eventTotals(eventId){
+
+  const projections=db.projections.filter(
+    p=>p.event_goal_id===eventId
+  );
+
+  const expectedRevenue=total(
+    projections,"expected_revenue"
+  );
+
+  const expectedCosts=total(
+    projections,"expected_costs"
+  );
+
+  let actualRevenue=0;
+  let actualCosts=0;
+
+  projections.forEach(p=>{
+
+    const f=find("fundraisers",p.fundraiser_id);
+
+    if(f){
+
+      actualRevenue+=num(f.amount_raised);
+      actualCosts+=num(f.costs);
+    }
+  });
+
+  return {
+    projections,
+    expectedRevenue,
+    expectedCosts,
+    expectedProfit:expectedRevenue-expectedCosts,
+    actualRevenue,
+    actualCosts,
+    actualProfit:actualRevenue-actualCosts
+  };
+}
+
+function eventCard(e){
+
+  const id=safeId(e.id);
+
+  const t=eventTotals(id);
+
+  const amount=num(e.amount_raised);
+  const target=num(e.amount_needed);
+
+  const pct=target>0?amount/target*100:0;
+
+  let pace="No target date";
+  let color="muted";
+
+  if(target>0&&amount>=target){
+
+    pace="Goal reached";
+    color="green";
+
+  }
+  else if(e.target_date&&e.created_at){
+
+    const start=Date.parse(e.created_at.slice(0,10)+"T00:00:00Z");
+
+    const end=Date.parse(e.target_date+"T00:00:00Z");
+
+    const current=Date.parse(today()+"T00:00:00Z");
+
+    const duration=Math.max(86400000,end-start);
+
+    const elapsed=Math.max(
+      0,Math.min(1,(current-start)/duration)
+    );
+
+    if(current>end){
+
+      pace="Past deadline";
+      color="red";
+
+    }
+    else if(amount>=target*elapsed){
+
+      pace="On track";
+      color="green";
+
+    }
+    else{
+
+      pace="Behind pace";
+      color="gold";
+    }
+  }
+
+  return `<div class="card">
+
+    <div class="actions" style="justify-content:space-between">
+
+      <h3 style="margin:0">${esc(e.name)}</h3>
+
+      <span class="badge ${color}">
+        ${pace}
+      </span>
+
+    </div>
+
+    <p>Target date: ${dateText(e.target_date)}</p>
+
+    <div class="metric-label">Recorded event funding</div>
+
+    <div class="metric-value gold">
+      ${money(amount)}
+      <span class="small">/ ${money(target)}</span>
+    </div>
+
+    ${progress(pct)}
+
+    <p>${pct.toFixed(1)}% of funding goal</p>
+
+    ${row(
+      "Remaining funding",
+      money(Math.max(0,target-amount))
+    )}
+
+    ${row(
+      "Projected fundraiser profit",
+      money(t.expectedProfit)
+    )}
+
+    ${row(
+      "Actual linked fundraiser profit",
+      money(t.actualProfit)
+    )}
+
+    ${row(
+      "Linked fundraisers",
+      t.projections.length
+    )}
+
+    <div class="actions" style="margin-top:16px">
+
+      ${button(
+        "View Projections",
+        `openEvent('${id}')`,"primary"
+      )}
+
+      ${canEdit?button("Edit",`eventModal('${id}')`):""}
+
+      ${canManage?button(
+        "Delete",`deleteEvent('${id}')`,"danger"
+      ):""}
+
+    </div>
+
+  </div>`;
+}
+
+function eventsPage(){
+
+  const event=find("events",selectedEvent);
+
+  if(event){
+
+    return eventDetail(event);
+  }
+
+  return heading(
+    "Event Goals",
+    "Plan upcoming events and forecast fundraising results.",
+    canEdit
+      ?button("+ Add Event Goal","eventModal()","primary")
+      :""
+  )+
+
+  notice(
+    "Event funding is a manually recorded amount. "+
+    "Linked fundraiser profits are shown separately "+
+    "so the same funding is not counted twice."
+  )+
+
+  `<div class="grid2">
+    ${db.events.map(eventCard).join("")||
+      card("Event Goals",empty("Create your first event goal."))}
+  </div>`;
+}
+
+function eventModal(id=null){
+
+  if(!canEdit)return;
+
+  const e=find("events",id)||{};
+
+  modal(
+
+    id?"Edit Event Goal":"Create Event Goal",
+
+    field(
+      "Event name","name",
+      e.name||"","text","required"
+    )+
+
+    field(
+      "Target date","target_date",
+      e.target_date||"","date"
+    )+
+
+    numeric(
+      "Total funding needed ($)",
+      "amount_needed",num(e.amount_needed)
+    )+
+
+    numeric(
+      "Funding already allocated ($)",
+      "amount_raised",num(e.amount_raised)
+    )+
+
+    `<div class="full">
+      ${notice(
+        "Enter the total amount already allocated toward "+
+        "this event. Linked fundraiser profits are "+
+        "reported separately."
+      )}
+    </div>`,
+
+    async v=>{
+
+      await saveRecord(
+        "event_goals",
+        id,
+        {
+          name:requiredName(v.name),
+          target_date:v.target_date||null,
+          amount_needed:num(v.amount_needed),
+          amount_raised:num(v.amount_raised)
+        },
+        "Event goal saved"
+      );
+    }
+  );
+}
+
+function deleteEvent(id){
+
+  return deleteRecord(
+    "event_goals",id,
+    "Delete this event goal and its projections? "+
+    "The original fundraiser records will remain."
+  );
+}
+
+function openEvent(id){
+
+  selectedEvent=safeId(id);
+  render();
+}
+
+function closeEvent(){
+
+  selectedEvent=null;
+  render();
+}
+
+function eventDetail(e){
+
+  const id=safeId(e.id);
+
+  const t=eventTotals(id);
+
+  return heading(
+
+    e.name,
+
+    "Event funding and fundraiser projections.",
+
+    button("← All Events","closeEvent()")+
+
+    button(
+      "Quarterly Report",
+      `showEventReport('${id}')`
+    )+
+
+    (canEdit?button(
+      "+ Link Fundraiser",
+      `projectionModal('${id}')`,
+      "primary"
+    ):"")
+
+  )+
+
+  `<div class="metrics">
+
+    ${metric(
+      "Projected Revenue",
+      money(t.expectedRevenue)
+    )}
+
+    ${metric(
+      "Projected Costs",
+      money(t.expectedCosts)
+    )}
+
+    ${metric(
+      "Projected Profit",
+      money(t.expectedProfit),"","gold"
+    )}
+
+    ${metric(
+      "Actual Linked Profit",
+      money(t.actualProfit),"",
+      profitColor(t.actualProfit)
+    )}
+
+  </div>
+
+  ${card(
+
+    "Funding Target",
+
+    goalProgress(
+      "Allocated funds",
+      num(e.amount_raised),
+      num(e.amount_needed)
+    )+
+
+    row(
+      "Profit variance on linked fundraisers",
+      money(t.actualProfit-t.expectedProfit)
+    )
+  )}
+
+  ${card(
+
+    "Linked Fundraiser Projections",
+
+    projectionTable(t.projections)
+  )}
+
+  ${notice(
+    "Each fundraiser can be linked to one event. "+
+    "Projection figures are forecasts and are not "+
+    "added to your actual financial totals."
+  )}
+
+  `;
+}
+
+function projectionTable(items){
+
+  const headers=[
+    "Fundraiser","Planned Date",
+    "Expected Revenue","Expected Cost",
+    "Expected Profit","Actual Profit","Notes"
+  ];
+
+  if(canEdit||canManage)headers.push("Actions");
+
+  return table(headers,items.map(p=>{
+
+    const f=find("fundraisers",p.fundraiser_id)||{};
+
+    const expected=
+      num(p.expected_revenue)-num(p.expected_costs);
+
+    const actual=
+      num(f.amount_raised)-num(f.costs);
+
+    const cells=[
+
+      esc(f.name||"Fundraiser"),
+
+      dateText(p.planned_date),
+
+      money(p.expected_revenue),
+
+      money(p.expected_costs),
+
+      money(expected),
+
+      `<span class="${profitColor(actual)}">
+        ${money(actual)}
+      </span>`,
+
+      esc(p.notes||"—")
+
+    ];
+
+    if(canEdit||canManage){
+
+      const id=safeId(p.id);
+      const eventId=safeId(p.event_goal_id);
+
+      cells.push(recordActions(
+        `projectionModal('${eventId}','${id}')`,
+        `deleteProjection('${id}')`
+      ));
+    }
+
+    return cells;
+  }));
+}
+
+function projectionModal(eventId,id=null){
+
+  if(!canEdit)return;
+
+  const p=find("projections",id)||{};
+
+  const used=new Set(
+    db.projections.filter(x=>x.id!==id)
+      .map(x=>x.fundraiser_id)
+  );
+
+  const available=db.fundraisers.filter(
+    f=>!used.has(f.id)
+  );
+
+  if(!available.length){
+
+    return alert(
+      "Create a fundraiser that is not already linked "+
+      "to an event before adding a projection."
     );
   }
 
-  const record={
-    ...r,
-    id:uid(),
-    status:"pending",
-    code:"",
-    createdAt:now(),
-    checkedInAt:"",
-    eligibilityVerified:false,
-    gameSelected:false
-  };
+  const initial=available.find(
+    f=>f.id===p.fundraiser_id
+  )||available[0];
 
-  state.records.push(record);
+  modal(
 
-  queueEmail(record,"received");
+    id?"Edit Projection":"Link Fundraiser Projection",
 
-  log("Registration received: "+fullName(record));
+    selectField(
+      "Fundraiser","fundraiser_id",
+      available.map(f=>[f.id,f.name]),
+      initial.id
+    )+
 
-  save();
+    field(
+      "Expected fundraiser date","planned_date",
+      p.planned_date||fundraiserDate(initial)||today(),
+      "date","required"
+    )+
 
-  $("lookupId").value=record.studentId;
+    numeric(
+      "Expected revenue ($)",
+      "expected_revenue",
+      p.expected_revenue??num(initial.goal)
+    )+
 
-  pendingApplication=null;
+    numeric(
+      "Expected costs ($)",
+      "expected_costs",
+      p.expected_costs??num(initial.costs)
+    )+
 
-  $("registrationForm").reset();
+    notesField(p.notes),
 
-  toggleGames();
+    async v=>{
 
-  go("confirmation");
+      await saveRecord(
+        "event_projections",
+        id,
+        {
+          event_goal_id:safeId(eventId),
+          fundraiser_id:safeId(v.fundraiser_id),
+          planned_date:v.planned_date,
+          expected_revenue:num(v.expected_revenue),
+          expected_costs:num(v.expected_costs),
+          notes:v.notes.trim()||null
+        },
+        "Projection saved"
+      );
+    }
+  );
+
+  $("f-fundraiser_id").addEventListener(
+    "change",
+    e=>{
+
+      const f=find("fundraisers",e.target.value);
+
+      if(!f)return;
+
+      $("f-planned_date").value=
+        fundraiserDate(f)||today();
+
+      $("f-expected_revenue").value=num(f.goal);
+
+      $("f-expected_costs").value=num(f.costs);
+    }
+  );
 }
 
-/* ======================================
-   STUDENT TICKETS
-====================================== */
+function deleteProjection(id){
 
-$("lookupForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  findTicket();
-});
-
-function findTicket(){
-
-  const id=$("lookupId").value.trim().toUpperCase();
-
-  const r=state.records.find(x=>x.studentId===id);
-
-  $("ticketContent").innerHTML="";
-  $("lookupMessage").innerHTML="";
-
-  if(!r){
-    return message("lookupMessage","No registration found.","error");
-  }
-
-  renderTicket(r);
+  return deleteRecord(
+    "event_projections",id,
+    "Delete this projection? The fundraiser will remain."
+  );
 }
 
-function openTicket(id){
-  $("lookupId").value=id;
-  go("lookup");
-  findTicket();
-}
+/* ==========================================
+   MONTHLY TRENDS
+   ========================================== */
 
-function renderTicket(r){
+function monthlyData(){
 
-  if(!["approved","used"].includes(r.status)){
+  const names=[
+    "Aug","Sep","Oct","Nov","Dec",
+    "Jan","Feb","Mar","Apr","May"
+  ];
 
-    const descriptions={
-      pending:"Your registration is awaiting eligibility verification.",
-      waitlisted:"You are on the waiting list. No ticket has been issued.",
-      rejected:"Your application was not approved.",
-      cancelled:"Your reservation has been cancelled."
+  return names.map((month,index)=>{
+
+    const start=localDate(
+      new Date(schoolYear,7+index,1)
+    );
+
+    const end=localDate(
+      new Date(schoolYear,8+index,0)
+    );
+
+    return {
+      month,
+      future:start>today(),
+      ...financials(start,end)
     };
+  });
+}
 
-    $("ticketContent").innerHTML=`
-      <div class="card" style="max-width:550px;margin:20px auto">
-        <span class="badge ${esc(r.status)}">
-          ${esc(statusLabel(r.status))}
-        </span>
-        <h2 style="margin-top:18px">${esc(fullName(r))}</h2>
-        <p>${esc(descriptions[r.status]||"Ticket unavailable.")}</p>
-        <p>This is not an admission ticket.</p>
-      </div>`;
+function lineChart(rows,series,currency=true,labelKey="month"){
 
-    return;
+  const width=850,height=310;
+  const left=90,right=820,top=20,bottom=260;
+
+  const values=[
+    0,
+    ...rows.filter(r=>!r.future)
+      .flatMap(r=>series.map(s=>r[s.key]))
+      .filter(v=>v!==null&&v!==undefined)
+      .map(num)
+  ];
+
+  const low=Math.min(...values);
+  let high=Math.max(...values);
+
+  if(high===low)high=low+1;
+
+  const x=i=>left+
+    i*(right-left)/Math.max(1,rows.length-1);
+
+  const y=value=>bottom-
+    (value-low)/(high-low)*(bottom-top);
+
+  let grid="";
+
+  for(let i=0;i<=4;i++){
+
+    const value=low+(high-low)*i/4;
+
+    grid+=`
+      <line
+        x1="${left}" x2="${right}"
+        y1="${y(value)}" y2="${y(value)}"
+        stroke="#293448"/>
+
+      <text
+        x="${left-10}" y="${y(value)+4}"
+        text-anchor="end"
+        font-size="10"
+        fill="#94a1b6">
+        ${currency?money(value):value.toFixed(1)}
+      </text>`;
   }
 
-  const s=state.settings;
-  const used=r.status==="used";
+  const lines=series.map(s=>{
 
-  $("ticketContent").innerHTML=`
-    <div class="ticket">
-      <div class="ticket-top">
-        <div class="eyebrow">EventPass · Demo Admission</div>
-        <div class="snow-icon" style="font-size:42px">❄</div>
-        <h2>${esc(s.name)}</h2>
-        <p class="small">${esc(formatDate(s.date))}</p>
-        <p class="small">
-          ${esc(formatTime(s.start))} –
-          ${esc(formatTime(s.end))} ET
-        </p>
-      </div>
+    const points=rows.map((r,i)=>({
 
-      <div class="perforation"></div>
+      valid:!r.future&&
+        r[s.key]!==null&&r[s.key]!==undefined,
 
-      <div class="metric-label">Student</div>
-      <div class="ticket-name">${esc(fullName(r))}</div>
+      x:x(i),
 
-      <div class="grid">
-        <div>
-          <div class="metric-label">Grade</div>
-          <h3>${esc(r.grade)}</h3>
-        </div>
-        <div>
-          <div class="metric-label">Entrance</div>
-          <h3>${esc(entrance(r.grade))}</h3>
-        </div>
-      </div>
+      y:y(num(r[s.key])),
 
-      <div class="perforation"></div>
+      value:r[s.key],
 
-      <div style="text-align:center">
-        <span class="badge ${used?"used":"approved"}">
-          ${used?"Already Redeemed":"Approved Demo Ticket"}
+      label:r[labelKey]
+
+    })).filter(p=>p.valid);
+
+    return `
+
+      <polyline
+        fill="none"
+        stroke="${s.color}"
+        stroke-width="3"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        points="${points.map(p=>
+          `${p.x},${p.y}`
+        ).join(" ")}"/>
+
+      ${points.map(p=>`
+        <circle cx="${p.x}" cy="${p.y}"
+          r="4" fill="${s.color}">
+          <title>
+            ${esc(p.label)}:
+            ${currency?money(p.value):num(p.value)}
+          </title>
+        </circle>
+      `).join("")}`;
+  }).join("");
+
+  return `<div class="chart">
+
+    <svg viewBox="0 0 ${width} ${height}"
+      role="img" aria-label="Financial trend chart">
+
+      ${grid}
+
+      ${rows.map((r,i)=>`
+        <text x="${x(i)}" y="285"
+          text-anchor="middle"
+          font-size="11"
+          fill="${r.future?"#485467":"#94a1b6"}">
+          ${esc(r[labelKey])}
+        </text>
+      `).join("")}
+
+      ${lines}
+
+    </svg>
+
+    <div class="actions">
+
+      ${series.map(s=>`
+        <span class="small">
+          <span style="color:${s.color}">●</span>
+          ${esc(s.label)}
         </span>
-      </div>
+      `).join("")}
 
-      ${used?`
-        <p class="small" style="text-align:center">
-          Checked in: ${esc(new Date(r.checkedInAt).toLocaleString())}
-        </p>
-      `:`
-        <div id="ticketQR" class="qr"></div>
+    </div>
 
-        <div class="code">${esc(r.code)}</div>
+  </div>`;
+}
 
-        <br>
+function countChart(rows){
 
-        <div class="live-line"></div>
+  const left=45,right=820,top=20,bottom=215;
 
-        <p class="small" style="text-align:center">
-          Animated display only. QR code remains static.
-          Staff must verify identity and redeem the ticket.
-        </p>
+  const max=Math.max(
+    1,
+    ...rows.filter(r=>!r.future).map(r=>r.count)
+  );
+
+  const step=(right-left)/rows.length;
+
+  const bars=rows.map((r,i)=>{
+
+    const x=left+i*step+step*.2;
+
+    const height=r.future?0:
+      r.count/max*(bottom-top);
+
+    return `
+
+      ${r.future?"":`
+        <rect x="${x}" y="${bottom-height}"
+          width="${step*.6}" height="${height}"
+          rx="3" fill="#d4af37"/>
+
+        <text x="${x+step*.3}"
+          y="${bottom-height-8}"
+          text-anchor="middle"
+          font-size="11" fill="#e5cc81">
+          ${r.count}
+        </text>
       `}
 
-      <div class="divider"></div>
+      <text x="${x+step*.3}" y="238"
+        text-anchor="middle"
+        font-size="11" fill="#94a1b6">
+        ${r.month}
+      </text>`;
+  }).join("");
 
-      <div class="grid">
-        <button onclick="calendarGoogle()">
-          Google Calendar
-        </button>
-        <button onclick="calendarICS()">
-          Apple / Outlook
-        </button>
-      </div>
-
-      <br>
-
-      <button class="block" onclick="findTicket()">
-        Refresh Ticket Status
-      </button>
-
-      <p class="small" style="text-align:center">
-        DEMONSTRATION — NOT VALID FOR ADMISSION
-      </p>
-    </div>`;
-
-  if(!used){
-
-    if(window.QRCode){
-
-      new QRCode($("ticketQR"),{
-        text:r.code,
-        width:190,
-        height:190,
-        colorDark:"#07121e",
-        colorLight:"#ffffff",
-        correctLevel:QRCode.CorrectLevel.M
-      });
-
-    }else{
-
-      $("ticketQR").textContent=
-        "QR library unavailable. Use the manual ticket code.";
-    }
-
-  }
+  return `<div class="chart">
+    <svg viewBox="0 0 850 255">
+      <line x1="${left}" x2="${right}"
+        y1="${bottom}" y2="${bottom}"
+        stroke="#293448"/>
+      ${bars}
+    </svg>
+  </div>`;
 }
 
-/* ======================================
-   CALENDAR INTEGRATION
-====================================== */
+function trendsPage(){
 
-function calendarDates(){
-  const s=state.settings;
-  return s.date.replace(/-/g,"")+"T"+
-    s.start.replace(":","")+"00/"+
-    s.date.replace(/-/g,"")+"T"+
-    s.end.replace(":","")+"00";
+  const rows=monthlyData();
+  const f=yearFinancials();
+
+  return heading(
+    "Monthly Trends",
+    "Monthly activity across the selected school year.",
+    button("Export Monthly CSV","exportCSV('monthly')")
+  )+
+
+  `<div class="metrics">
+
+    ${metric("Revenue",money(f.revenue),"","gold")}
+
+    ${metric("Costs",money(f.costs))}
+
+    ${metric(
+      "Net Recorded Income",
+      money(f.profit),"",profitColor(f.profit)
+    )}
+
+    ${metric("Fundraisers",f.count)}
+
+  </div>
+
+  ${card("Monthly Revenue",lineChart(rows,[
+    {key:"revenue",label:"Combined revenue",color:"#d4af37"}
+  ]))}
+
+  ${card("Monthly Costs",lineChart(rows,[
+    {key:"costs",label:"Fundraiser costs",color:"#ff7887"}
+  ]))}
+
+  ${card("Monthly Profit",lineChart(rows,[
+    {key:"profit",label:"Net recorded income",color:"#51d6a0"}
+  ]))}
+
+  ${card("Fundraisers per Month",countChart(rows))}
+
+  ${card("Monthly Breakdown",monthlyTable(rows))}
+
+  ${notice(
+    "Future months are left blank in the charts. "+
+    "Fundraiser amounts are assigned to the event date, "+
+    "deadline or creation date when an event date is unavailable."
+  )}
+
+  `;
 }
 
-function calendarGoogle(){
+function monthlyTable(rows){
 
-  const s=state.settings;
+  return table([
 
-  const params=new URLSearchParams({
-    action:"TEMPLATE",
-    text:"DEMO — "+s.name,
-    dates:calendarDates(),
-    ctz:"America/New_York",
-    details:"EventPass demonstration only. "+
-      "Event times are illustrative.",
-    location:s.location
-  });
+    "Month","Fundraising Revenue","Additional Income",
+    "Total Revenue","Costs","Net Income","Fundraisers"
 
-  window.open(
-    "https://calendar.google.com/calendar/render?"+params,
-    "_blank","noopener,noreferrer"
-  );
+  ],rows.map(r=>[
+
+    r.month,
+
+    r.future?"—":money(r.fundraisingRevenue),
+
+    r.future?"—":money(r.additionalIncome),
+
+    r.future?"—":money(r.revenue),
+
+    r.future?"—":money(r.costs),
+
+    r.future?"—":money(r.profit),
+
+    r.future?"—":r.count
+
+  ]));
 }
 
-function icsEscape(value){
-  return String(value)
-    .replace(/\\/g,"\\\\")
-    .replace(/\r?\n/g,"\\n")
-    .replace(/,/g,"\\,")
-    .replace(/;/g,"\\;");
-}
+/* ==========================================
+   QUARTERLY REPORTS
+   ========================================== */
 
-function calendarICS(){
+async function loadQuarterReport(){
 
-  const s=state.settings;
+  const request=++reportRequest;
 
-  const [start,end]=calendarDates().split("/");
+  const eventId=reportEvent;
 
-  const timezone=[
-    "BEGIN:VTIMEZONE",
-    "TZID:America/New_York",
-    "BEGIN:DAYLIGHT",
-    "DTSTART:20070311T020000",
-    "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU",
-    "TZOFFSETFROM:-0500",
-    "TZOFFSETTO:-0400",
-    "TZNAME:EDT",
-    "END:DAYLIGHT",
-    "BEGIN:STANDARD",
-    "DTSTART:20071104T020000",
-    "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU",
-    "TZOFFSETFROM:-0400",
-    "TZOFFSETTO:-0500",
-    "TZNAME:EST",
-    "END:STANDARD",
-    "END:VTIMEZONE"
-  ];
+  quarterRows=[];
+  quarterError="";
 
-  const stamp=new Date().toISOString()
-    .replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+  if(!eventId){
 
-  const lines=[
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//EventPass//Demo//EN",
-    "CALSCALE:GREGORIAN",
-    ...timezone,
-    "BEGIN:VEVENT",
-    "UID:"+uid()+"@eventpass-demo",
-    "DTSTAMP:"+stamp,
-    "DTSTART;TZID=America/New_York:"+start,
-    "DTEND;TZID=America/New_York:"+end,
-    "SUMMARY:"+icsEscape("DEMO — "+s.name),
-    "LOCATION:"+icsEscape(s.location),
-    "DESCRIPTION:EventPass demonstration only.",
-    "END:VEVENT",
-    "END:VCALENDAR"
-  ];
+    quarterLoading=false;
 
-  downloadFile(
-    lines.join("\r\n")+"\r\n",
-    "eventpass-demo.ics",
-    "text/calendar;charset=utf-8"
-  );
-}
-
-/* ======================================
-   STAFF DASHBOARD
-====================================== */
-
-function openStaff(){
-  go("staff");
-  renderStaff();
-}
-
-function changeRole(){
-  role=$("demoRole").value;
-
-  $("emailPreview").innerHTML="";
-
-  if(role!=="admin"&&activeTab==="settings"){
-    activeTab="registrations";
-  }
-
-  renderStaff();
-}
-
-function renderStaff(){
-
-  $("adminArea").hidden=!canReview();
-
-  $("scannerOnly").hidden=canReview();
-
-  if(!canReview())return;
-
-  $("tabSettings").hidden=role!=="admin";
-
-  const total=state.records.length;
-  const used=checkedInCount();
-  const reserved=reservedCount();
-
-  const metrics=[
-    ["Total Registrations",total,""],
-    ["Pending",state.records.filter(r=>r.status==="pending").length,"yellow"],
-    ["Approved Reservations",reserved,"green"],
-    ["Checked In",used,"ice"],
-    ["Waitlisted",state.records.filter(r=>r.status==="waitlisted").length,"yellow"],
-    ["Remaining Capacity",availableCount(),""]
-  ];
-
-  $("metrics").innerHTML=metrics.map(([k,v,c])=>`
-    <div class="metric">
-      <div class="metric-label">${esc(k)}</div>
-      <div class="metric-value ${c}">${v}</div>
-    </div>
-  `).join("");
-
-  $("capacityText").textContent=
-    reserved+" / "+state.settings.capacity;
-
-  $("capacityBar").style.width=
-    Math.min(100,reserved/state.settings.capacity*100)+"%";
-
-  $("capacityDescription").textContent=
-    used+" checked in · "+
-    (reserved-used)+" approved but not checked in";
-
-  staffTab(activeTab);
-}
-
-function staffTab(tab){
-
-  if(!canReview())return;
-
-  if(!panels.includes(tab))return;
-
-  if(tab==="settings"&&role!=="admin"){
-    tab="registrations";
-  }
-
-  activeTab=tab;
-
-  panels.forEach(p=>{
-    $(p+"Panel").hidden=p!==tab;
-
-    $("tab"+p[0].toUpperCase()+p.slice(1))
-      .classList.toggle("active",p===tab);
-  });
-
-  if(tab==="registrations")renderRegistrations();
-  if(tab==="games")renderGames();
-  if(tab==="emails")renderEmails();
-  if(tab==="reports")renderReports();
-  if(tab==="settings")loadSettings();
-}
-
-function renderRegistrations(){
-
-  if(!canReview())return;
-
-  $("selectAll").checked=false;
-
-  const query=$("search").value.toLowerCase().trim();
-
-  const filter=$("filter").value;
-
-  const records=state.records.filter(r=>
-    (fullName(r)+" "+r.studentId)
-      .toLowerCase().includes(query)&&
-    (filter==="all"||r.status===filter)
-  );
-
-  const tbody=$("studentRows");
-  tbody.innerHTML="";
-
-  if(!records.length){
-    tbody.innerHTML=
-      '<tr><td colspan="6">No registrations found.</td></tr>';
-    return;
-  }
-
-  records.forEach(r=>{
-
-    const tr=document.createElement("tr");
-
-    tr.innerHTML=`
-      <td class="selection"></td>
-      <td>
-        <strong>${esc(fullName(r))}</strong><br>
-        <span class="small">${esc(r.studentId)}</span><br>
-        <span class="small">
-          ${esc(r.teacher)} · ${esc(r.classroom)}
-        </span>
-      </td>
-      <td>${esc(r.grade)}</td>
-      <td>
-        GPA: <span class="${r.gpa==="true"?"green":"red"}">
-          ${esc(r.gpa)}
-        </span><br>
-        Discipline:
-        <span class="${r.discipline==="true"?"green":"red"}">
-          ${esc(r.discipline)}
-        </span>
-      </td>
-      <td>
-        <span class="badge ${esc(r.status)}">
-          ${esc(statusLabel(r.status))}
-        </span>
-      </td>
-      <td class="rowActions"></td>`;
-
-    const action=tr.querySelector(".rowActions");
-
-    if(["pending","waitlisted"].includes(r.status)){
-
-      const checkbox=document.createElement("input");
-      checkbox.type="checkbox";
-      checkbox.className="rowSelect";
-      checkbox.value=r.id;
-      checkbox.setAttribute(
-        "aria-label","Select "+fullName(r)
-      );
-
-      tr.querySelector(".selection").append(checkbox);
-
-      addButton(action,"Approve",()=>approveOne(r.id),"success");
-      addButton(action,"Reject",()=>rejectOne(r.id),"danger");
-    }
-
-    if(r.status==="approved"){
-
-      addButton(action,"View Ticket",()=>openTicket(r.studentId));
-
-      addButton(action,"Resend Email",()=>{
-        if(!requireReviewer())return;
-        queueEmail(r,"approved");
-        log("Demo ticket email regenerated: "+fullName(r));
-        save();
-        message("staffMessage","Demo email added to outbox.","ok");
-      });
-
-      addButton(action,"Cancel Ticket",()=>cancelTicket(r.id),"danger");
-    }
-
-    if(["rejected","cancelled"].includes(r.status)){
-      addButton(action,"Reconsider",()=>approveOne(r.id));
-    }
-
-    if(r.status==="used"){
-      action.textContent="Admission recorded";
-    }
-
-    tbody.append(tr);
-  });
-}
-
-function addButton(parent,label,handler,className=""){
-  const b=document.createElement("button");
-  b.textContent=label;
-  b.className=className;
-  b.onclick=handler;
-  parent.append(b);
-}
-
-function selectAllRows(checked){
-  document.querySelectorAll(".rowSelect").forEach(
-    c=>c.checked=checked
-  );
-}
-
-/* ======================================
-   APPROVAL AND WAITLIST
-====================================== */
-
-function approveRecord(r){
-
-  if(!r||r.status==="used"||r.status==="approved"){
-    return "skipped";
-  }
-
-  if(r.gpa!=="true"||r.discipline!=="true"){
-    return "ineligible";
-  }
-
-  r.eligibilityVerified=true;
-
-  if(availableCount()===0){
-
-    if(!state.settings.waitlist)return "full";
-
-    if(r.status!=="waitlisted"){
-      r.status="waitlisted";
-      r.code="";
-      queueEmail(r,"waitlisted");
-      log("Student waitlisted: "+fullName(r));
-    }
-
-    return "waitlisted";
-  }
-
-  r.status="approved";
-  r.code=demoCode();
-
-  queueEmail(r,"approved");
-  log("Ticket approved: "+fullName(r));
-
-  return "approved";
-}
-
-function approveOne(id){
-
-  if(!requireReviewer())return;
-
-  const r=recordById(id);
-
-  if(!r)return;
-
-  if(!confirm(
-    "Confirm that authorized school personnel have "+
-    "verified all eligibility requirements for this student."
-  ))return;
-
-  const result=approveRecord(r);
-
-  save();
-  renderStaff();
-
-  message("staffMessage",
-    "Approval result: "+result,
-    result==="approved"||result==="waitlisted"?"ok":"error"
-  );
-}
-
-function bulkApprove(){
-
-  if(!requireReviewer())return;
-
-  const ids=Array.from(
-    document.querySelectorAll(".rowSelect:checked")
-  ).map(x=>x.value);
-
-  if(!ids.length)return alert("Select students first.");
-
-  if(!confirm(
-    "Confirm that authorized personnel have independently "+
-    "verified eligibility for all "+ids.length+" selected students."
-  ))return;
-
-  const counts={
-    approved:0,
-    waitlisted:0,
-    ineligible:0,
-    full:0,
-    skipped:0
-  };
-
-  ids.forEach(id=>{
-    const result=approveRecord(recordById(id));
-    counts[result]++;
-  });
-
-  save();
-  renderStaff();
-
-  message(
-    "staffMessage",
-    counts.approved+" approved · "+
-    counts.waitlisted+" waitlisted · "+
-    counts.ineligible+" declaration issues · "+
-    counts.full+" capacity blocked · "+
-    counts.skipped+" skipped",
-    "ok"
-  );
-}
-
-function rejectOne(id){
-
-  if(!requireReviewer())return;
-
-  const r=recordById(id);
-
-  if(!r||r.status==="used")return;
-
-  if(!confirm("Reject this registration?"))return;
-
-  r.status="rejected";
-  r.code="";
-  r.gameSelected=false;
-  r.eligibilityVerified=false;
-
-  queueEmail(r,"rejected");
-  log("Registration rejected: "+fullName(r));
-
-  promoteWaitlist();
-
-  save();
-  renderStaff();
-}
-
-function cancelTicket(id){
-
-  if(!requireReviewer())return;
-
-  const r=recordById(id);
-
-  if(!r||r.status!=="approved")return;
-
-  if(!confirm("Cancel this ticket and release its reservation?"))return;
-
-  r.status="cancelled";
-  r.code="";
-  r.gameSelected=false;
-
-  queueEmail(r,"cancelled");
-  log("Ticket cancelled: "+fullName(r));
-
-  promoteWaitlist();
-
-  save();
-  renderStaff();
-}
-
-function promoteWaitlist(){
-
-  if(!state.settings.waitlist)return;
-
-  const waiting=state.records.filter(r=>
-    r.status==="waitlisted"&&
-    r.eligibilityVerified&&
-    r.gpa==="true"&&
-    r.discipline==="true"
-  ).sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
-
-  for(const r of waiting){
-
-    if(availableCount()===0)break;
-
-    approveRecord(r);
-  }
-}
-
-/* ======================================
-   GAME PARTICIPANTS
-====================================== */
-
-function renderGames(){
-
-  if(!canReview())return;
-
-  const body=$("gameRows");
-  body.innerHTML="";
-
-  const records=state.records.filter(r=>
-    ["approved","used"].includes(r.status)&&
-    r.gameChoice!=="None"
-  );
-
-  if(!records.length){
-    body.innerHTML=
-      '<tr><td colspan="5">No approved game applicants.</td></tr>';
-    return;
-  }
-
-  records.forEach(r=>{
-
-    const row=document.createElement("tr");
-
-    row.innerHTML=`
-      <td>${esc(fullName(r))}</td>
-      <td>${esc(r.grade)}</td>
-      <td>${esc(r.gameChoice)}</td>
-      <td>${r.gameSelected?"Selected":"Not Selected"}</td>
-      <td class="gameAction"></td>`;
-
-    addButton(
-      row.querySelector(".gameAction"),
-      r.gameSelected?"Remove Selection":"Select Student",
-      ()=>toggleGameSelection(r.id),
-      r.gameSelected?"danger":"success"
-    );
-
-    body.append(row);
-  });
-}
-
-function toggleGameSelection(id){
-
-  if(!requireReviewer())return;
-
-  const r=recordById(id);
-
-  if(!r||!["approved","used"].includes(r.status))return;
-
-  if(!r.gameSelected){
-
-    const limit=r.gameChoice==="Wrapping Toss Relay"?1:3;
-
-    const selected=state.records.filter(x=>
-      x.grade===r.grade&&
-      x.gameChoice===r.gameChoice&&
-      x.gameSelected
-    ).length;
-
-    if(selected>=limit){
-
-      return alert(
-        "This grade has reached the participant limit for this game."
-      );
-    }
-  }
-
-  r.gameSelected=!r.gameSelected;
-
-  queueEmail(r,r.gameSelected?"game":"gameRemoved");
-
-  log(
-    (r.gameSelected?"Game participant selected: ":
-      "Game selection removed: ")+fullName(r)
-  );
-
-  save();
-  renderGames();
-}
-
-/* ======================================
-   SIMULATED EMAIL OUTBOX
-====================================== */
-
-function emailSubject(type){
-
-  return ({
-    received:"Registration received",
-    approved:"Your EventPass ticket is ready!",
-    rejected:"Registration status update",
-    waitlisted:"You have been placed on the waitlist",
-    cancelled:"Your event ticket has been cancelled",
-    reminder:"Event reminder — Get ready!",
-    game:"You were selected for a pep rally game!",
-    gameRemoved:"Game participation update",
-    update:"Event details have changed"
-  })[type]||"EventPass notification";
-}
-
-function queueEmail(r,type){
-
-  state.emails.unshift({
-    id:uid(),
-    recordId:r.id,
-    recipient:r.email,
-    name:fullName(r),
-    studentId:r.studentId,
-    type,
-    subject:emailSubject(type),
-    createdAt:now()
-  });
-
-  state.emails=state.emails.slice(0,500);
-}
-
-function renderEmails(){
-
-  if(!canReview())return;
-
-  const body=$("emailRows");
-  body.innerHTML="";
-
-  if(!state.emails.length){
-
-    body.innerHTML=
-      '<tr><td colspan="4">No simulated emails yet.</td></tr>';
+    if(page==="reports")renderQuarterPanel();
 
     return;
   }
 
-  state.emails.forEach(mail=>{
+  quarterLoading=true;
 
-    const row=document.createElement("tr");
-
-    row.innerHTML=`
-      <td>${esc(mail.recipient)}</td>
-      <td>${esc(mail.subject)}</td>
-      <td>${esc(new Date(mail.createdAt).toLocaleString())}</td>
-      <td class="mailAction"></td>`;
-
-    addButton(
-      row.querySelector(".mailAction"),
-      "Preview",
-      ()=>previewEmail(mail.id)
-    );
-
-    body.append(row);
-  });
-}
-
-function previewEmail(id){
-
-  if(!requireReviewer())return;
-
-  const mail=state.emails.find(x=>x.id===id);
-  if(!mail)return;
-
-  const r=recordById(mail.recordId);
-  const s=state.settings;
-
-  const copy={
-    received:"Your application has been received and is awaiting review.",
-    approved:"Congratulations! Your registration was approved.",
-    rejected:"Your application was not approved. Please contact school staff with any questions.",
-    waitlisted:"You have been placed on the waiting list. We will notify you if space becomes available.",
-    cancelled:"Your ticket has been cancelled and is no longer valid.",
-    reminder:"Your upcoming event is almost here. Remember to bring your digital ticket.",
-    game:"You have been selected to participate in "+(r?.gameChoice||"a pep rally game")+". Please attend the mandatory rehearsal.",
-    gameRemoved:"Your game participation selection has been updated.",
-    update:"The event details have changed. Review the updated information below."
-  };
-
-  const allowed=r&&r.status==="approved";
-
-  $("emailPreview").innerHTML=`
-    <br>
-    <div class="email">
-      <div class="email-meta">
-        <strong>From:</strong> EventPass Demo<br>
-        <strong>To:</strong> ${esc(mail.recipient)}<br>
-        <strong>Subject:</strong> ${esc(mail.subject)}
-      </div>
-
-      <div class="email-header">
-        <h1>EventPass</h1>
-        <h2>${esc(mail.subject)}</h2>
-      </div>
-
-      <div class="email-body">
-        <p>Hello ${esc(mail.name)},</p>
-
-        <p>${esc(copy[mail.type]||"Your event status has changed.")}</p>
-
-        <h3>${esc(s.name)}</h3>
-
-        <p>
-          <strong>Date:</strong> ${esc(formatDate(s.date))}<br>
-          <strong>Time:</strong>
-          ${esc(formatTime(s.start))} –
-          ${esc(formatTime(s.end))} ET<br>
-          <strong>Location:</strong> ${esc(s.location)}<br>
-          <strong>Entrance:</strong>
-          ${esc(r?entrance(r.grade):"See event instructions")}
-        </p>
-
-        ${allowed?`
-          <button id="emailTicketButton"
-            class="button block">
-            View My Digital Ticket
-          </button>
-
-          <button class="button block" onclick="calendarGoogle()">
-            Add to Google Calendar
-          </button>
-
-          <button class="button block" onclick="calendarICS()">
-            Add to Apple / Outlook Calendar
-          </button>
-        `:""}
-
-        <p>
-          <strong>Demonstration only.</strong>
-          No email has actually been sent.
-          This preview reflects current demo event details.
-        </p>
-      </div>
-    </div>`;
-
-  if(allowed){
-    $("emailTicketButton").onclick=()=>openTicket(r.studentId);
-  }
-
-  $("emailPreview").scrollIntoView({behavior:"smooth"});
-}
-
-function sendReminders(){
-
-  if(!requireReviewer())return;
-
-  const approved=state.records.filter(r=>r.status==="approved");
-
-  if(!approved.length)return alert("No approved students.");
-
-  if(!confirm(
-    "Generate simulated reminders for "+approved.length+" students?"
-  ))return;
-
-  approved.forEach(r=>queueEmail(r,"reminder"));
-
-  log("Generated "+approved.length+" demonstration reminders");
-
-  save();
-  renderEmails();
-}
-
-/* ======================================
-   EVENT SETTINGS
-====================================== */
-
-function loadSettings(){
-
-  if(role!=="admin")return;
-
-  const s=state.settings;
-
-  $("settingName").value=s.name;
-  $("settingDescription").value=s.description;
-  $("settingDate").value=s.date;
-  $("settingStart").value=s.start;
-  $("settingEnd").value=s.end;
-  $("settingDeadline").value=s.deadline;
-  $("settingDeadlineTime").value=s.deadlineTime;
-  $("settingLocation").value=s.location;
-  $("settingCapacity").value=s.capacity;
-  $("settingMain").value=s.mainEntrance;
-  $("settingSide").value=s.sideEntrance;
-  $("settingOpen").checked=s.open;
-  $("settingWaitlist").checked=s.waitlist;
-  $("settingEnforceDeadline").checked=s.enforceDeadline;
-}
-
-$("settingsForm").addEventListener("submit",e=>{
-
-  e.preventDefault();
-
-  if(role!=="admin")return;
-
-  const capacity=Number($("settingCapacity").value);
-
-  if(!Number.isInteger(capacity)||capacity<1||capacity>100000){
-
-    return message(
-      "settingsMessage","Enter a valid capacity.","error"
-    );
-  }
-
-  if(capacity<reservedCount()){
-
-    return message(
-      "settingsMessage",
-      "Capacity cannot be lower than existing approved reservations.",
-      "error"
-    );
-  }
-
-  if($("settingEnd").value<=$("settingStart").value){
-
-    return message(
-      "settingsMessage",
-      "End time must be after start time.","error"
-    );
-  }
-
-  const eventStart=
-    $("settingDate").value+"T"+$("settingStart").value;
-
-  const deadline=
-    $("settingDeadline").value+"T"+$("settingDeadlineTime").value;
-
-  if(deadline>=eventStart){
-
-    return message(
-      "settingsMessage",
-      "Registration must close before the event starts.",
-      "error"
-    );
-  }
-
-  const previous={...state.settings};
-
-  state.settings={
-    name:$("settingName").value.trim(),
-    description:$("settingDescription").value.trim(),
-    date:$("settingDate").value,
-    start:$("settingStart").value,
-    end:$("settingEnd").value,
-    deadline:$("settingDeadline").value,
-    deadlineTime:$("settingDeadlineTime").value,
-    location:$("settingLocation").value.trim(),
-    capacity,
-    mainEntrance:$("settingMain").value.trim(),
-    sideEntrance:$("settingSide").value.trim(),
-    open:$("settingOpen").checked,
-    waitlist:$("settingWaitlist").checked,
-    enforceDeadline:$("settingEnforceDeadline").checked
-  };
-
-  if([
-    "name","date","start","end","location",
-    "mainEntrance","sideEntrance"
-  ].some(key=>previous[key]!==state.settings[key])){
-
-    state.records.filter(
-      r=>r.status==="approved"
-    ).forEach(r=>queueEmail(r,"update"));
-  }
-
-  promoteWaitlist();
-
-  log("Event settings updated");
-
-  save();
-
-  renderHome();
-  renderStaff();
-
-  message("settingsMessage","Event settings saved.","ok");
-});
-
-function addSampleStudents(){
-
-  if(role!=="admin")return;
-
-  for(let i=0;i<12;i++){
-
-    const id="DEMO-"+uid().slice(0,8).toUpperCase();
-
-    state.records.push(
-      sample(id,"Sample","Student "+(i+1),
-        9+i%4,"pending",
-        i%2?"Wrapping Toss Relay":"None"
-      )
-    );
-  }
-
-  log("Added 12 fictional students");
-
-  save();
-  renderStaff();
-
-  message(
-    "settingsMessage",
-    "12 sample students added.","ok"
-  );
-}
-
-function resetDemo(){
-
-  if(role!=="admin")return;
-
-  if(!confirm("Delete all demonstration data and restore defaults?")){
-    return;
-  }
-
-  state=freshDemo();
-
-  save();
-  renderHome();
-  renderStaff();
-
-  $("ticketContent").innerHTML="";
-  $("emailPreview").innerHTML="";
-
-  message("settingsMessage","Demo reset.","ok");
-}
-
-/* ======================================
-   QR SCANNING AND CHECK-IN
-====================================== */
-
-async function startCamera(){
-
-  if(camera||cameraBusy)return;
-
-  if(!window.Html5Qrcode){
-
-    return message(
-      "cameraMessage",
-      "Camera library unavailable. Use manual verification.",
-      "error"
-    );
-  }
-
-  if(!navigator.mediaDevices?.getUserMedia){
-
-    return message(
-      "cameraMessage",
-      "Camera unavailable. HTTPS and camera permission are required.",
-      "error"
-    );
-  }
-
-  cameraBusy=true;
+  if(page==="reports")renderQuarterPanel();
 
   try{
 
-    camera=new Html5Qrcode("reader");
-
-    await camera.start(
-      {facingMode:"environment"},
-      {fps:8,qrbox:{width:220,height:220}},
-      decoded=>{
-
-        $("scanCode").value=decoded;
-
-        verifyCode(decoded);
-
-        stopCamera();
-      },
-      ()=>{}
+    const result=await api.rpc(
+      "get_event_quarterly_report",
+      {
+        check_event_id:eventId,
+        school_year_start:schoolYear
+      }
     );
 
-    if($("scannerPage").hidden){
-      await stopCamera();
+    if(request!==reportRequest)return;
+
+    quarterRows=check(result)||[];
+
+  }
+  catch(error){
+
+    if(request!==reportRequest)return;
+
+    quarterError=error.message;
+  }
+  finally{
+
+    if(request===reportRequest){
+
+      quarterLoading=false;
+
+      if(page==="reports"){
+        renderQuarterPanel();
+      }
     }
-
-    $("cameraMessage").innerHTML="";
-
-  }catch(error){
-
-    camera=null;
-
-    message(
-      "cameraMessage",
-      "Unable to open camera. Check permission or use manual entry.",
-      "error"
-    );
-
-  }finally{
-
-    cameraBusy=false;
   }
 }
 
-async function stopCamera(){
+function changeReportEvent(id){
 
-  if(!camera)return;
+  reportEvent=id?safeId(id):null;
 
-  const instance=camera;
-
-  camera=null;
-
-  try{
-    if(instance.isScanning){
-      await instance.stop();
-    }
-    instance.clear();
-  }catch(error){
-    console.warn("Camera cleanup:",error);
-  }
+  loadQuarterReport();
 }
 
-$("scanForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  verifyCode($("scanCode").value);
-});
+function showEventReport(id){
 
-$("manualForm").addEventListener("submit",e=>{
+  reportEvent=safeId(id);
 
-  e.preventDefault();
+  switchPage("reports");
+}
 
-  const id=$("manualStudentId").value.trim().toUpperCase();
+function renderQuarterPanel(){
 
-  const r=state.records.find(x=>x.studentId===id);
+  const element=$("quarterPanel");
 
-  verifyCode(r?.code||"");
-});
+  if(!element)return;
 
-function verifyCode(code){
+  if(!reportEvent){
 
-  currentTicket=null;
-
-  $("redeemArea").hidden=true;
-  $("identityConfirmed").checked=false;
-
-  code=String(code||"").trim();
-
-  const r=state.records.find(x=>x.code&&x.code===code);
-
-  if(!r||r.status!=="approved"){
-
-    $("scanResult").innerHTML=`
-      <div class="result">
-        <div class="result-icon red">✕</div>
-
-        <h2 class="red">
-          ${r?.status==="used"?"Ticket Already Used":"Admission Denied"}
-        </h2>
-
-        <p class="small">
-          This ticket cannot be used for another admission.
-        </p>
-      </div>`;
+    element.innerHTML=empty(
+      "Select an event to view its quarterly report."
+    );
 
     return;
   }
 
-  currentTicket=r.code;
+  if(quarterLoading){
 
-  $("scanResult").innerHTML=`
-    <div class="result">
+    element.innerHTML=empty("Loading quarterly report...");
 
-      <div class="result-icon green">✓</div>
-
-      <h2 class="green">Valid Demo Ticket</h2>
-
-      <h3>${esc(fullName(r))}</h3>
-
-      <p>Student ID: ${esc(r.studentId)}</p>
-      <p>Grade ${esc(r.grade)}</p>
-      <p>${esc(entrance(r.grade))}</p>
-
-      <p class="small">
-        Verify the student's identity before admitting.
-      </p>
-    </div>`;
-
-  $("redeemArea").hidden=false;
-}
-
-function redeemTicket(){
-
-  if(!currentTicket)return;
-
-  if(!$("identityConfirmed").checked){
-
-    return alert("Confirm the student's identity first.");
+    return;
   }
 
-  const r=state.records.find(
-    x=>x.code===currentTicket
+  if(quarterError){
+
+    element.innerHTML=notice(quarterError,"error");
+
+    return;
+  }
+
+  const rows=quarterRows.map((r,i)=>({
+    ...r,
+    short:"Q"+(i+1),
+    future:false
+  }));
+
+  element.innerHTML=
+
+    lineChart(
+      rows,
+      [
+        {
+          key:"expected_profit",
+          label:"Projected cumulative profit",
+          color:"#d4af37"
+        },
+        {
+          key:"actual_profit",
+          label:"Actual cumulative profit",
+          color:"#51d6a0"
+        }
+      ],
+      true,
+      "short"
+    )+
+
+    table([
+
+      "Quarter","Checkpoint",
+      "Expected Revenue","Expected Cost","Expected Profit",
+      "Actual Revenue","Actual Cost","Actual Profit",
+      "Profit Variance"
+
+    ],rows.map(r=>[
+
+      esc(r.checkpoint),
+
+      dateText(r.checkpoint_date),
+
+      money(r.expected_revenue),
+
+      money(r.expected_costs),
+
+      money(r.expected_profit),
+
+      r.actual_revenue===null?"—":money(r.actual_revenue),
+
+      r.actual_costs===null?"—":money(r.actual_costs),
+
+      r.actual_profit===null?"—":money(r.actual_profit),
+
+      r.actual_profit===null
+        ?"—"
+        :money(num(r.actual_profit)-num(r.expected_profit))
+
+    ]))+
+
+    `<div class="actions" style="margin-top:16px">
+
+      ${button(
+        "Export Quarterly Report",
+        "exportCSV('quarterly')"
+      )}
+
+    </div>`+
+
+    `<p>
+      Actual results are displayed for completed checkpoints.
+      These reports are reconstructed from current fundraiser
+      records rather than preserved historical snapshots.
+    </p>`;
+}
+
+/* ==========================================
+   BUSINESS PARTNER ANALYTICS
+   ========================================== */
+
+function partnerData(){
+
+  const grouped=new Map();
+
+  selectedFundraisers().forEach(f=>{
+
+    const name=f.business_partner?.trim();
+
+    if(!name)return;
+
+    const key=name.toLowerCase();
+
+    if(!grouped.has(key)){
+
+      grouped.set(key,{
+        name,
+        count:0,
+        revenue:0,
+        costs:0,
+        locations:new Set()
+      });
+    }
+
+    const p=grouped.get(key);
+
+    p.count++;
+    p.revenue+=num(f.amount_raised);
+    p.costs+=num(f.costs);
+
+    if(f.business_location){
+      p.locations.add(f.business_location);
+    }
+  });
+
+  return [...grouped.values()]
+    .map(p=>({
+      ...p,
+      profit:p.revenue-p.costs,
+      locations:[...p.locations].join("; ")
+    }))
+    .sort((a,b)=>b.profit-a.profit);
+}
+
+function reportsPage(){
+
+  const partners=partnerData();
+  const f=yearFinancials();
+
+  if(reportEvent&&!find("events",reportEvent)){
+    reportEvent=null;
+  }
+
+  return heading(
+    "Reports & Analytics",
+    "Financial reporting, projections and partner performance.",
+    button("Export Fundraisers","exportCSV('fundraisers')")+
+    button("Export Income","exportCSV('income')")
+  )+
+
+  `<div class="metrics">
+
+    ${metric("Total Revenue",money(f.revenue),"","gold")}
+
+    ${metric("Fundraising Costs",money(f.costs))}
+
+    ${metric(
+      "Net Recorded Income",
+      money(f.profit),"",profitColor(f.profit)
+    )}
+
+    ${metric("Business Partners",partners.length)}
+
+  </div>
+
+  <div class="card">
+
+    <h3>Quarterly Event Projections</h3>
+
+    <p>
+      Compare cumulative projected and actual fundraiser
+      performance at four school-year checkpoints.
+    </p>
+
+    <select style="max-width:320px;margin-bottom:20px"
+      onchange="changeReportEvent(this.value)">
+
+      <option value="">Select event</option>
+
+      ${db.events.map(e=>`
+        <option value="${safeId(e.id)}"
+          ${reportEvent===e.id?"selected":""}>
+          ${esc(e.name)}
+        </option>
+      `).join("")}
+
+    </select>
+
+    <div id="quarterPanel"></div>
+
+  </div>
+
+  ${card(
+
+    "Business Partner Performance",
+
+    table([
+
+      "Partner","Location","Fundraisers",
+      "Revenue","Costs","Profit","Average Profit"
+
+    ],partners.map(p=>[
+
+      esc(p.name),
+
+      esc(p.locations||"—"),
+
+      p.count,
+
+      money(p.revenue),
+
+      money(p.costs),
+
+      money(p.profit),
+
+      money(p.profit/p.count)
+
+    ]))+
+
+    `<div class="actions" style="margin-top:15px">
+      ${button("Export Partners","exportCSV('partners')")}
+    </div>`
+  )}
+
+  ${card(
+    "Monthly Financial Summary",
+    monthlyTable(monthlyData())
+  )}
+
+  ${card(
+
+    "Additional Income Breakdown",
+
+    table(
+
+      ["Category","Transactions","Total"],
+
+      ["donation","sponsorship","grant","other"].map(type=>{
+
+        const items=selectedIncome().filter(
+          i=>i.income_type===type
+        );
+
+        return [
+          titleCase(type),
+          items.length,
+          money(total(items,"amount"))
+        ];
+      })
+    )
+  )}
+
+  `;
+}
+
+/* ==========================================
+   CLUB SETTINGS AND MEMBER MANAGEMENT
+   ========================================== */
+
+function canManageMember(target){
+
+  if(club.archived_at)return false;
+
+  if(!membership||!target)return false;
+
+  if(target.is_owner)return false;
+
+  if(isOwner)return true;
+
+  if(membership.role==="sponsor")return true;
+
+  if(membership.role==="president"){
+
+    return !["sponsor","treasurer"].includes(
+      target.role
+    );
+  }
+
+  return false;
+}
+
+function canRemoveMember(target){
+
+  return Boolean(
+
+    !club.archived_at&&
+
+    membership&&target&&
+
+    !target.is_owner&&
+
+    (isOwner||membership.role==="sponsor")
+
   );
+}
 
-  if(!r||r.status!=="approved"){
+function memberTable(){
 
-    verifyCode(currentTicket);
+  return table([
 
-    return;
-  }
+    "Member","Role","Custom Permission","Joined","Actions"
 
-  r.status="used";
-  r.checkedInAt=now();
+  ],db.members.map(m=>{
 
-  log("Admission recorded: "+fullName(r));
+    const id=safeId(m.user_id);
 
-  save();
+    return [
 
-  currentTicket=null;
+      esc(profileName(m.user_id)),
 
-  $("redeemArea").hidden=true;
-  $("identityConfirmed").checked=false;
+      `<span class="badge gold">
+        ${esc(roleLabel(m))}
+      </span>`,
 
-  $("scanResult").innerHTML=`
-    <div class="result">
+      m.role==="custom"
+        ?esc(titleCase(m.permission_level))
+        :"—",
 
-      <div class="result-icon green">✓</div>
+      dateText(m.joined_at),
 
-      <h2 class="green">Admission Recorded</h2>
+      `<div class="actions">
 
-      <h3>${esc(fullName(r))}</h3>
+        ${canManageMember(m)?button(
+          "Edit Role",`memberModal('${id}')`
+        ):""}
+
+        ${canRemoveMember(m)?button(
+          "Remove",`removeMember('${id}')`,"danger"
+        ):""}
+
+      </div>`
+
+    ];
+  }));
+}
+
+function settingsPage(){
+
+  const memberOnly=Boolean(membership);
+
+  return heading(
+    "Settings",
+    "Manage club information, access and workspace preferences."
+  )+
+
+  (!memberOnly?notice(
+    "You are viewing this club through your school-level "+
+    "financial permission. Club membership and "+
+    "administrative settings are restricted."
+  ):"")+
+
+  `<div class="grid2">
+
+    ${card(
+
+      "Club Information",
+
+      row("Club name",esc(club.name))+
+
+      row("Sponsor",esc(club.sponsor_name||"Not set"))+
+
+      row(
+        "School affiliation",
+        club.school_id?"School-affiliated":"Independent"
+      )+
+
+      row(
+        "School name",
+        esc(club.school_name||"Not set")
+      )+
+
+      row(
+        "Your access",
+        esc(roleLabel(membership))
+      )+
+
+      row(
+        "Financial permissions",
+        canManage?"Manage":
+          canEdit?"Edit":"Read only"
+      )+
+
+      (isOwner&&!club.archived_at
+        ?`<div class="actions" style="margin-top:16px">
+          ${button("Edit Club Details","clubModal()","primary")}
+        </div>`
+        :"")
+    )}
+
+    ${memberOnly?card(
+
+      "Club Invitation",
+
+      `<div class="metric-label">Invitation Code</div>
+
+      <div class="metric-value gold"
+        style="letter-spacing:3px">
+        ${esc(club.invite_code)}
+      </div>
 
       <p>
-        This demonstration ticket has been redeemed
-        and cannot be used again in this browser.
+        Share this code only with people who are authorized
+        to join your club.
       </p>
 
-    </div>`;
+      ${button("Copy Code","copyInvite()","primary")}`
+
+    ):card(
+      "School Financial Oversight",
+      empty("Read-only access to financial information.")
+    )}
+
+  </div>
+
+  ${memberOnly?card(
+
+    "Club Members & Officer Roles",
+
+    memberTable()+
+
+    `<p>
+      Owners have full club access. Sponsors and treasurers
+      manage finances. Presidents and vice presidents edit
+      finances. Other standard officer roles are view-only.
+      Custom roles use their assigned permission level.
+    </p>`
+
+  ):""}
+
+  ${card(
+
+    "Recent Activity",
+
+    table(
+
+      ["Date","Member","Activity","Details"],
+
+      db.activity.map(a=>[
+
+        dateText(a.created_at),
+
+        memberOnly
+          ?esc(profileName(a.actor_id))
+          :"Authorized user",
+
+        esc(formatActivity(a.action)),
+
+esc(formatActivityDetails(a.action, a.details))
+
+      ])
+    )+
+
+    `<p>
+      Activity history is a basic operational log,
+      not an independently verified audit trail.
+    </p>`
+  )}
+
+  ${card(
+
+    "Data Exports",
+
+    `<div class="actions">
+
+      ${button("Fundraisers","exportCSV('fundraisers')")}
+
+      ${button("Additional Income","exportCSV('income')")}
+
+      ${button("Event Goals","exportCSV('events')")}
+
+      ${button("Projections","exportCSV('projections')")}
+
+      ${button("Monthly Report","exportCSV('monthly')")}
+
+    </div>`
+
+  )}
+
+  ${isOwner?card(
+
+    "Club Administration",
+
+    `<p>Manage your club's lifecycle.</p>
+
+    <div class="actions">
+
+      ${club.archived_at
+        ?button("Restore Club","restoreClub()")
+        :button("Archive Club","archiveClub()")}
+
+      ${button("Delete Club","deleteClub()","danger")}
+
+    </div>`
+
+  ):memberOnly?card(
+
+    "Membership",
+
+    `<p>Leave this club and remove your own access.</p>
+
+    ${button("Leave Club","leaveClub()","danger")}`
+
+  ):""}
+
+  `;
 }
 
-/* ======================================
-   REPORTS AND CSV EXPORT
-====================================== */
+function clubModal(){
 
-function renderReports(){
+  if(!isOwner||club.archived_at)return;
 
-  if(!canReview())return;
+  modal(
 
-  $("gradeReports").innerHTML=
-    ["9","10","11","12"].map(grade=>{
+    "Edit Club Details",
 
-      const records=state.records.filter(r=>r.grade===grade);
+    field("Club name","name",club.name,"text","required")+
 
-      const approved=records.filter(
-        r=>["approved","used"].includes(r.status)
-      ).length;
+    field(
+      "Sponsor name","sponsor_name",
+      club.sponsor_name||""
+    )+
 
-      const used=records.filter(
-        r=>r.status==="used"
-      ).length;
+    field(
+      "School display name","school_name",
+      club.school_name||""
+    )+
 
-      const percent=approved?used/approved*100:0;
+    `<div class="field full">
 
-      return `
-        <div class="metric">
-          <div class="metric-label">Grade ${grade}</div>
-          <div class="metric-value">${used} / ${approved}</div>
-          <p class="small">Checked in / Approved</p>
-          <div class="progress">
-            <div style="width:${percent}%"></div>
-          </div>
-        </div>`;
-    }).join("");
+      <label>Club logo (optional)</label>
 
-  $("activityRows").innerHTML=
-    state.activity.length
+      <input
+        type="file"
+        id="logoFile"
+        accept="image/png,image/jpeg,image/webp">
 
-    ?state.activity.slice(0,30).map(a=>`
-      <div class="field">
-        <strong>${esc(a.text)}</strong>
-        <div class="small">
-          ${esc(new Date(a.time).toLocaleString())}
-          · Demo ${esc(a.role)}
-        </div>
-      </div>
-    `).join("")
+      <p>PNG, JPG or WebP, maximum 2 MB.</p>
 
-    :"<p>No demonstration activity yet.</p>";
+    </div>`,
+
+    async v=>{
+
+      const changes={
+
+        name:requiredName(v.name),
+
+        sponsor_name:v.sponsor_name.trim()||null,
+
+        school_name:v.school_name.trim()||null
+
+      };
+
+      const file=$("logoFile").files[0];
+
+      if(file){
+
+        if(![
+          "image/png","image/jpeg","image/webp"
+        ].includes(file.type)){
+
+          throw new Error("Select a supported image.");
+        }
+
+        if(file.size>2*1024*1024){
+
+          throw new Error("Logo exceeds the 2 MB limit.");
+        }
+
+        const extension={
+          "image/png":"png",
+          "image/jpeg":"jpg",
+          "image/webp":"webp"
+        }[file.type];
+
+        const path=
+          `${clubId}/${Date.now()}.${extension}`;
+
+        check(
+          await api.storage.from("club-logos")
+            .upload(path,file,{
+              contentType:file.type,
+              upsert:false
+            })
+        );
+
+        const result=api.storage.from("club-logos")
+          .getPublicUrl(path);
+
+        changes.logo_url=result.data.publicUrl;
+      }
+
+      club=check(
+
+        await api.from("clubs")
+          .update(changes)
+          .eq("id",clubId)
+          .select("*")
+          .single()
+      );
+
+      updateIdentity();
+
+      await afterWrite(
+        "Club details saved",
+        "Updated club information"
+      );
+    }
+  );
 }
+
+function memberModal(id){
+
+  const target=db.members.find(m=>m.user_id===id);
+
+  if(!canManageMember(target))return;
+
+  const limited=
+    !isOwner&&membership.role==="president";
+
+  const roles=[
+    "unassigned","sponsor","treasurer",
+    "president","vice_president",
+    "secretary","historian","custom"
+  ].filter(r=>
+    !limited||!["sponsor","treasurer"].includes(r)
+  );
+
+  modal(
+
+    "Edit Officer Role",
+
+    `<div class="full">
+      <p>Member: ${esc(profileName(id))}</p>
+    </div>`+
+
+    selectField(
+      "Officer role","role",
+      roles.map(r=>[r,titleCase(r)]),
+      target.role
+    )+
+
+    field(
+      "Custom role name","custom_role_name",
+      target.custom_role_name||""
+    )+
+
+    selectField(
+      "Custom financial permission",
+      "permission_level",
+      [
+        ["view","View only"],
+        ["edit","Edit financial records"],
+        ...(!limited
+          ?[["manage","Manage financial records"]]
+          :[])
+      ],
+      target.permission_level||"view"
+    )+
+
+    `<div class="full">
+      ${notice(
+        "Custom permission settings apply to custom officer roles. "+
+        "Standard officer roles use the existing database rules."
+      )}
+    </div>`,
+
+    async v=>{
+
+      if(v.role==="custom"&&!v.custom_role_name.trim()){
+        throw new Error("Enter a custom role name.");
+      }
+
+      check(await api.rpc(
+        "update_club_member_role",
+        {
+          check_club_id:clubId,
+          check_user_id:safeId(id),
+          new_role:v.role,
+          new_custom_role_name:
+            v.role==="custom"
+              ?v.custom_role_name.trim()
+              :null,
+          new_permission_level:v.permission_level
+        }
+      ));
+
+      await afterWrite(
+        "Officer role updated",
+        "Updated member role",
+        {user_id:id,role:v.role}
+      );
+    }
+  );
+}
+
+async function removeMember(id){
+
+  const target=db.members.find(m=>m.user_id===id);
+
+  if(!canRemoveMember(target))return;
+
+  if(!confirm("Remove this member from the club?"))return;
+
+  try{
+
+    check(
+      await api.rpc("remove_club_member",{
+        check_club_id:clubId,
+        check_user_id:safeId(id)
+      })
+    );
+
+    if(id===user.id){
+      location.replace("clubs.html");
+      return;
+    }
+
+    await afterWrite(
+      "Member removed",
+      "Removed club member",
+      {user_id:id}
+    );
+
+  }
+  catch(error){
+    alert(error.message);
+  }
+}
+
+async function copyInvite(){
+
+  if(!membership)return;
+
+  try{
+
+    await navigator.clipboard.writeText(
+      club.invite_code
+    );
+
+    notify("Invitation code copied");
+
+  }
+  catch{
+
+    prompt("Copy invitation code:",club.invite_code);
+  }
+}
+
+/* ==========================================
+   CLUB LIFECYCLE
+   ========================================== */
+
+async function archiveClub(){
+
+  if(!isOwner)return;
+
+  if(!confirm(
+    "Archive this club? Its records will be preserved."
+  ))return;
+
+  try{
+
+    check(
+
+      await api.from("clubs")
+        .update({
+          archived_at:new Date().toISOString()
+        })
+        .eq("id",clubId)
+        .select("id")
+        .single()
+    );
+
+    sessionStorage.removeItem("selectedClubId");
+
+    location.replace("clubs.html");
+
+  }
+  catch(error){
+    alert(error.message);
+  }
+}
+
+async function restoreClub(){
+
+  if(!isOwner)return;
+
+  try{
+
+    check(await api.rpc("restore_club",{
+      check_club_id:clubId
+    }));
+
+    location.reload();
+
+  }
+  catch(error){
+    alert(error.message);
+  }
+}
+
+async function deleteClub(){
+
+  if(!isOwner)return;
+
+  if(prompt(
+    "This permanently deletes the club and its records. "+
+    "Type DELETE to confirm."
+  )!=="DELETE")return;
+
+  try{
+
+    check(await api.rpc("delete_club",{
+      check_club_id:clubId
+    }));
+
+    sessionStorage.removeItem("selectedClubId");
+
+    location.replace("clubs.html");
+
+  }
+  catch(error){
+    alert(error.message);
+  }
+}
+
+async function leaveClub(){
+
+  if(isOwner||!membership)return;
+
+  if(!confirm("Leave this club?"))return;
+
+  try{
+
+    check(await api.rpc("leave_club",{
+      check_club_id:clubId
+    }));
+
+    sessionStorage.removeItem("selectedClubId");
+
+    location.replace("clubs.html");
+
+  }
+  catch(error){
+    alert(error.message);
+  }
+}
+
+/* ==========================================
+   CSV EXPORTS
+   ========================================== */
 
 function csvCell(value){
 
   let text=String(value??"");
 
-  if(/^[\s]*[=+\-@]/.test(text)
-    ||/^[\t\r\n]/.test(text)){
+  if(typeof value==="string"&&
+    /^[\s]*[=+\-@\t\r]/.test(text)){
 
     text="'"+text;
   }
 
-  return '"'+text.replace(/"/g,'""')+'"';
+  return `"${text.replaceAll('"','""')}"`;
 }
 
-function exportReport(type){
+function downloadCSV(name,rows){
 
-  if(!requireReviewer())return;
-
-  let rows;
-
-  if(type==="attendance"){
-
-    rows=[
-      ["Student","Student ID","Grade","Status","Checked In At"],
-      ...state.records.filter(
-        r=>["approved","used"].includes(r.status)
-      ).map(r=>[
-        fullName(r),r.studentId,r.grade,
-        statusLabel(r.status),r.checkedInAt
-      ])
-    ];
-
-  }else{
-
-    rows=[
-      ["Student","Student ID","Email","Grade","Teacher",
-       "Classroom","Status","Game","Selected","Registered At"],
-      ...state.records.map(r=>[
-        fullName(r),r.studentId,r.email,r.grade,
-        r.teacher,r.classroom,statusLabel(r.status),
-        r.gameChoice,r.gameSelected?"Yes":"No",r.createdAt
-      ])
-    ];
-  }
-
-  const csv=rows.map(row=>
-    row.map(csvCell).join(",")
+  const content="\uFEFF"+rows.map(r=>
+    r.map(csvCell).join(",")
   ).join("\r\n");
 
-  downloadFile(
-    "\uFEFF"+csv,
-    "eventpass-demo-"+type+".csv",
-    "text/csv;charset=utf-8"
+  const url=URL.createObjectURL(
+    new Blob([content],{
+      type:"text/csv;charset=utf-8"
+    })
   );
-}
 
-function downloadFile(content,name,type){
+  const link=document.createElement("a");
 
-  const blob=new Blob([content],{type});
+  link.href=url;
+  link.download=name;
 
-  const url=URL.createObjectURL(blob);
-
-  const a=document.createElement("a");
-
-  a.href=url;
-  a.download=name;
-
-  document.body.append(a);
-  a.click();
-  a.remove();
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
 
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-/* ======================================
-   ANIMATED SNOW
-====================================== */
+function exportCSV(type){
 
-const canvas=$("snow");
-const ctx=canvas.getContext("2d");
+  let rows=[];
 
-const reducedMotion=matchMedia(
-  "(prefers-reduced-motion:reduce)"
-).matches;
+  if(type==="fundraisers"){
 
-let flakes=[];
+    rows=[
 
-function resizeSnow(){
+      [
+        "Fundraiser","Event Date","Deadline","Status",
+        "Goal","Revenue","Costs","Profit","Partner","Location"
+      ],
 
-  canvas.width=innerWidth;
-  canvas.height=innerHeight;
+      ...selectedFundraisers().map(f=>[
 
-  flakes=Array.from({
-    length:Math.min(
-      150,
-      Math.floor(innerWidth*innerHeight/8000)
-    )
-  },()=>({
-    x:Math.random()*innerWidth,
-    y:Math.random()*innerHeight,
-    radius:.5+Math.random()*2,
-    speed:.15+Math.random()*.6,
-    opacity:.15+Math.random()*.55
-  }));
-}
+        f.name,
+        f.event_date,
+        f.deadline,
+        f.status,
+        num(f.goal),
+        num(f.amount_raised),
+        num(f.costs),
+        num(f.amount_raised)-num(f.costs),
+        f.business_partner,
+        f.business_location
 
-function drawSnow(){
+      ])
+    ];
+  }
 
-  if(!ctx)return;
+  else if(type==="income"){
 
-  ctx.clearRect(0,0,canvas.width,canvas.height);
+    rows=[
 
-  flakes.forEach(f=>{
+      ["Source","Category","Date","Amount","Notes"],
 
-    ctx.beginPath();
+      ...selectedIncome().map(i=>[
+        i.name,
+        i.income_type,
+        i.received_date,
+        num(i.amount),
+        i.notes
+      ])
+    ];
+  }
 
-    ctx.fillStyle="rgba(207,235,255,"+f.opacity+")";
+  else if(type==="events"){
 
-    ctx.arc(f.x,f.y,f.radius,0,Math.PI*2);
+    rows=[
 
-    ctx.fill();
+      ["Event","Target Date","Goal","Allocated Funds","Remaining"],
 
-    if(!reducedMotion){
+      ...db.events.map(e=>[
+        e.name,
+        e.target_date,
+        num(e.amount_needed),
+        num(e.amount_raised),
+        Math.max(0,num(e.amount_needed)-num(e.amount_raised))
+      ])
+    ];
+  }
 
-      f.y+=f.speed;
+  else if(type==="projections"){
 
-      if(f.y>canvas.height)f.y=0;
-    }
-  });
+    rows=[
 
-  if(!reducedMotion)requestAnimationFrame(drawSnow);
-}
+      [
+        "Event","Fundraiser","Planned Date",
+        "Expected Revenue","Expected Costs","Expected Profit","Notes"
+      ],
 
-resizeSnow();
-drawSnow();
+      ...db.projections.map(p=>[
 
-window.addEventListener("resize",()=>{
+        find("events",p.event_goal_id)?.name||"",
+        find("fundraisers",p.fundraiser_id)?.name||"",
+        p.planned_date,
+        num(p.expected_revenue),
+        num(p.expected_costs),
+        num(p.expected_revenue)-num(p.expected_costs),
+        p.notes
 
-  resizeSnow();
+      ])
+    ];
+  }
 
-  if(reducedMotion)drawSnow();
-});
+  else if(type==="partners"){
 
-/* ======================================
-   INITIALIZATION
-====================================== */
+    rows=[
 
-toggleGames();
+      ["Partner","Locations","Fundraisers","Revenue","Costs","Profit"],
 
-renderHome();
+      ...partnerData().map(p=>[
+        p.name,p.locations,p.count,p.revenue,p.costs,p.profit
+      ])
+    ];
+  }
 
-if(state.emails.length===0){
+  else if(type==="quarterly"){
 
-  const approved=state.records.find(
-    r=>r.status==="approved"
+    rows=[
+
+      [
+        "Quarter","Checkpoint",
+        "Expected Revenue","Expected Costs","Expected Profit",
+        "Actual Revenue","Actual Costs","Actual Profit"
+      ],
+
+      ...quarterRows.map(r=>[
+
+        r.checkpoint,
+        r.checkpoint_date,
+        Number(r.expected_revenue),
+        Number(r.expected_costs),
+        Number(r.expected_profit),
+
+        r.actual_revenue===null
+          ?"":Number(r.actual_revenue),
+
+        r.actual_costs===null
+          ?"":Number(r.actual_costs),
+
+        r.actual_profit===null
+          ?"":Number(r.actual_profit)
+
+      ])
+    ];
+  }
+
+  else{
+
+    rows=[
+
+      [
+        "Month","Fundraising Revenue","Additional Income",
+        "Total Revenue","Costs","Net Income","Fundraisers"
+      ],
+
+      ...monthlyData().filter(r=>!r.future).map(r=>[
+
+        r.month,
+        r.fundraisingRevenue,
+        r.additionalIncome,
+        r.revenue,
+        r.costs,
+        r.profit,
+        r.count
+
+      ])
+    ];
+  }
+
+  const name=club.name.replace(
+    /[^a-zA-Z0-9_-]/g,"-"
   );
 
-  if(approved)queueEmail(approved,"approved");
+  downloadCSV(
+    `Treasurery-${name}-${type}-${schoolYear}-${schoolYear+1}.csv`,
+    rows
+  );
 
-  save();
+  notify("Report exported");
 }
 
-go("home");
+/* ==========================================
+   NAVIGATION
+   ========================================== */
 
+const pages={
+
+  dashboard:dashboardPage,
+
+  budget:budgetPage,
+
+  fundraisers:fundraisersPage,
+
+  income:incomePage,
+
+  events:eventsPage,
+
+  trends:trendsPage,
+
+  reports:reportsPage,
+
+  settings:settingsPage
+
+};
+
+function render(){
+
+  let banner="";
+
+  if(club.archived_at){
+
+    banner=notice(
+      "This club is archived. Financial records are read-only "+
+      "in this workspace."
+    );
+
+  }
+  else if(!canEdit){
+
+    banner=notice(
+      schoolAccess&&!membership
+        ?"School oversight mode — financial records are read-only."
+        :"You have view-only financial permissions."
+    );
+  }
+
+  $("content").innerHTML=banner+pages[page]();
+
+  if(page==="fundraisers"){
+
+    $("fundraiserSearch").addEventListener("input",e=>{
+
+      fundraiserSearch=e.target.value;
+
+      $("fundraiserResults").innerHTML=
+        fundraiserTable(filteredFundraisers());
+    });
+  }
+
+  if(page==="reports"){
+    renderQuarterPanel();
+  }
+}
+
+function switchPage(next){
+
+  if(!pages[next])return;
+
+  page=next;
+
+  if(next==="events")selectedEvent=null;
+
+  document.querySelectorAll(".nav").forEach(b=>{
+
+    b.classList.toggle(
+      "active",b.dataset.page===page
+    );
+  });
+
+  const active=document.querySelector(
+    `[data-page="${page}"]`
+  );
+
+  $("pageTitle").textContent=
+    active.textContent.trim().replace(/^[^\w]+/,"");
+
+  $("sidebar").classList.remove("open");
+
+  render();
+
+  if(page==="reports"){
+    loadQuarterReport();
+  }
+
+  window.scrollTo(0,0);
+}
+
+document.querySelectorAll(".nav").forEach(b=>{
+
+  b.addEventListener("click",()=>{
+    switchPage(b.dataset.page);
+  });
+});
+
+$("menu").addEventListener("click",()=>{
+
+  $("sidebar").classList.toggle("open");
+});
+
+$("schoolYear").addEventListener("change",e=>{
+
+  schoolYear=Number(e.target.value);
+
+  quarterRows=[];
+
+  render();
+
+  if(page==="reports"){
+    loadQuarterReport();
+  }
+});
+
+async function logout(){
+
+  try{
+
+    check(await api.auth.signOut());
+
+    sessionStorage.removeItem("selectedClubId");
+
+    location.replace("index.html");
+
+  }
+  catch(error){
+    alert(error.message);
+  }
+}
+
+/* ==========================================
+   INITIALIZATION
+   ========================================== */
+
+async function init(){
+
+  try{
+
+    if(!window.supabase){
+
+      throw new Error(
+        "Supabase could not load. Check your internet connection."
+      );
+    }
+
+    api=window.supabase.createClient(
+      SUPABASE_URL,SUPABASE_KEY
+    );
+
+    const authorized=await loadAccess();
+
+    if(!authorized)return;
+
+    await loadData();
+
+    render();
+
+    $("loading").style.display="none";
+
+    $("connectionStatus").textContent="● Connected";
+
+    api.auth.onAuthStateChange(event=>{
+
+      if(event==="SIGNED_OUT"){
+
+        sessionStorage.removeItem("selectedClubId");
+
+        location.replace("index.html");
+      }
+    });
+
+  }
+  catch(error){
+
+    $("loading").innerHTML="";
+
+    const wrap=document.createElement("div");
+
+    const title=document.createElement("h2");
+
+    title.textContent="Unable to open workspace";
+
+    const text=document.createElement("p");
+
+    text.textContent=error.message;
+
+    const back=document.createElement("button");
+
+    back.textContent="Return to My Clubs";
+
+    back.onclick=()=>location.replace("clubs.html");
+
+    const retry=document.createElement("button");
+
+    retry.textContent="Try Again";
+
+    retry.style.marginLeft="10px";
+
+    retry.onclick=()=>location.reload();
+
+    wrap.append(title,text,back,retry);
+
+    $("loading").appendChild(wrap);
+  }
+}
+
+init();
+
+function formatActivity(action) {
+
+  const labels = {
+    fundraiser_created: "Fundraiser Created",
+    fundraiser_updated: "Fundraiser Updated",
+    fundraiser_deleted: "Fundraiser Deleted",
+    budget_updated: "Budget Updated",
+    officer_role_updated: "Officer Role Updated",
+    member_removed: "Member Removed",
+    club_profile_updated: "Club Profile Updated",
+    event_goal_created: "Event Goal Created",
+    event_goal_updated: "Event Goal Updated",
+    event_goal_deleted: "Event Goal Deleted",
+    income_created: "Income Added",
+    income_updated: "Income Updated",
+    income_deleted: "Income Removed",
+    projection_created: "Projection Created",
+    projection_updated: "Projection Updated",
+    projection_deleted: "Projection Removed",
+    club_archived: "Club Archived",
+    club_restored: "Club Restored",
+    member_joined: "Member Joined"
+  };
+
+  return labels[action] ||
+    String(action || "Activity")
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function formatActivityDetails(action, details) {
+
+  let d = details || {};
+
+  if (typeof d === "string") {
+    try {
+      d = JSON.parse(d);
+    } catch {
+      return "Record updated";
+    }
+  }
+
+  if (!d || typeof d !== "object") {
+    d = {};
+  }
+
+  const titleCase = value =>
+    String(value || "")
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, c => c.toUpperCase());
+
+  if (action === "officer_role_updated") {
+
+    const role = titleCase(
+      d.custom_role_name || d.role
+    );
+
+    const permission = d.permission_level
+      ? " · " + titleCase(d.permission_level) + " access"
+      : "";
+
+    return role
+      ? "Assigned " + role + " role" + permission
+      : "Officer permissions updated";
+  }
+
+  if (d.fundraiser_name) {
+    return d.fundraiser_name +
+      (d.business_partner
+        ? " · " + d.business_partner
+        : "");
+  }
+
+  if (d.event_name) {
+    return d.event_name;
+  }
+
+  if (d.income_name) {
+    return d.income_name;
+  }
+
+  if (d.projection_name) {
+    return d.projection_name;
+  }
+
+  const descriptions = {
+    budget_updated: "Club budget plan updated",
+    club_profile_updated: "Club information updated",
+    member_removed: "A club member was removed",
+    member_joined: "A member joined the club",
+    club_archived: "Club moved to archives",
+    club_restored: "Club restored to active status",
+    income_created: "Additional income recorded",
+    income_updated: "Income record updated",
+    income_deleted: "Income record removed",
+    projection_created: "Financial projection added",
+    projection_updated: "Financial projection updated",
+    projection_deleted: "Financial projection removed"
+  };
+
+  return descriptions[action] || "Record updated";
+}
+  
 </script>
 
 </body>
