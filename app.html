@@ -1,4 +1,14 @@
 
+
+
+
+
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -706,14 +716,6 @@ let isOwner=false;
 let page="dashboard";
 let clubId=sessionStorage.getItem("selectedClubId");
 
-let selectedEvent=null;
-let reportEvent=null;
-
-let quarterRows=[];
-let quarterError="";
-let quarterLoading=false;
-let reportRequest=0;
-
 let fundraiserFilter="all";
 let fundraiserSearch="";
 let incomeFilter="all";
@@ -731,7 +733,6 @@ let db={
   fundraisers:[],
   income:[],
   events:[],
-  projections:[],
   members:[],
   profiles:[],
   activity:[]
@@ -1083,11 +1084,6 @@ async function loadData(){
       .eq("club_id",clubId)
       .order("created_at",{ascending:false}),
 
-    api.from("event_projections")
-      .select("*")
-      .eq("club_id",clubId)
-      .order("planned_date"),
-
     api.from("activity_log")
       .select("*")
       .eq("club_id",clubId)
@@ -1102,8 +1098,7 @@ async function loadData(){
   db.fundraisers=values[1]||[];
   db.income=values[2]||[];
   db.events=values[3]||[];
-  db.projections=values[4]||[];
-  db.activity=values[5]||[];
+  db.activity=values[4]||[];
 
   db.members=[];
   db.profiles=[];
@@ -1145,8 +1140,7 @@ function populateYears(){
 
   const values=[
     ...db.fundraisers.map(fundraiserDate),
-    ...db.income.map(i=>i.received_date),
-    ...db.projections.map(p=>p.planned_date)
+    ...db.income.map(i=>i.received_date)
   ];
 
   values.forEach(value=>{
@@ -1354,10 +1348,6 @@ async function afterWrite(message,action,details={}){
     await loadData();
 
     render();
-
-    if(page==="reports"){
-      await loadQuarterReport();
-    }
 
     notify(message);
 
@@ -2229,53 +2219,12 @@ function deleteIncome(id){
 }
 
 /* ==========================================
-   EVENT GOALS AND PROJECTIONS
+   EVENT GOALS
    ========================================== */
-
-function eventTotals(eventId){
-
-  const projections=db.projections.filter(
-    p=>p.event_goal_id===eventId
-  );
-
-  const expectedRevenue=total(
-    projections,"expected_revenue"
-  );
-
-  const expectedCosts=total(
-    projections,"expected_costs"
-  );
-
-  let actualRevenue=0;
-  let actualCosts=0;
-
-  projections.forEach(p=>{
-
-    const f=find("fundraisers",p.fundraiser_id);
-
-    if(f){
-
-      actualRevenue+=num(f.amount_raised);
-      actualCosts+=num(f.costs);
-    }
-  });
-
-  return {
-    projections,
-    expectedRevenue,
-    expectedCosts,
-    expectedProfit:expectedRevenue-expectedCosts,
-    actualRevenue,
-    actualCosts,
-    actualProfit:actualRevenue-actualCosts
-  };
-}
 
 function eventCard(e){
 
   const id=safeId(e.id);
-
-  const t=eventTotals(id);
 
   const amount=num(e.amount_raised);
   const target=num(e.amount_needed);
@@ -2354,27 +2303,7 @@ function eventCard(e){
       money(Math.max(0,target-amount))
     )}
 
-    ${row(
-      "Projected fundraiser profit",
-      money(t.expectedProfit)
-    )}
-
-    ${row(
-      "Actual linked fundraiser profit",
-      money(t.actualProfit)
-    )}
-
-    ${row(
-      "Linked fundraisers",
-      t.projections.length
-    )}
-
     <div class="actions" style="margin-top:16px">
-
-      ${button(
-        "View Projections",
-        `openEvent('${id}')`,"primary"
-      )}
 
       ${canEdit?button("Edit",`eventModal('${id}')`):""}
 
@@ -2389,25 +2318,17 @@ function eventCard(e){
 
 function eventsPage(){
 
-  const event=find("events",selectedEvent);
-
-  if(event){
-
-    return eventDetail(event);
-  }
-
   return heading(
     "Event Goals",
-    "Plan upcoming events and forecast fundraising results.",
+    "Set event funding goals and track allocated funds.",
     canEdit
       ?button("+ Add Event Goal","eventModal()","primary")
       :""
   )+
 
   notice(
-    "Event funding is a manually recorded amount. "+
-    "Linked fundraiser profits are shown separately "+
-    "so the same funding is not counted twice."
+    "Event funding is manually recorded. "+
+    "Allocated funds are not additional income and do not change your club balance."
   )+
 
   `<div class="grid2">
@@ -2449,8 +2370,7 @@ function eventModal(id=null){
     `<div class="full">
       ${notice(
         "Enter the total amount already allocated toward "+
-        "this event. Linked fundraiser profits are "+
-        "reported separately."
+        "this event. This does not change your club balance."
       )}
     </div>`,
 
@@ -2477,258 +2397,6 @@ function deleteEvent(id){
     "event_goals",id,
     "Delete this event goal and its projections? "+
     "The original fundraiser records will remain."
-  );
-}
-
-function openEvent(id){
-
-  selectedEvent=safeId(id);
-  render();
-}
-
-function closeEvent(){
-
-  selectedEvent=null;
-  render();
-}
-
-function eventDetail(e){
-
-  const id=safeId(e.id);
-
-  const t=eventTotals(id);
-
-  return heading(
-
-    e.name,
-
-    "Event funding and fundraiser projections.",
-
-    button("← All Events","closeEvent()")+
-
-    button(
-      "Quarterly Report",
-      `showEventReport('${id}')`
-    )+
-
-    (canEdit?button(
-      "+ Link Fundraiser",
-      `projectionModal('${id}')`,
-      "primary"
-    ):"")
-
-  )+
-
-  `<div class="metrics">
-
-    ${metric(
-      "Projected Revenue",
-      money(t.expectedRevenue)
-    )}
-
-    ${metric(
-      "Projected Costs",
-      money(t.expectedCosts)
-    )}
-
-    ${metric(
-      "Projected Profit",
-      money(t.expectedProfit),"","gold"
-    )}
-
-    ${metric(
-      "Actual Linked Profit",
-      money(t.actualProfit),"",
-      profitColor(t.actualProfit)
-    )}
-
-  </div>
-
-  ${card(
-
-    "Funding Target",
-
-    goalProgress(
-      "Allocated funds",
-      num(e.amount_raised),
-      num(e.amount_needed)
-    )+
-
-    row(
-      "Profit variance on linked fundraisers",
-      money(t.actualProfit-t.expectedProfit)
-    )
-  )}
-
-  ${card(
-
-    "Linked Fundraiser Projections",
-
-    projectionTable(t.projections)
-  )}
-
-  ${notice(
-    "Each fundraiser can be linked to one event. "+
-    "Projection figures are forecasts and are not "+
-    "added to your actual financial totals."
-  )}
-
-  `;
-}
-
-function projectionTable(items){
-
-  const headers=[
-    "Fundraiser","Planned Date",
-    "Expected Revenue","Expected Cost",
-    "Expected Profit","Actual Profit","Notes"
-  ];
-
-  if(canEdit||canManage)headers.push("Actions");
-
-  return table(headers,items.map(p=>{
-
-    const f=find("fundraisers",p.fundraiser_id)||{};
-
-    const expected=
-      num(p.expected_revenue)-num(p.expected_costs);
-
-    const actual=
-      num(f.amount_raised)-num(f.costs);
-
-    const cells=[
-
-      esc(f.name||"Fundraiser"),
-
-      dateText(p.planned_date),
-
-      money(p.expected_revenue),
-
-      money(p.expected_costs),
-
-      money(expected),
-
-      `<span class="${profitColor(actual)}">
-        ${money(actual)}
-      </span>`,
-
-      esc(p.notes||"—")
-
-    ];
-
-    if(canEdit||canManage){
-
-      const id=safeId(p.id);
-      const eventId=safeId(p.event_goal_id);
-
-      cells.push(recordActions(
-        `projectionModal('${eventId}','${id}')`,
-        `deleteProjection('${id}')`
-      ));
-    }
-
-    return cells;
-  }));
-}
-
-function projectionModal(eventId,id=null){
-
-  if(!canEdit)return;
-
-  const p=find("projections",id)||{};
-
-  const used=new Set(
-    db.projections.filter(x=>x.id!==id)
-      .map(x=>x.fundraiser_id)
-  );
-
-  const available=db.fundraisers.filter(
-    f=>!used.has(f.id)
-  );
-
-  if(!available.length){
-
-    return alert(
-      "Create a fundraiser that is not already linked "+
-      "to an event before adding a projection."
-    );
-  }
-
-  const initial=available.find(
-    f=>f.id===p.fundraiser_id
-  )||available[0];
-
-  modal(
-
-    id?"Edit Projection":"Link Fundraiser Projection",
-
-    selectField(
-      "Fundraiser","fundraiser_id",
-      available.map(f=>[f.id,f.name]),
-      initial.id
-    )+
-
-    field(
-      "Expected fundraiser date","planned_date",
-      p.planned_date||fundraiserDate(initial)||today(),
-      "date","required"
-    )+
-
-    numeric(
-      "Expected revenue ($)",
-      "expected_revenue",
-      p.expected_revenue??num(initial.goal)
-    )+
-
-    numeric(
-      "Expected costs ($)",
-      "expected_costs",
-      p.expected_costs??num(initial.costs)
-    )+
-
-    notesField(p.notes),
-
-    async v=>{
-
-      await saveRecord(
-        "event_projections",
-        id,
-        {
-          event_goal_id:safeId(eventId),
-          fundraiser_id:safeId(v.fundraiser_id),
-          planned_date:v.planned_date,
-          expected_revenue:num(v.expected_revenue),
-          expected_costs:num(v.expected_costs),
-          notes:v.notes.trim()||null
-        },
-        "Projection saved"
-      );
-    }
-  );
-
-  $("f-fundraiser_id").addEventListener(
-    "change",
-    e=>{
-
-      const f=find("fundraisers",e.target.value);
-
-      if(!f)return;
-
-      $("f-planned_date").value=
-        fundraiserDate(f)||today();
-
-      $("f-expected_revenue").value=num(f.goal);
-
-      $("f-expected_costs").value=num(f.costs);
-    }
-  );
-}
-
-function deleteProjection(id){
-
-  return deleteRecord(
-    "event_projections",id,
-    "Delete this projection? The fundraiser will remain."
   );
 }
 
@@ -3008,182 +2676,6 @@ function monthlyTable(rows){
 }
 
 /* ==========================================
-   QUARTERLY REPORTS
-   ========================================== */
-
-async function loadQuarterReport(){
-
-  const request=++reportRequest;
-
-  const eventId=reportEvent;
-
-  quarterRows=[];
-  quarterError="";
-
-  if(!eventId){
-
-    quarterLoading=false;
-
-    if(page==="reports")renderQuarterPanel();
-
-    return;
-  }
-
-  quarterLoading=true;
-
-  if(page==="reports")renderQuarterPanel();
-
-  try{
-
-    const result=await api.rpc(
-      "get_event_quarterly_report",
-      {
-        check_event_id:eventId,
-        school_year_start:schoolYear
-      }
-    );
-
-    if(request!==reportRequest)return;
-
-    quarterRows=check(result)||[];
-
-  }
-  catch(error){
-
-    if(request!==reportRequest)return;
-
-    quarterError=error.message;
-  }
-  finally{
-
-    if(request===reportRequest){
-
-      quarterLoading=false;
-
-      if(page==="reports"){
-        renderQuarterPanel();
-      }
-    }
-  }
-}
-
-function changeReportEvent(id){
-
-  reportEvent=id?safeId(id):null;
-
-  loadQuarterReport();
-}
-
-function showEventReport(id){
-
-  reportEvent=safeId(id);
-
-  switchPage("reports");
-}
-
-function renderQuarterPanel(){
-
-  const element=$("quarterPanel");
-
-  if(!element)return;
-
-  if(!reportEvent){
-
-    element.innerHTML=empty(
-      "Select an event to view its quarterly report."
-    );
-
-    return;
-  }
-
-  if(quarterLoading){
-
-    element.innerHTML=empty("Loading quarterly report...");
-
-    return;
-  }
-
-  if(quarterError){
-
-    element.innerHTML=notice(quarterError,"error");
-
-    return;
-  }
-
-  const rows=quarterRows.map((r,i)=>({
-    ...r,
-    short:"Q"+(i+1),
-    future:false
-  }));
-
-  element.innerHTML=
-
-    lineChart(
-      rows,
-      [
-        {
-          key:"expected_profit",
-          label:"Projected cumulative profit",
-          color:"#d4af37"
-        },
-        {
-          key:"actual_profit",
-          label:"Actual cumulative profit",
-          color:"#51d6a0"
-        }
-      ],
-      true,
-      "short"
-    )+
-
-    table([
-
-      "Quarter","Checkpoint",
-      "Expected Revenue","Expected Cost","Expected Profit",
-      "Actual Revenue","Actual Cost","Actual Profit",
-      "Profit Variance"
-
-    ],rows.map(r=>[
-
-      esc(r.checkpoint),
-
-      dateText(r.checkpoint_date),
-
-      money(r.expected_revenue),
-
-      money(r.expected_costs),
-
-      money(r.expected_profit),
-
-      r.actual_revenue===null?"—":money(r.actual_revenue),
-
-      r.actual_costs===null?"—":money(r.actual_costs),
-
-      r.actual_profit===null?"—":money(r.actual_profit),
-
-      r.actual_profit===null
-        ?"—"
-        :money(num(r.actual_profit)-num(r.expected_profit))
-
-    ]))+
-
-    `<div class="actions" style="margin-top:16px">
-
-      ${button(
-        "Export Quarterly Report",
-        "exportCSV('quarterly')"
-      )}
-
-    </div>`+
-
-    `<p>
-      Actual results are displayed for completed checkpoints.
-      These reports are reconstructed from current fundraiser
-      records rather than preserved historical snapshots.
-    </p>`;
-}
-
-/* ==========================================
    BUSINESS PARTNER ANALYTICS
    ========================================== */
 
@@ -3235,13 +2727,9 @@ function reportsPage(){
   const partners=partnerData();
   const f=yearFinancials();
 
-  if(reportEvent&&!find("events",reportEvent)){
-    reportEvent=null;
-  }
-
   return heading(
     "Reports & Analytics",
-    "Financial reporting, projections and partner performance.",
+    "Financial reporting and partner performance.",
     button("Export Fundraisers","exportCSV('fundraisers')")+
     button("Export Income","exportCSV('income')")
   )+
@@ -3538,8 +3026,6 @@ esc(formatActivityDetails(a.action, a.details))
       ${button("Additional Income","exportCSV('income')")}
 
       ${button("Event Goals","exportCSV('events')")}
-
-      ${button("Projections","exportCSV('projections')")}
 
       ${button("Monthly Report","exportCSV('monthly')")}
 
@@ -4020,29 +3506,6 @@ function exportCSV(type){
     ];
   }
 
-  else if(type==="projections"){
-
-    rows=[
-
-      [
-        "Event","Fundraiser","Planned Date",
-        "Expected Revenue","Expected Costs","Expected Profit","Notes"
-      ],
-
-      ...db.projections.map(p=>[
-
-        find("events",p.event_goal_id)?.name||"",
-        find("fundraisers",p.fundraiser_id)?.name||"",
-        p.planned_date,
-        num(p.expected_revenue),
-        num(p.expected_costs),
-        num(p.expected_revenue)-num(p.expected_costs),
-        p.notes
-
-      ])
-    ];
-  }
-
   else if(type==="partners"){
 
     rows=[
@@ -4051,37 +3514,6 @@ function exportCSV(type){
 
       ...partnerData().map(p=>[
         p.name,p.locations,p.count,p.revenue,p.costs,p.profit
-      ])
-    ];
-  }
-
-  else if(type==="quarterly"){
-
-    rows=[
-
-      [
-        "Quarter","Checkpoint",
-        "Expected Revenue","Expected Costs","Expected Profit",
-        "Actual Revenue","Actual Costs","Actual Profit"
-      ],
-
-      ...quarterRows.map(r=>[
-
-        r.checkpoint,
-        r.checkpoint_date,
-        Number(r.expected_revenue),
-        Number(r.expected_costs),
-        Number(r.expected_profit),
-
-        r.actual_revenue===null
-          ?"":Number(r.actual_revenue),
-
-        r.actual_costs===null
-          ?"":Number(r.actual_costs),
-
-        r.actual_profit===null
-          ?"":Number(r.actual_profit)
-
       ])
     ];
   }
@@ -4179,9 +3611,6 @@ function render(){
     });
   }
 
-  if(page==="reports"){
-    renderQuarterPanel();
-  }
 }
 
 function switchPage(next){
@@ -4189,8 +3618,6 @@ function switchPage(next){
   if(!pages[next])return;
 
   page=next;
-
-  if(next==="events")selectedEvent=null;
 
   document.querySelectorAll(".nav").forEach(b=>{
 
@@ -4210,9 +3637,6 @@ function switchPage(next){
 
   render();
 
-  if(page==="reports"){
-    loadQuarterReport();
-  }
 
   window.scrollTo(0,0);
 }
@@ -4233,13 +3657,8 @@ $("schoolYear").addEventListener("change",e=>{
 
   schoolYear=Number(e.target.value);
 
-  quarterRows=[];
-
   render();
 
-  if(page==="reports"){
-    loadQuarterReport();
-  }
 });
 
 async function logout(){
@@ -4443,3 +3862,6 @@ function formatActivityDetails(action, details) {
 
 </body>
 </html>
+
+
+
