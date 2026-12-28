@@ -1,14 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -546,7 +535,38 @@ dialog::backdrop{
   dialog{padding:17px}
 }
 </style>
-</head>
+<style>
+body{background-image:radial-gradient(ellipse at 73% 0%,#16274188,transparent 62%);background-attachment:fixed}
+.card,.metric,.club-card,.auth-card,.feature{box-shadow:0 12px 34px #01061233,inset 0 1px #fff1;background-image:linear-gradient(125deg,#ffffff04,transparent)}
+input[type=range]{accent-color:#e8c56d;padding:0;min-height:24px;width:100%}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(238px,100%),1fr));gap:20px}
+.sliders output{float:right;color:#f4d884;font-weight:700}
+summary{cursor:pointer;padding:.7rem 0}details{overflow-wrap:anywhere}
+button:focus-visible,summary:focus-visible{outline:2px solid #f8d475;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+@keyframes arrive{from{opacity:.2;transform:translateY(5px)}}
+.metric-value,.card h3,.auth-card{animation:arrive .32s ease-out}
+button,.card,.club-card,.feature{transition:transform .22s,border-color .22s,box-shadow .22s}
+@media(hover:hover){button:hover{transform:translateY(-1px)}.metrics>.card:hover,.club-card:hover,.feature:hover{transform:perspective(950px) translateY(-3px) rotateX(2deg);border-color:#eac87288;box-shadow:0 16px 42px #01061255}}
+}
+@media(max-width:660px){.heading,.actions{flex-wrap:wrap}.card{min-width:0}.table-wrap{max-width:100%;overflow:auto}.sliders{grid-template-columns:1fr}}
+@media print{@page{size:landscape;margin:12mm}body,main,#content,.card,.metrics{display:block!important;margin:0!important;padding:0!important;width:100%!important;overflow:visible!important;height:auto!important}body *{background:white!important;color:#13243d!important;box-shadow:none!important;animation:none!important}.sidebar,button,header,body:before,.topbar,#toast,dialog{display:none!important}.table-wrap{overflow:visible!important}table{min-width:0!important;width:100%!important}td,th{white-space:normal!important;font-size:9pt!important;padding:5px!important}tr,.summary,h3{break-inside:avoid}h3{break-after:avoid}.metrics{display:grid!important;grid-template-columns:repeat(4,1fr)!important}.metric-value{font-size:14pt!important}}
+</style><style>@media screen {
+ html:root{color-scheme:dark;--muted:#c6d4e7;--text:#f8fbff;--border:#435979;--gold:#ffda78;--gold-light:#ffe18a;background:#071224!important}
+ body{background:#071224!important;color:#f8fbff!important}
+ .feature,.auth-card,.card,.club-card,dialog{background:#12233c!important;border:1px solid #435979!important;color:#fff!important;animation:none!important}
+ .auth-card{background:#102039!important}
+ .auth-card p,.hero p,.feature p,.version,footer,.small,.metric-label{color:#ccdaee!important}
+ .feature h3,.hero h1,.auth-card h2{color:#fff!important}
+ .brand,.eyebrow,.hero .gold,.feature-icon{background:none!important;color:#ffdd82!important;-webkit-text-fill-color:#ffdd82!important}
+ .version{background:#152942;border:1px solid #566f8f}
+ .auth-card button{border-color:#607a9d!important;background:#203856!important;color:white!important}
+ .auth-card button:first-of-type{background:#ffdb80!important;color:#101f36!important;border-color:#ffe3a0!important}
+ .auth-card button small{color:inherit!important;opacity:1!important}
+ .auth-card button:hover,.auth-card button:focus-visible{outline:2px solid #ffda78;outline-offset:2px}
+ .feature p,.feature h3{font-size:14px}
+ .feature,.auth-card,.metric-value,.card h3{animation:none!important}
+}</style></head>
 
 <body>
 
@@ -596,6 +616,11 @@ dialog::backdrop{
     ◎ Event Goals
   </button>
 
+  <button class="nav" data-page="spending">General expenses</button>
+  <button class="nav" data-page="requestsPageV3">Requests</button><button class="nav" data-page="adjustments">Corrections</button><button class="nav" data-page="calendarPage">Calendar</button>
+  <button class="nav" data-page="partners">Partners</button>
+  <button class="nav" data-page="simulator">Simulator</button>
+  <button class="nav" data-page="handoff">Succession</button>
   <div class="nav-label">Analytics</div>
 
   <button class="nav" data-page="trends">
@@ -623,7 +648,7 @@ dialog::backdrop{
     </button>
 
     <div class="small" style="text-align:center;padding:8px">
-      Treasurery V2.0
+      Treasurery V3.0
     </div>
 
   </div>
@@ -724,7 +749,7 @@ let toastTimer;
 
 const now=new Date();
 
-let schoolYear=now.getMonth()>=7
+let schoolYear=now.getMonth()>=5
   ?now.getFullYear()
   :now.getFullYear()-1;
 
@@ -885,7 +910,7 @@ function profileName(id){
 }
 
 function yearStart(){
-  return `${schoolYear}-08-01`;
+  return `${schoolYear}-06-01`;
 }
 
 function yearEnd(){
@@ -1060,6 +1085,43 @@ function recordActions(edit,del){
    DATA LOADING
    ========================================== */
 
+async function loadDesk(cid){
+ let q=api.from('v3_requests').select('*').order('updated_at',{ascending:false});
+ if(cid)q=q.eq('club_id',cid);
+ db.queue=check(await q);
+ db.alerts=check(await api.from('v3_alerts').select('*').eq('recipient',user.id).order('created_at',{ascending:false}).limit(100));
+}
+function alertsBox(){
+ const a=db.alerts||[], unread=a.filter(x=>!x.seen);
+ return '<details class="card"><summary>Notifications · '+unread.length+' unread in latest 100</summary>'+
+ (unread.length?button('Mark displayed as read','readAlerts()'):'')+
+ (a.map(x=>'<p>'+(x.seen?'':'● ')+esc(x.message)+' · '+esc(new Date(x.created_at).toLocaleString())+'</p>').join('')||'No messages yet.')+'</details>';
+}
+async function readAlerts(){
+ try{check(await api.from('v3_alerts').update({seen:true}).in('id',db.alerts.map(x=>x.id)).eq('recipient',user.id));await afterWrite('Notifications updated')}catch(e){alert(e.message)}
+}
+function queueView(rows,role){
+ return rows.map(r=>{
+ const id=safeId(r.id), label=r.kind==='purchase'?'Purchase request':'Fundraiser';
+ const act=(a,t)=>button(t,"reviewForm('"+id+"','"+a+"')");
+ const buttons=role==='sponsor'&&r.stage==='sponsor'?act('forward','Forward')+act('revision','Request changes'):
+ role==='principal'&&r.stage==='principal'?act('approved','Approve')+act('revision','Request changes')+act('denied','Deny'):
+ role==='bookkeeper'&&r.stage==='bookkeeper'?act('reviewed','Mark reviewed')+act('revision','Request changes'):
+ role==='officer'&&r.author===user.id&&r.stage==='revision'?button('Revise',"requestForm('"+r.kind+"','"+id+"')"):'';
+ const group=db.clubs?.find(c=>c.id===r.club_id)?.name;
+ return card(esc(r.form.title)+' · '+esc(titleCase(r.stage)), '<p>'+esc(group||label)+' · '+esc(r.form.date)+'</p>'+
+ Object.entries(r.form).map(([k,v])=>row(titleCase(k),esc(String(v)))).join('')+
+ '<details><summary>Review history</summary>'+r.history.map(x=>'<p>'+esc(x.stage)+' · '+esc(new Date(x.at).toLocaleString())+' '+esc(x.note||'')+'</p>').join('')+'</details><div class="actions">'+buttons+'</div>')
+ }).join('')||'<p>No requests here yet.</p>';
+}
+function reviewForm(id,action){
+ const r=db.queue.find(x=>x.id===id);
+ modal(titleCase(action),field('Review note','note','','text',['denied','revision'].includes(action)?'required':'')+'<p>Draft workflow. Purchase review does not authorize spending.</p>',async v=>{
+ check(await api.rpc('v3_request',{cid:r.club_id,action,rid:id,expected:r.version,note:v.note}));
+ await afterWrite('Decision saved')
+ });
+}
+
 async function loadData(){
 
   const results=await Promise.all([
@@ -1069,15 +1131,9 @@ async function loadData(){
       .eq("club_id",clubId)
       .maybeSingle(),
 
-    api.from("fundraisers")
-      .select("*")
-      .eq("club_id",clubId)
-      .order("created_at",{ascending:false}),
+    allRows("fundraisers").then(data=>({data:data.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))})),
 
-    api.from("club_income")
-      .select("*")
-      .eq("club_id",clubId)
-      .order("received_date",{ascending:false}),
+    allRows("club_income").then(data=>({data:data.sort((a,b)=>b.received_date.localeCompare(a.received_date))})),
 
     api.from("event_goals")
       .select("*")
@@ -1094,7 +1150,7 @@ async function loadData(){
 
   const values=results.map(check);
 
-  db.budget=values[0];
+  db.seed=values[0];
   db.fundraisers=values[1]||[];
   db.income=values[2]||[];
   db.events=values[3]||[];
@@ -1123,6 +1179,9 @@ async function loadData(){
     }
   }
 
+  await extraData();
+  await loadDesk(clubId);
+  db.corrections=check(await api.from('v3_corrections').select('*').eq('club_id',clubId).order('created_at',{ascending:false}));
   populateYears();
 }
 
@@ -1130,7 +1189,7 @@ function populateYears(){
 
   const current=new Date();
 
-  const thisYear=current.getMonth()>=7
+  const thisYear=current.getMonth()>=5
     ?current.getFullYear()
     :current.getFullYear()-1;
 
@@ -1139,7 +1198,7 @@ function populateYears(){
   ]);
 
   const values=[
-    ...db.fundraisers.map(fundraiserDate),
+    ...db.items.map(x=>x.day),...db.years.map(y=>y.yr+"-06-01"),...db.fundraisers.map(fundraiserDate),
     ...db.income.map(i=>i.received_date)
   ];
 
@@ -1151,7 +1210,7 @@ function populateYears(){
     const month=Number(value.slice(5,7));
 
     if(year>=2000&&year<=2100){
-      years.add(month>=8?year:year-1);
+      years.add(month>=6?year:year-1);
     }
   });
 
@@ -1183,7 +1242,7 @@ async function loadAccess(){
 
   club=check(
     await api.from("clubs")
-      .select("*")
+      .select("id,name,created_at,created_by,school_id,school_name,sponsor_name,logo_url,archived_at")
       .eq("id",clubId)
       .maybeSingle()
   );
@@ -1457,14 +1516,15 @@ function financials(start="0000-01-01",end="9999-12-31"){
 
   const revenue=fundraisingRevenue+additionalIncome;
 
-  const costs=total(fundraisers,"costs");
+  const fundraisingCosts=total(fundraisers,"costs");
+  const costs=cents(fundraisingCosts+total(items("expense").filter(x=>within(x.day,start,end)),"amount"));
 
   return {
     fundraisingRevenue,
     additionalIncome,
     revenue,
     costs,
-    profit:revenue-costs,
+    fundraisingCosts,profit:cents(revenue-costs),
     count:fundraisers.length,
     completed:fundraisers.filter(
       f=>status(f.status)==="completed"
@@ -1511,13 +1571,13 @@ function goalProgress(label,actual,target,spending=false){
 function dashboardPage(){
 
   const f=yearFinancials();
-  const all=financials();
+
 
   const budget=db.budget||{};
 
   const starting=num(budget.starting_balance);
 
-  const estimatedBalance=starting+all.profit;
+  const estimatedBalance=cents(starting+f.profit);
 
   return heading(
     "Financial Overview",
@@ -1531,9 +1591,9 @@ function dashboardPage(){
   `<div class="metrics">
 
     ${metric(
-      "Estimated Available Funds",
+      "Estimated closing funds",
       money(estimatedBalance),
-      "Starting balance + all recorded net income",
+      "Opening funds + selected year net income",
       "gold"
     )}
 
@@ -1558,7 +1618,7 @@ function dashboardPage(){
     )}
 
     ${metric(
-      "Fundraising Costs",
+      "Total Costs",
       money(f.costs),
       "Selected school year"
     )}
@@ -1566,7 +1626,7 @@ function dashboardPage(){
     ${metric(
       "Net Recorded Income",
       money(f.profit),
-      "Revenue minus recorded fundraiser costs",
+      "Revenue minus all recorded costs",
       profitColor(f.profit)
     )}
 
@@ -1676,9 +1736,7 @@ function budgetPage(){
   )+
 
   notice(
-    "Your current budget plan is shared across school years. "+
-    "The selected year filters financial activity, "+
-    "not the stored budget targets."
+    "June 1 – May 31. Opening funds include the original balance and prior net activity. Earlier corrections carry forward automatically."
   )+
 
   `<div class="metrics">
@@ -1768,11 +1826,8 @@ function budgetModal(){
 
     "Edit Budget Plan",
 
-    numeric(
-      "Starting balance ($)",
-      "starting_balance",num(b.starting_balance)
-    )+
-
+    field("Original opening balance • before all recorded years","starting_balance",num(db.seed?.starting_balance),"number",'step=".01" required '+(db.seed&&membership?.role!=="sponsor"?"readonly":""))+
+    notice("Enter the original seed only once. Never add prior-year earnings again.")+
     numeric(
       "Revenue goal ($)",
       "revenue_goal",num(b.revenue_goal)
@@ -1784,23 +1839,22 @@ function budgetModal(){
     )+
 
     numeric(
-      "Maximum fundraising costs ($)",
+      "Maximum total costs ($)",
       "max_cost",num(b.max_cost)
     ),
 
     async v=>{
 
+      if(!db.seed||num(v.starting_balance)!==num(db.seed.starting_balance)){
+        check(await api.from("budget_plans").upsert({club_id:clubId,starting_balance:num(v.starting_balance)},{onConflict:"club_id"}));
+      }
       check(
-        await api.from("budget_plans").upsert({
-
-          club_id:clubId,
-          starting_balance:num(v.starting_balance),
+        await api.from("v3_years").upsert({
+          club_id:clubId,yr:schoolYear,
           revenue_goal:num(v.revenue_goal),
           profit_goal:num(v.profit_goal),
-          max_cost:num(v.max_cost),
-          updated_at:new Date().toISOString()
-
-        },{onConflict:"club_id"})
+          max_cost:num(v.max_cost)
+        },{onConflict:"club_id,yr"})
         .select("club_id")
         .single()
       );
@@ -1910,13 +1964,13 @@ function fundraisersPage(){
 
     ${metric("Revenue",money(f.fundraisingRevenue),"","gold")}
 
-    ${metric("Costs",money(f.costs))}
+    ${metric("Costs",money(f.fundraisingCosts))}
 
     ${metric(
       "Fundraising Profit",
-      money(f.fundraisingRevenue-f.costs),
+      money(f.fundraisingRevenue-f.fundraisingCosts),
       "",
-      profitColor(f.fundraisingRevenue-f.costs)
+      profitColor(f.fundraisingRevenue-f.fundraisingCosts)
     )}
 
   </div>
@@ -1987,6 +2041,7 @@ function fundraiserModal(id=null){
       "amount_raised",num(f.amount_raised)
     )+
 
+    notice("Enter only amounts received or paid, even for planned events. Use Simulator for estimated costs.")+
     numeric("Actual costs ($)","costs",num(f.costs))+
 
     field(
@@ -2407,18 +2462,18 @@ function deleteEvent(id){
 function monthlyData(){
 
   const names=[
-    "Aug","Sep","Oct","Nov","Dec",
+    "Jun","Jul","Aug","Sep","Oct","Nov","Dec",
     "Jan","Feb","Mar","Apr","May"
   ];
 
   return names.map((month,index)=>{
 
     const start=localDate(
-      new Date(schoolYear,7+index,1)
+      new Date(schoolYear,5+index,1)
     );
 
     const end=localDate(
-      new Date(schoolYear,8+index,0)
+      new Date(schoolYear,6+index,0)
     );
 
     return {
@@ -2629,7 +2684,7 @@ function trendsPage(){
   ]))}
 
   ${card("Monthly Costs",lineChart(rows,[
-    {key:"costs",label:"Fundraiser costs",color:"#ff7887"}
+    {key:"costs",label:"Recorded costs",color:"#ff7887"}
   ]))}
 
   ${card("Monthly Profit",lineChart(rows,[
@@ -2729,7 +2784,8 @@ function reportsPage(){
 
   return heading(
     "Reports & Analytics",
-    "Financial reporting and partner performance.",
+    club.name+" · June "+schoolYear+" – May "+(schoolYear+1)+" · Recorded figures only",
+    button("Print / Save PDF","window.print()","primary")+
     button("Export Fundraisers","exportCSV('fundraisers')")+
     button("Export Income","exportCSV('income')")
   )+
@@ -2738,7 +2794,7 @@ function reportsPage(){
 
     ${metric("Total Revenue",money(f.revenue),"","gold")}
 
-    ${metric("Fundraising Costs",money(f.costs))}
+    ${metric("Total Costs",money(f.costs))}
 
     ${metric(
       "Net Recorded Income",
@@ -2946,7 +3002,7 @@ function settingsPage(){
         :"")
     )}
 
-    ${memberOnly?card(
+    ${club.invite_code?card(
 
       "Club Invitation",
 
@@ -2964,7 +3020,7 @@ function settingsPage(){
 
       ${button("Copy Code","copyInvite()","primary")}`
 
-    ):card(
+    ):memberOnly?empty("Ask the owner or sponsor for an invitation."):card(
       "School Financial Oversight",
       empty("Read-only access to financial information.")
     )}
@@ -3151,7 +3207,7 @@ function clubModal(){
         await api.from("clubs")
           .update(changes)
           .eq("id",clubId)
-          .select("*")
+          .select("id,name,created_at,created_by,school_id,school_name,sponsor_name,logo_url,archived_at")
           .single()
       );
 
@@ -3557,7 +3613,198 @@ function exportCSV(type){
    NAVIGATION
    ========================================== */
 
-const pages={
+const fy=d=>Number(d.slice(0,4))-(Number(d.slice(5,7))<6?1:0);
+const cents=n=>Math.round(n*100)/100;
+const items=k=>(db.items||[]).filter(x=>x.kind===k);
+const annual=k=>items(k).filter(x=>fy(x.day)===schoolYear);
+async function allRows(name){
+ const rows=[];
+ for(;;){
+ const {data:batch,error,count}=await api.from(name).select('*',{count:'exact'}).eq('club_id',clubId).order('id').range(rows.length,rows.length+499);
+ if(error)throw error;
+ rows.push(...batch);if(!batch.length||rows.length>=count)return rows;
+ }
+}
+async function extraData(){
+ [db.items,db.years,db.history,db.changes,db.pref]=await Promise.all([
+ allRows('v3_items'),api.from('v3_years').select('*').eq('club_id',clubId).then(check),
+ membership?api.from('v3_transitions').select('*').eq('club_id',clubId).order('requested',{ascending:false}).then(check):[],
+ membership?api.from('v3_changes').select('*').eq('club_id',clubId).order('changed',{ascending:false}).limit(40).then(check):[],
+ api.from('v3_preferences').select('*').eq('user_id',user.id).maybeSingle().then(check)]);
+ db.items=db.items.filter(x=>x.kind!=='scenario'||(Array.isArray(x.info.inputs)&&x.info.inputs.length===6&&x.info.inputs.every(Number.isFinite)));
+ if(isOwner||membership?.role==='sponsor')club.invite_code=check(await api.rpc('v3_invites')).find(x=>x.club_id===clubId)?.invite_code;
+}
+function setAnnual(){
+ const before=financials('0001-01-01',schoolYear+'-05-31');
+ db.budget={...db.years.find(y=>y.yr===schoolYear),starting_balance:cents(num(db.seed?.starting_balance)+before.profit)};
+}
+function operations(x,edit){
+ return (canEdit?button('Edit',edit+"('"+safeId(x.id)+"')"):'')+(canManage?button('Delete',"deleteRecord('v3_items','"+safeId(x.id)+"','Remove this record?')",'danger'):'');
+}
+function expenseForm(id){
+ const x=items('expense').find(x=>x.id===id)||{};
+ modal('Record a paid expense',field('Description','name',x.name||'','text','required')+numeric('Paid ($)','amount',x.amount||0)+field('Payment date','day',x.day||today(),'date','required max="'+today()+'"')+notesField(x.info?.notes||''),v=>{
+ if(+v.amount<=0)throw Error('Enter a positive payment.');
+ return saveRecord('v3_items',id,{kind:'expense',name:requiredName(v.name),amount:+v.amount,day:v.day,info:{notes:v.notes}},'Expense saved');
+ });
+}
+function spending(){
+ const list=annual('expense');
+ return heading('General expenses','Record paid expenses once. Enter fundraiser costs on the fundraiser itself.',canEdit?button('+ Expense','expenseForm()','primary'):'')+
+ card('Paid this year · '+money(total(list,'amount')),table(['Paid','Description','Notes','Amount',''],list.map(x=>[dateText(x.day),esc(x.name),esc(x.info.notes),money(x.amount),operations(x,'expenseForm')])))+
+ button('Export expenses', 'expenseCSV()');
+}
+function expenseCSV(){downloadCSV('Expenses-'+schoolYear+'.csv',[['Date','Description','Amount'],...annual('expense').map(x=>[x.day,x.name,x.amount])])}
+function milestones(){
+ const rows=monthlyData(),marks=db.budget.milestones||{};let sum=0;
+ return card('Monthly revenue milestones',(canEdit?button('Set cumulative targets','editMarks()'):'')+table(['Month','Target','Recorded to date','Difference'],rows.map((r,i)=>{
+ sum+=r.revenue;const target=marks[i];
+ return [r.month,target?money(target):'—',r.future?'—':money(sum),!target||r.future?'—':money(sum-target)];
+ })));
+}
+function editMarks(){
+ modal('Cumulative revenue goals · blank to skip',monthlyData().map((r,i)=>field(r.month,String(i),db.budget.milestones?.[i]||'','number','min="0" step=".01"')).join(''),async v=>{
+ let last=0;for(const val of Object.values(v))if(val){if(+val<last)throw Error('Cumulative targets cannot decrease.');last=+val}
+ check(await api.from('v3_years').upsert({club_id:clubId,yr:schoolYear,milestones:v},{onConflict:'club_id,yr'}));
+ await afterWrite('Milestones saved');
+ });
+}
+const simFields=[['Tickets ($)',5,100],['Attendance',300,3000],['Fixed costs ($)',250,10000],['Cost per person ($)',0,100],['Sponsorships ($)',100,5000],['Profit goal ($)',1000,10000]];
+let sim=simFields.map(r=>r[1]);
+function projection(v,n=v[1]){
+ const [price,,fixed,unit,sponsor,goal]=v,margin=cents(price-unit),revenue=cents(price*n+sponsor),costs=cents(fixed+n*unit);
+ const need=g=>sponsor>=fixed+g?0:margin<=0?'Unreachable':Math.ceil(Math.round((fixed+g-sponsor)*100)/Math.round(margin*100));
+ return {revenue,costs,profit:cents(revenue-costs),even:need(0),target:need(goal)};
+}
+function scenarioView(){
+ const p=projection(sim);
+ return '<div class="metrics">'+metric('Projected profit',money(p.profit),'At '+sim[1]+' attendees',profitColor(p.profit))+metric('Break-even',p.even,'Minimum attendance')+metric('Goal attendance',p.target,'To earn '+money(sim[5]))+'</div>'+
+ (sim[3]>sim[0]?notice('Each additional attendee increases your loss. Review variable costs.'):'')+
+ lineChart([.6,1,1.4].map(k=>{const n=Math.round(k*sim[1]);return {month:n+' tickets',...projection(sim,n)}}),[{key:'revenue',color:'#e8c56d',label:'Revenue'},{key:'profit',color:'#5cddb0',label:'Net'}])+
+ table(['Turnout','Revenue','Costs','Net'],[.6,1,1.4].map(k=>{const n=Math.round(k*sim[1]),s=projection(sim,n);return [n,money(s.revenue),money(s.costs),money(s.profit)]}));
+}
+function simulator(){
+ return heading('Fundraiser simulator','Compare 60%, 100% and 140% turnout. Estimates never enter your balance.',canEdit?button('Save scenario','saveSim()','primary'):'')+
+ card('Assumptions','<div class="sliders">'+simFields.map(([name,d,max],i)=>'<label>'+name+' <output id="val'+i+'">'+sim[i]+'</output><input aria-label="'+name+'" type="range" min="0" step="'+(i===1?1:.25)+'" max="'+max+'" value="'+sim[i]+'" oninput="sim['+i+']=+this.value;document.getElementById(\'val'+i+'\').textContent=this.value;document.getElementById(\'forecast\').innerHTML=scenarioView()"></label>').join('')+'</div>')+
+ '<div id="forecast">'+scenarioView()+'</div>'+card('Saved scenarios',table(['Plan','Projected','Actual',''],items('scenario').map(x=>{
+ const actual=db.fundraisers.find(f=>f.name===x.name&&fundraiserDate(f)===x.day);
+ return [esc(x.name)+' · '+dateText(x.day),money(projection(x.info.inputs).profit),actual&&status(actual.status)==='completed'?money(actual.amount_raised-actual.costs):actual?'Planned':'—',button('Load',"loadSim('"+safeId(x.id)+"')")+(canEdit&&!actual?button('Plan event',"planSim('"+safeId(x.id)+"')"):'')];
+ })));
+}
+function loadSim(id){sim=[...db.items.find(x=>x.id===id).info.inputs.map(num)];render()}
+function saveSim(){modal('Save scenario',field('Event name','name','','text','required')+field('Date','day',today(),'date','required'),v=>saveRecord('v3_items',null,{name:requiredName(v.name),kind:'scenario',day:v.day,info:{inputs:sim}},'Saved'))}
+function planSim(id){
+ const x=db.items.find(x=>x.id===id);
+ fundraiserModal();$('f-name').value=x.name;$('f-event_date').value=x.day;$('f-status').value='Planned';$('f-goal').value=projection(x.info.inputs).revenue;
+}
+function partnerForm(id){
+ const x=items('partner').find(x=>x.id===id)||{},p=x.info||{};
+ modal('Partner details',field('Business','name',x.name||'','text','required')+field('Business contact','contact',p.contact||'')+field('Share (%)','share',p.share||'','number','min="0" max="100" step=".01"')+selectField('Favorite','star',[['no','No'],['yes','Yes']],p.star)+notesField(p.notes||''),v=>saveRecord('v3_items',id,{name:requiredName(v.name),kind:'partner',day:today(),info:v},'Contact saved'));
+}
+function partners(){
+ return heading('Partner directory','Keep business contacts and tips for future officers.',canEdit?button('Add partner','partnerForm()','primary'):'')+
+ card('Contacts',table(['Business','Contact','Share','Notes',''],items('partner').map(x=>[(x.info.star==='yes'?'★ ':'')+esc(x.name),esc(x.info.contact),x.info.share?esc(x.info.share)+'%':'—',esc(x.info.notes),operations(x,'partnerForm')])))+
+ card('Partnership history · all years',table(['Business','Event','Date','Status','Net'],db.fundraisers.filter(f=>f.business_partner).map(f=>[esc(f.business_partner),esc(f.name),dateText(fundraiserDate(f)),esc(f.status),money(f.amount_raised-f.costs)])));
+}
+function calendarPage(){
+ const rows=[];
+ for(const f of db.fundraisers){
+ for(const [d,label] of [[fundraiserDate(f),f.status],[f.deadline,'Deadline']])if(within(d,yearStart(),yearEnd()))rows.push([d,esc(f.name),esc(label),money(f.amount_raised-f.costs),canEdit?button('Open',"fundraiserModal('"+safeId(f.id)+"')"):'']);
+ }
+ for(const e of db.events)if(within(e.target_date,yearStart(),yearEnd()))rows.push([e.target_date,esc(e.name),'Funding deadline',money(e.amount_needed-e.amount_raised)+' left','']);
+ for(const x of annual('scenario'))rows.push([x.day,esc(x.name),'Projection',money(projection(x.info.inputs).profit),'']);
+ return heading('Fundraiser calendar','June through May')+(monthlyData().map((m,i)=>{const entries=rows.filter(r=>+r[0].slice(5,7)===(i+5)%12+1).sort((a,b)=>a[0].localeCompare(b[0]));return entries.length?card(m.month,table(['Date','Event','Status','Amount',''],entries)):''}).join('')||empty());
+}
+function inbox(){
+ const alerts=[];
+ for(const f of db.fundraisers.filter(x=>!['completed','cancelled'].includes(status(x.status)))){
+ const d=f.deadline||fundraiserDate(f);
+ if(d&&d<=localDate(new Date(Date.now()+7*86400000)))alerts.push(esc(f.name)+' · '+dateText(d)+(d<today()?' — check results':' — coming up'));
+ }
+ if(!db.changes.length||Date.now()-Date.parse(db.changes[0].changed)>14*86400000)alerts.push('No changes recorded in V3 during the last 14 days. Check your records.');
+ if(db.history.some(t=>t.state==='pending'))alerts.push('A leadership transfer awaits review.');
+ if(now.getMonth()===4)alerts.push('Review your officer roster and closing balance before May 31.');
+ if(+db.budget.profit_goal>0&&yearFinancials().profit>=db.budget.profit_goal)alerts.push('Annual profit goal reached.');
+ const m=monthlyData().find(x=>x.month===['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][now.getMonth()]);
+ if(fy(today())===schoolYear)alerts.push(m.month+' summary · '+money(m.revenue)+' revenue / '+money(m.profit)+' net');
+ return card('Reminders',alerts.map(x=>'<p>'+x+'</p>').join('')+button(db.pref?.email_enabled?'Disable email digest':'Request email digest','toggleDigest()')+'<p class="small">Optional monthly email and weekly reminders require school-approved email setup. Preferences apply to all your clubs.</p>');
+}
+async function toggleDigest(){
+ try{check(await api.from('v3_preferences').upsert({user_id:user.id,email_enabled:!db.pref?.email_enabled}));await afterWrite('Email preference saved')}catch(e){alert(e.message)}
+}
+function handoff(){
+ if(!membership)return empty('Only club members can see transition notes.');
+ const pending=db.history.find(t=>t.state==='pending');
+ const options=db.members.filter(m=>!m.is_owner&&m.role!=='sponsor').map(m=>[m.user_id,profileName(m.user_id)]);
+ return notice('Sponsor verification requires the club ID '+clubId+' and the sponsor account ID from My Account.')+heading('Leadership succession','A separate club sponsor confirms the transfer. The outgoing owner loses membership and the invite code changes.')+
+ card('Transfer checklist',pending?'<p>'+esc(pending.notes)+'</p><p>Incoming owner · '+esc(profileName(pending.incoming))+'</p>'+(membership.role==='sponsor'?button('Approve transfer','decide(true)','primary'):'')+(membership.role==='sponsor'||isOwner?button('Cancel transfer','decide(false)'):''):
+ isOwner&&options.length?'<form onsubmit="propose(event)">'+selectField('Successor','successor',options)+notesField('','memo','Handoff notes and recommendations')+['Review closing funds and annual reports','Assign incoming roles in Settings','Remove other outgoing officers and verify sponsor'].map(t=>'<p><label><input style="width:auto" required type="checkbox"> '+t+'</label></p>').join('')+'<button class="primary">Send for sponsor approval</button></form>':empty('An owner can nominate a current non-sponsor member.'))+
+ card('Transition archive',db.history.map(t=>'<details><summary>'+dateText(t.requested)+' · '+esc(t.state)+'</summary><p>'+esc(t.notes)+'</p>'+t.roster.map(m=>esc(profileName(m.id))+' · '+esc(m.role)).join('<br>')+'</details>').join('')||empty());
+}
+async function propose(e){e.preventDefault();try{check(await api.rpc('v3_propose',{cid:clubId,...Object.fromEntries(new FormData(e.target))}));await afterWrite('Submitted')}catch(err){alert(err.message)}}
+async function decide(approve){
+ if(!confirm(approve?'Transfer ownership and remove the previous owner?':'Cancel this request?'))return;
+ try{check(await api.rpc('v3_decide',{tid:db.history.find(t=>t.state==='pending').id,approve}));location.reload()}catch(e){alert(e.message)}
+}
+function archiveSummary(){
+ const years=Array.from($('schoolYear').options,o=>+o.value).filter(y=>y<=fy(today())||y===schoolYear).sort((a,b)=>b-a);
+ return card('Annual history · recalculated from recorded activity',table(['June – May','Opening','Revenue','Costs','Closing'],years.map(y=>{
+ const a=financials(y+'-06-01',(y+1)+'-05-31'),open=cents(num(db.seed?.starting_balance)+financials('0001-01-01',y+'-05-31').profit);
+ return [y+'–'+(y+1),money(open),money(a.revenue),money(a.costs),money(open+a.profit)];
+ })));
+}
+
+function requestsPageV3(){
+ const officer=['treasurer','president'].includes(membership?.role);
+ return heading('Requests','Draft school forms · use test data only. A purchase review does not authorize spending.',officer&&club.school_id&&!club.archived_at?
+ button('New fundraiser',"requestForm('fundraiser')",'primary')+button('Purchase request',"requestForm('purchase')"):'')+
+ (!club.school_id?notice('Connect your club to a school first.'):'')+
+ (membership?.role==='sponsor'?notice('Sponsor review requires independent verification by a platform administrator.'):'')+
+ queueView(db.queue||[],officer?'officer':membership?.role)
+}
+function requestForm(kind,id=null){
+ const r=db.queue.find(x=>x.id===id),v=r?.form||{},fund=kind==='fundraiser';
+ const textField=(label,k)=>field(label,k,v[k]||'','text','required maxlength="160"');
+ modal(fund?'Fundraiser proposal':'Purchase request',textField('Title','title')+textField('Purpose','purpose')+
+ field(fund?'Event date':'Needed by','date',v.date||today(),'date','required')+
+ (fund?textField('Location','location')+numeric('Ticket price','price',v.price||0)+field('Attendance','attendance',v.attendance||0,'number','min="0" step="1" required')+numeric('Estimated expenses','estimated_cost',v.estimated_cost||0):
+ textField('Vendor','vendor')+textField('Item','item')+field('Quantity','quantity',v.quantity||1,'number','min="1" step="1" required')+numeric('Unit cost','unit_cost',v.unit_cost||0))+
+ '<p id="estimate"></p>',async values=>{
+ const payload=calculate(values);
+ check(await api.rpc('v3_request',{cid:clubId,action:'submit',category:kind,payload,rid:id,expected:r?.version??null}));
+ await afterWrite('Sent to club sponsor');
+ });
+ function calculate(o){
+ if(fund){o.projected_revenue=cents(o.price*o.attendance);o.projected_profit=cents(o.projected_revenue-o.estimated_cost)}
+ else o.estimated_cost=cents(o.quantity*o.unit_cost);
+ return o
+ }
+ const show=()=>{const o=calculate(Object.fromEntries(new FormData($('modalForm'))));$('estimate').textContent=fund?'Revenue '+money(o.projected_revenue)+' · Net '+money(o.projected_profit):'Estimated total '+money(o.estimated_cost)};
+ $('modalFields').querySelectorAll('input').forEach(el=>el.addEventListener('input',show));show();
+}
+function adjustments(){
+ const opts=[];
+ if(schoolAccess&&!club.archived_at){
+ for(const [source,records,cols] of [['fundraisers',db.fundraisers,['amount_raised','costs']],['club_income',db.income,['amount']],['v3_items',annual('expense'),['amount']]])
+ for(const r of records)for(const col of cols){
+ if(source==='fundraisers'&&fy(fundraiserDate(r))!==schoolYear||source==='club_income'&&fy(r.received_date)!==schoolYear)continue;
+ opts.push({source,r,col})
+ }}
+ db.adjustable=opts;
+ return heading('Financial corrections','Only the affiliated bookkeeper can correct amounts. Changes retain the original value and a reason.')+
+ (schoolAccess?card('Select an amount',table(['Type','Name','Amount',''],opts.map(({source,r,col},i)=>[titleCase(source==='v3_items'?'expense':source)+' · '+titleCase(col),esc(r.name),money(r[col]),button('Correct','correctAmount('+i+')')]))):'')+
+ card('History · all years',table(['Date','Source','Field','Before','After','Reason','Account'],(db.corrections||[]).map(x=>[dateText(x.created_at),esc(x.source),esc(x.field_name),money(x.previous_value),money(x.corrected_value),esc(x.reason),esc(x.actor)])))
+}
+function correctAmount(i){
+ const {source,r,col}=db.adjustable[i];
+ modal('Correct amount',row(r.name,money(r[col]))+numeric('Correct amount','amount',num(r[col]))+field('Reason','why','','text','required maxlength="400"'),async v=>{
+ check(await api.rpc('v3_correct',{cid:clubId,source_table:source,row_id:r.id,col,old_amount:r[col],new_amount:+v.amount,why:v.why}));
+ await afterWrite('Correction recorded')
+ })
+}
+
+const pages={requestsPageV3,adjustments,
+ spending,calendarPage,partners,simulator,handoff,
 
   dashboard:dashboardPage,
 
@@ -3578,6 +3825,8 @@ const pages={
 };
 
 function render(){
+  setAnnual();
+  for(const name of ['handoff','partners'])document.querySelector('[data-page="'+name+'"]').hidden=!membership;
 
   let banner="";
 
@@ -3593,12 +3842,12 @@ function render(){
 
     banner=notice(
       schoolAccess&&!membership
-        ?"School oversight mode — financial records are read-only."
+        ?"Bookkeeper view · use Corrections for documented changes."
         :"You have view-only financial permissions."
     );
   }
 
-  $("content").innerHTML=banner+pages[page]();
+  $("content").innerHTML=banner+alertsBox()+pages[page]()+({dashboard:inbox,budget:milestones,reports:archiveSummary,settings:()=>membership?card('Change history · latest 40',db.changes.map(r=>'<details><summary>'+dateText(r.changed)+' · '+esc(profileName(r.actor))+' · '+esc(r.operation)+' '+esc(r.source)+'</summary>'+esc(JSON.stringify(r.before_data))+' → '+esc(JSON.stringify(r.after_data))+'</details>').join('')):''}[page]?.()||'');
 
   if(page==="fundraisers"){
 
@@ -3862,6 +4111,3 @@ function formatActivityDetails(action, details) {
 
 </body>
 </html>
-
-
-
