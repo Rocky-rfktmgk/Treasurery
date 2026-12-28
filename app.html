@@ -2,126 +2,213 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="theme-color" content="#080e1b">
-<title>Treasurery | Founder Dashboard</title>
+<title>Treasurery | Club Financial Management</title>
+
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
 <style>
 :root{
   --bg:#080e1b;
   --sidebar:#0b1221;
-  --panel:#131e31;
+  --panel:#111c2e;
   --border:#293448;
   --gold:#d4af37;
   --gold-light:#f4dc8c;
   --text:#edf1f7;
-  --muted:#95a2b6;
+  --muted:#94a1b6;
   --green:#51d6a0;
   --red:#ff7887;
   --blue:#72aaff;
 }
+
 *{box-sizing:border-box}
-[hidden]{display:none!important}
+
 body{
   margin:0;
-  min-height:100vh;
-  background:radial-gradient(ellipse at top right,#17253c,#080e1b 55%);
-  background-attachment:fixed;
+  background:var(--bg);
   color:var(--text);
   font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  min-height:100vh;
 }
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background-image:
+    radial-gradient(1px 1px at 25px 35px,#ffffff50 95%,transparent),
+    radial-gradient(1px 1px at 110px 85px,#ffffff25 95%,transparent),
+    radial-gradient(1px 1px at 180px 155px,#d4af3750 95%,transparent),
+    radial-gradient(1px 1px at 65px 170px,#ffffff30 95%,transparent);
+  background-size:230px 200px;
+  opacity:.5;
+  z-index:-1;
+}
+
 button,input,select,textarea{font:inherit}
+
 button{
+  cursor:pointer;
+  color:var(--text);
+  background:#1a2639;
   border:1px solid var(--border);
   border-radius:9px;
   padding:10px 14px;
-  color:var(--text);
-  background:#1b283c;
   font-size:12px;
   font-weight:700;
-  cursor:pointer;
+  transition:.15s;
 }
+
 button:hover{filter:brightness(1.15)}
-button:disabled{opacity:.5;cursor:not-allowed}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
 .primary{
   background:linear-gradient(135deg,#f3dc8c,#b99328);
-  color:#151515;
+  color:#131313;
   border:0;
 }
+
+.danger{
+  color:var(--red);
+  background:#ff788710;
+  border-color:#ff788730;
+}
+
 .sidebar{
   position:fixed;
   inset:0 auto 0 0;
-  width:235px;
+  width:240px;
   background:var(--sidebar);
   border-right:1px solid var(--border);
   padding:24px 15px;
   overflow:auto;
   z-index:30;
 }
-.brand{margin:0 9px 25px}
+
+.brand{
+  margin:0 8px 25px;
+}
+
 .brand h1{
   margin:0;
-  font-size:28px;
+  font-size:26px;
   letter-spacing:-1px;
   background:linear-gradient(135deg,#fff0b6,#c49d2e);
   -webkit-background-clip:text;
   background-clip:text;
   color:transparent;
 }
+
 .brand small{
   font-size:9px;
-  letter-spacing:1.6px;
+  letter-spacing:1.4px;
   color:var(--muted);
 }
-.identity{
-  border:1px solid #d4af3735;
-  background:#d4af3708;
-  border-radius:12px;
+
+.club-identity{
   padding:13px;
-  margin-bottom:25px;
+  border:1px solid var(--border);
+  background:#ffffff05;
+  border-radius:12px;
+  margin-bottom:24px;
+  display:flex;
+  align-items:center;
+  gap:10px;
 }
-.identity strong{
+
+.club-icon{
+  flex-shrink:0;
+  width:40px;
+  height:40px;
+  border-radius:10px;
+  background:#d4af371b;
+  color:var(--gold);
+  display:grid;
+  place-items:center;
+  font-weight:800;
+  overflow:hidden;
+}
+
+.club-icon img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.club-identity strong{
   display:block;
-  color:var(--gold-light);
   font-size:13px;
   overflow-wrap:anywhere;
 }
-.identity small{color:var(--muted);font-size:11px}
+
+.club-identity small{
+  color:var(--muted);
+  font-size:10px;
+}
+
+.nav-label{
+  margin:24px 10px 8px;
+  color:var(--muted);
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:1.3px;
+}
+
 .nav{
   display:block;
   width:100%;
-  margin:6px 0;
-  padding:13px;
   text-align:left;
-  background:transparent;
-  border-color:transparent;
+  padding:12px;
+  margin:4px 0;
   color:var(--muted);
+  background:transparent;
+  border:1px solid transparent;
 }
+
 .nav.active{
   color:var(--gold-light);
-  border-color:#d4af3725;
   background:#d4af3710;
+  border-color:#d4af3725;
   box-shadow:inset 3px 0 var(--gold);
 }
+
 .sidebar-bottom{
+  margin-top:26px;
   display:grid;
-  gap:9px;
-  margin-top:30px;
+  gap:8px;
 }
-main{margin-left:235px;min-height:100vh}
+
+main{
+  margin-left:240px;
+  min-height:100vh;
+}
+
 header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:15px 25px;
   position:sticky;
   top:0;
   z-index:20;
   background:#0b1221f5;
   border-bottom:1px solid var(--border);
-  padding:15px 25px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
 }
-#content{max-width:1550px;padding:28px;margin:auto}
+
+#content{
+  max-width:1550px;
+  margin:auto;
+  padding:27px;
+}
+
 .heading{
   display:flex;
   align-items:flex-start;
@@ -130,75 +217,100 @@ header{
   gap:15px;
   margin-bottom:22px;
 }
-h2{margin:0 0 8px;font-size:28px;letter-spacing:-.6px}
-h3{font-size:16px;margin:0 0 16px}
-p{font-size:13px;color:var(--muted);line-height:1.65}
+
+h2{
+  font-size:28px;
+  margin:0 0 8px;
+  letter-spacing:-.6px;
+}
+
+h3{
+  font-size:16px;
+  margin:0 0 15px;
+}
+
+p{
+  font-size:13px;
+  line-height:1.65;
+  color:var(--muted);
+}
+
 .heading p{margin:0}
+
 .card{
+  background:linear-gradient(145deg,#142035,#101a2a);
   border:1px solid var(--border);
   border-radius:15px;
-  background:linear-gradient(145deg,#152137,#101a2a);
   padding:20px;
-  min-width:0;
   margin-bottom:16px;
-  box-shadow:0 8px 25px #0002;
+  min-width:0;
+  box-shadow:0 8px 24px #0002;
 }
-.metrics,.grid2,.grid3{display:grid;gap:15px}
-.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
-.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+.metrics,.grid2,.grid3{
+  display:grid;
+  gap:15px;
+}
+
+.metrics{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+
+.grid2{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+
+.grid3{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+
 .metric-label{
-  font-size:10px;
-  letter-spacing:.8px;
   text-transform:uppercase;
-  color:var(--muted);
+  letter-spacing:.8px;
   font-weight:750;
+  color:var(--muted);
+  font-size:10px;
 }
+
 .metric-value{
-  font-size:28px;
+  font-size:27px;
   font-weight:800;
   margin:12px 0 7px;
   overflow-wrap:anywhere;
 }
+
+.small{
+  font-size:11px;
+  color:var(--muted);
+}
+
 .gold{color:var(--gold-light)}
 .green{color:var(--green)}
 .red{color:var(--red)}
 .blue{color:var(--blue)}
 .muted{color:var(--muted)}
-.small{font-size:11px;color:var(--muted);line-height:1.6}
-.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.tabs{
+
+.actions{
   display:flex;
   flex-wrap:wrap;
+  align-items:center;
   gap:8px;
-  padding-bottom:17px;
-  margin-bottom:20px;
-  border-bottom:1px solid var(--border);
 }
-.tabs button.active{
-  color:var(--gold-light);
-  border-color:var(--gold);
-  background:#d4af3710;
-}
+
 .summary{
   display:flex;
-  justify-content:space-between;
   align-items:center;
-  gap:15px;
+  justify-content:space-between;
+  gap:14px;
   padding:12px 0;
-  border-bottom:1px solid #ffffff0a;
+  border-bottom:1px solid #ffffff09;
   font-size:13px;
 }
-.summary span:first-child{color:var(--muted)}
-.summary strong{text-align:right;overflow-wrap:anywhere}
-.badge{
-  display:inline-block;
-  border-radius:20px;
-  padding:5px 9px;
-  font-size:10px;
-  font-weight:750;
-  background:#ffffff09;
+
+.summary span:first-child{
+  color:var(--muted);
 }
+
 .progress{
   height:9px;
   background:#ffffff0b;
@@ -206,142 +318,221 @@ p{font-size:13px;color:var(--muted);line-height:1.65}
   overflow:hidden;
   margin:14px 0;
 }
+
 .progress div{
   height:100%;
   border-radius:20px;
   background:linear-gradient(90deg,#a78222,#f3dc8c);
 }
+
+.badge{
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:20px;
+  background:#ffffff09;
+  font-size:10px;
+  font-weight:750;
+}
+
 .table-wrap{overflow:auto}
+
 table{
   width:100%;
   border-collapse:collapse;
   white-space:nowrap;
   font-size:12px;
 }
-td,th{
+
+th,td{
   text-align:left;
-  padding:13px 10px;
-  border-bottom:1px solid #ffffff0a;
+  padding:12px 10px;
+  border-bottom:1px solid #ffffff09;
 }
-th{color:var(--muted);text-transform:uppercase;font-size:10px}
-td button{padding:7px 10px;font-size:11px}
-.empty{text-align:center;padding:30px 15px;font-size:13px;color:var(--muted)}
-.notice{
-  padding:12px 14px;
-  border:1px solid #d4af3735;
-  background:#d4af370b;
-  color:#e2d1a6;
-  border-radius:10px;
-  font-size:12px;
-  line-height:1.65;
-  margin-bottom:17px;
+
+th{
+  text-transform:uppercase;
+  font-size:10px;
+  color:var(--muted);
 }
-.error{
-  color:#ffb1b9;
-  background:#ff788710;
-  border-color:#ff788740;
+
+td button{
+  font-size:10px;
+  padding:7px 10px;
 }
+
+.empty{
+  padding:28px 12px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+}
+
 label{
   display:block;
-  color:#bdc8db;
   font-size:12px;
+  color:#bac7d9;
   font-weight:650;
-  margin-bottom:8px;
+  margin:0 0 7px;
 }
+
 input,select,textarea{
   width:100%;
   min-width:0;
-  color:var(--text);
-  background:#080f1c;
+  background:#080f1b;
   border:1px solid var(--border);
   border-radius:8px;
+  color:var(--text);
   padding:11px;
   outline:none;
   color-scheme:dark;
 }
-input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+
+input:focus,select:focus,textarea:focus{
+  border-color:var(--gold);
+}
+
 textarea{resize:vertical}
-.field{min-width:0;margin-bottom:16px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}
+
+.field{
+  margin-bottom:15px;
+  min-width:0;
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0 15px;
+}
+
 .full{grid-column:1/-1}
+
+.notice{
+  padding:13px;
+  border:1px solid #d4af3735;
+  background:#d4af370a;
+  color:#e0cfa4;
+  border-radius:9px;
+  font-size:12px;
+  line-height:1.6;
+  margin-bottom:17px;
+}
+
+.error{
+  color:#ffb0b8;
+  background:#ff788711;
+  border-color:#ff788740;
+}
+
 dialog{
+  width:min(700px,calc(100% - 24px));
+  max-height:92vh;
+  overflow:auto;
   background:#131e30;
   color:var(--text);
   border:1px solid var(--border);
   border-radius:17px;
   padding:24px;
-  width:min(700px,calc(100% - 26px));
-  max-height:92vh;
-  overflow:auto;
 }
-dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}
+
+dialog::backdrop{
+  background:#000b;
+  backdrop-filter:blur(6px);
+}
+
 .dialog-head{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:12px;
+  gap:15px;
   margin-bottom:20px;
 }
-.dialog-head h3{margin:0;font-size:21px}
+
+.dialog-head h3{
+  margin:0;
+  font-size:21px;
+}
+
+#toast{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  max-width:90%;
+  background:#c49c31;
+  color:#111;
+  font-weight:700;
+  padding:13px 20px;
+  border-radius:10px;
+  display:none;
+  z-index:100;
+  font-size:13px;
+}
+
 .chart{overflow:auto}
-.chart svg{width:100%;min-width:540px;height:auto}
+
+.chart svg{
+  width:100%;
+  min-width:590px;
+  height:auto;
+}
+
+#menu{display:none}
+
 #loading{
   position:fixed;
   inset:0;
-  background:#080e1b;
   z-index:200;
+  background:#080e1b;
   display:flex;
   align-items:center;
   justify-content:center;
   text-align:center;
   padding:25px;
 }
+
 .spinner{
-  width:32px;
-  height:32px;
+  margin:20px auto;
+  width:30px;
+  height:30px;
   border:3px solid #d4af3720;
   border-top-color:var(--gold);
   border-radius:50%;
   animation:spin 1s linear infinite;
-  margin:20px auto;
 }
-@keyframes spin{to{transform:rotate(360deg)}}
-#toast{
-  display:none;
-  position:fixed;
-  bottom:20px;
-  right:20px;
-  max-width:90%;
-  padding:14px 20px;
-  border-radius:10px;
-  background:#c39b31;
-  color:#111;
-  font-size:13px;
-  font-weight:750;
-  z-index:100;
+
+@keyframes spin{
+  to{transform:rotate(360deg)}
 }
-#menu{display:none}
+
 @media(max-width:1150px){
-  .metrics,.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metrics,.grid3{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
 }
+
 @media(max-width:850px){
   .grid2{grid-template-columns:1fr}
 }
+
 @media(max-width:700px){
-  .sidebar{transform:translateX(-100%);transition:.2s}
+  .sidebar{
+    transform:translateX(-100%);
+    transition:.2s;
+  }
+
   .sidebar.open{transform:translateX(0)}
   main{margin-left:0}
   #menu{display:inline-block}
   #content{padding:17px}
   header{padding:13px 16px}
 }
-@media(max-width:450px){
-  .metrics,.grid3,.form-grid{grid-template-columns:1fr}
-  .card{padding:17px}
-}
-@media(prefers-reduced-motion:reduce){
-  .spinner{animation:none}
-  .sidebar{transition:none}
+
+@media(max-width:460px){
+  .metrics,.grid3,.form-grid{
+    grid-template-columns:1fr;
+  }
+
+  .card{padding:16px}
+  dialog{padding:17px}
 }
 </style>
 <style>
@@ -376,100 +567,158 @@ button,.card,.club-card,.feature{transition:transform .22s,border-color .22s,box
  .feature p,.feature h3{font-size:14px}
  .feature,.auth-card,.metric-value,.card h3{animation:none!important}
 }</style></head>
+
 <body>
 
 <div id="loading">
   <div>
     <h2 class="gold">Treasurery</h2>
     <div class="spinner"></div>
-    <p>Verifying founder authorization...</p>
+    <p id="loadingText">Loading your club workspace...</p>
   </div>
 </div>
 
 <aside class="sidebar" id="sidebar">
+
   <div class="brand">
     <h1>Treasurery</h1>
-    <small>FOUNDER WORKSPACE</small>
+    <small>STUDENT FINANCIAL MANAGEMENT</small>
   </div>
 
-  <div class="identity">
-    <strong id="founderName">Founder</strong>
-    <small>Authorized platform access</small>
+  <div class="club-identity">
+    <div class="club-icon" id="clubIcon">T</div>
+
+    <div>
+      <strong id="clubName">Club</strong>
+      <small id="roleName">Loading...</small>
+    </div>
   </div>
 
-  <button class="nav active" data-page="overview">
-    ◈ Overview
+  <div class="nav-label">Workspace</div>
+
+  <button class="nav active" data-page="dashboard">
+    ◈ Dashboard
   </button>
 
-  <button class="nav" data-page="analytics">
-    ↗ Analytics
+  <button class="nav" data-page="budget">
+    ▤ Budget
   </button>
 
-  <button class="nav" data-page="schools">
-    ▤ Schools & Licensing
+  <button class="nav" data-page="fundraisers">
+    $ Fundraisers
   </button>
 
-  <button class="nav" data-page="finances">
-    $ Business Finances
+  <button class="nav" data-page="income">
+    + Additional Income
   </button>
+
+  <button class="nav" data-page="events">
+    ◎ Event Goals
+  </button>
+
+  <button class="nav" data-page="spending">General expenses</button>
+  <button class="nav" data-page="requestsPageV3">Requests</button><button class="nav" data-page="adjustments">Corrections</button><button class="nav" data-page="calendarPage">Calendar</button>
+  <button class="nav" data-page="partners">Partners</button>
+  <button class="nav" data-page="simulator">Simulator</button>
+  <button class="nav" data-page="handoff">Succession</button>
+  <div class="nav-label">Analytics</div>
+
+  <button class="nav" data-page="trends">
+    ↗ Monthly Trends
+  </button>
+
+  <button class="nav" data-page="reports">
+    ▣ Reports
+  </button>
+
+  <div class="nav-label">Administration</div>
 
   <button class="nav" data-page="settings">
     ⚙ Settings
   </button>
 
   <div class="sidebar-bottom">
-    <button onclick="location.href='clubs.html'">
-      ← Club Workspace
+
+    <button onclick="window.location.href='clubs.html'">
+      ← My Clubs
     </button>
 
-    <button onclick="logout()">Sign Out</button>
+    <button onclick="logout()">
+      Sign Out
+    </button>
 
     <div class="small" style="text-align:center;padding:8px">
-      Treasurery Founder V3.0
+      Treasurery V3.0
     </div>
+
   </div>
+
 </aside>
 
 <main>
-  <header>
-    <div class="actions">
-      <button id="menu">☰</button>
-      <strong id="pageTitle">Overview</strong>
-    </div>
-    <div class="actions">
-      <span class="small green">● Authorized</span>
-      <button onclick="refreshDashboard()">Refresh</button>
-    </div>
-  </header>
 
-  <div id="content"></div>
+<header>
+
+  <div class="actions">
+    <button id="menu">☰</button>
+    <strong id="pageTitle">Dashboard</strong>
+  </div>
+
+  <div class="actions">
+
+    <select id="schoolYear"
+      style="width:125px;font-size:11px">
+    </select>
+
+    <span id="connectionStatus" class="small green">
+      ● Connected
+    </span>
+
+  </div>
+
+</header>
+
+<div id="content"></div>
+
 </main>
 
 <dialog id="modal">
+
   <div class="dialog-head">
-    <h3 id="modalTitle">Manage Record</h3>
-    <button onclick="closeModal()" type="button">×</button>
+    <h3 id="modalTitle">Add Record</h3>
+    <button type="button" onclick="closeModal()">×</button>
   </div>
 
   <form id="modalForm">
+
     <div id="modalError"></div>
+
     <div class="form-grid" id="modalFields"></div>
 
     <div class="actions" style="justify-content:flex-end">
-      <button type="button" onclick="closeModal()">Cancel</button>
-      <button class="primary" type="submit" id="modalSave">Save</button>
+
+      <button type="button" onclick="closeModal()">
+        Cancel
+      </button>
+
+      <button class="primary" id="modalSave" type="submit">
+        Save Record
+      </button>
+
     </div>
+
   </form>
+
 </dialog>
 
-<div id="toast" role="status"></div>
+<div id="toast"></div>
 
 <script>
 "use strict";
 
 /* ==========================================
    SUPABASE CONNECTION
-========================================== */
+   ========================================== */
 
 const SUPABASE_URL =
   "https://pnynheaaybivlexidgka.supabase.co";
@@ -477,44 +726,50 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
   "sb_publishable_qP03WN5DLUAUAQiMI0Gbzw_fLwXJzCH";
 
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 let api;
 let user;
-let authorized=false;
-let page="overview";
-let analyticsTab="users";
-let schoolTab="schools";
-let financeTab="payments";
-let monthsBack=12;
+let club;
+let membership=null;
+let schoolAccess=false;
+
+let canEdit=false;
+let canManage=false;
+let isOwner=false;
+
+let page="dashboard";
+let clubId=sessionStorage.getItem("selectedClubId");
+
+let fundraiserFilter="all";
+let fundraiserSearch="";
+let incomeFilter="all";
+
 let toastTimer;
-let generation=0;
-let refreshing=false;
-let growthRequest=0;
 
-function blankData(){
-  return {
-    analytics:{},
-    growth:[],
-    schools:[],
-    packages:[],
-    payments:[],
-    expenses:[],
-    snapshots:[],
-    activity:[],
-    admins:[]
-  };
-}
+const now=new Date();
 
-let db=blankData();
+let schoolYear=now.getMonth()>=5
+  ?now.getFullYear()
+  :now.getFullYear()-1;
+
+let db={
+  budget:null,
+  fundraisers:[],
+  income:[],
+  events:[],
+  members:[],
+  profiles:[],
+  activity:[]
+};
 
 /* ==========================================
-   GENERAL HELPERS
-========================================== */
+   UTILITIES
+   ========================================== */
 
 function num(value){
-  const n=Number(value);
-  return Number.isFinite(n)?n:0;
+  const v=Number(value);
+  return Number.isFinite(v)?v:0;
 }
 
 function money(value){
@@ -522,10 +777,6 @@ function money(value){
     style:"currency",
     currency:"USD"
   });
-}
-
-function count(value){
-  return num(value).toLocaleString("en-US");
 }
 
 function esc(value){
@@ -542,19 +793,16 @@ function esc(value){
 }
 
 function validId(value){
-  return typeof value==="string"&&
+  return typeof value==="string" &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }
 
 function safeId(value){
-  if(!validId(value)){
-    throw new Error("Invalid record ID.");
-  }
+  if(!validId(value))throw new Error("Invalid record ID.");
   return value;
 }
 
-function today(){
-  const d=new Date();
+function localDate(d=new Date()){
   return [
     d.getFullYear(),
     String(d.getMonth()+1).padStart(2,"0"),
@@ -562,79 +810,59 @@ function today(){
   ].join("-");
 }
 
+function today(){return localDate()}
+
 function dateText(value){
+
   if(!value)return "—";
 
-  const d=new Date(
-    String(value).slice(0,10)+"T00:00:00"
-  );
+  const d=new Date(value.slice(0,10)+"T00:00:00");
 
   return Number.isNaN(d.getTime())
     ?esc(value)
     :d.toLocaleDateString("en-US",{
-      month:"short",
-      day:"numeric",
-      year:"numeric"
+      month:"short",day:"numeric",year:"numeric"
     });
 }
 
-function timeText(value){
-  if(!value)return "—";
-  const d=new Date(value);
-  return Number.isNaN(d.getTime())
-    ?esc(value)
-    :d.toLocaleString("en-US");
+function total(items,key){
+  return items.reduce((sum,item)=>sum+num(item[key]),0);
+}
+
+function clamp(value){
+  return Math.max(0,Math.min(100,num(value)));
+}
+
+function profitColor(value){
+  return value>=0?"green":"red";
 }
 
 function titleCase(value){
-  return String(value||"")
-    .replaceAll("_"," ")
+  return String(value||"").replaceAll("_"," ")
     .replace(/\b\w/g,c=>c.toUpperCase());
 }
 
-function requiredName(value){
-  const text=String(value||"").trim();
-  if(!text){
-    throw new Error("Enter a name or description.");
-  }
-  return text;
+function status(value){
+  return String(value||"active").toLowerCase();
 }
 
-function check(result){
-  if(result.error){
-    throw new Error(result.error.message);
-  }
-  return result.data;
+function fundraiserDate(f){
+  return f.event_date||f.deadline||f.created_at?.slice(0,10)||"";
 }
 
 function find(collection,id){
   return db[collection].find(x=>x.id===id);
 }
 
-function stat(key){
-  return num(db.analytics[key]);
-}
-
-function combinedBalance(stats=db.analytics){
-  const value=stats.combined_club_balances;
-
-  if(value===null||value===undefined||value===""){
-    return "—";
-  }
-
-  return Number.isFinite(Number(value))
-    ?money(value)
-    :"—";
-}
-
-function percent(value,total){
-  return total>0?value/total*100:0;
+function requiredName(value){
+  const text=String(value||"").trim();
+  if(!text)throw new Error("Enter a name.");
+  return text;
 }
 
 function notify(message){
   $("toast").textContent=message;
   $("toast").style.display="block";
-
   clearTimeout(toastTimer);
 
   toastTimer=setTimeout(()=>{
@@ -642,176 +870,108 @@ function notify(message){
   },3000);
 }
 
-function schoolStatus(school){
-  if(school.license_status==="suspended"){
-    return "suspended";
+function check(result){
+
+  if(result.error){
+    throw new Error(result.error.message);
   }
 
-  if(school.license_status==="expired"){
-    return "expired";
-  }
-
-  if(school.license_end&&school.license_end<today()){
-    return "expired";
-  }
-
-  if(school.license_start&&school.license_start>today()){
-    return "scheduled";
-  }
-
-  return school.license_status;
+  return result.data;
 }
 
-function isRemovedMetric(key){
-  return /projection/i.test(String(key));
+function roleLabel(member){
+
+  if(!member)return "School Financial Viewer";
+
+  const label=member.role==="custom"
+    ?member.custom_role_name||"Custom"
+    :titleCase(member.role||"unassigned");
+
+  if(member.is_owner){
+    return member.role==="unassigned"
+      ?"Owner"
+      :"Owner · "+label;
+  }
+
+  return label;
 }
 
-/* ==========================================
-   SECURE API ACCESS
-========================================== */
+function profileName(id){
 
-async function rpc(name,args={}){
-  if(!authorized){
-    throw new Error("Founder authorization required.");
+  if(id===user?.id){
+    return db.profiles.find(p=>p.id===id)?.full_name
+      ||user.user_metadata?.full_name
+      ||user.email
+      ||"You";
   }
 
-  return check(await api.rpc(name,args));
+  return db.profiles.find(p=>p.id===id)?.full_name
+    ||"Club member";
 }
 
-async function verifyAuthorization(){
-  const result=await api.auth.getUser();
+function yearStart(){
+  return `${schoolYear}-06-01`;
+}
 
-  if(result.error||!result.data.user){
-    clearPrivateData();
-    location.replace("index.html");
-    return false;
-  }
+function yearEnd(){
+  return `${schoolYear+1}-05-31`;
+}
 
-  const current=result.data.user;
+function within(value,start,end){
+  return Boolean(value&&value>=start&&value<=end);
+}
 
-  if(user&&user.id!==current.id){
-    clearPrivateData();
-  }
-
-  user=current;
-
-  const allowed=check(
-    await api.rpc("is_platform_admin")
+function selectedFundraisers(){
+  return db.fundraisers.filter(f=>
+    within(fundraiserDate(f),yearStart(),yearEnd())
   );
-
-  authorized=allowed===true;
-
-  if(!authorized){
-    throw new Error(
-      "Your account is not authorized to access "+
-      "the Treasurery Founder Dashboard."
-    );
-  }
-
-  return true;
 }
 
-async function loadData(){
-  const requestGeneration=generation;
-  const accountId=user.id;
-
-  const results=await Promise.all([
-    rpc("get_platform_analytics_v21"),
-
-    rpc("get_platform_growth",{
-      months_back:monthsBack
-    }),
-
-    rpc("get_platform_schools"),
-
-    rpc("get_platform_packages"),
-
-    rpc("get_platform_payments"),
-
-    rpc("get_platform_expenses"),
-
-    rpc("get_platform_snapshots"),
-
-    rpc("get_platform_activity"),
-
-    rpc("get_platform_admins"),rpc("v3_directory")
-  ]);
-
-  if(
-    !authorized||
-    generation!==requestGeneration||
-    user.id!==accountId
-  ){
-    throw new Error("Founder session changed.");
-  }
-
-  db.analytics=results[0]||{};
-  db.growth=results[1]||[];
-  db.schools=results[2]||[];
-  db.packages=results[3]||[];
-  db.payments=results[4]||[];
-  db.expenses=results[5]||[];
-  db.snapshots=results[6]||[];
-  db.activity=results[7]||[];
-  db.admins=results[8]||[];db.directory=results[9]||[];
-
-  const founder=db.admins.find(
-    a=>a.user_id===user.id
+function selectedIncome(){
+  return db.income.filter(i=>
+    within(i.received_date,yearStart(),yearEnd())
   );
-
-  $("founderName").textContent=
-    founder?.full_name||
-    user.user_metadata?.full_name||
-    "Platform Founder";
 }
 
-async function refreshDashboard(){
-  if(refreshing)return;
+function safeImage(value){
 
-  refreshing=true;
+  if(!value)return "";
 
   try{
-    const allowed=await verifyAuthorization();
-    if(!allowed)return;
+    const url=new URL(value);
 
-    await loadData();
-    render();
+    if(url.protocol!=="https:")return "";
 
-    $("loading").style.display="none";
-
-    notify("Dashboard refreshed");
+    return url.href;
   }
-  catch(error){
-    showBlocked(error.message);
-  }
-  finally{
-    refreshing=false;
+  catch{
+    return "";
   }
 }
 
 /* ==========================================
-   UI COMPONENTS
-========================================== */
+   UI HELPERS
+   ========================================== */
 
 function button(text,action,style=""){
-  return `<button type="button"
-    class="${style}"
-    onclick="${esc(action)}">
-    ${esc(text)}
-  </button>`;
+  return `<button class="${style}"
+    onclick="${action}">${esc(text)}</button>`;
 }
 
 function heading(title,description,actions=""){
-  return `<div class="heading">
-    <div>
-      <h2>${esc(title)}</h2>
-      <p>${esc(description)}</p>
-    </div>
-    <div class="actions">${actions}</div>
-  </div>`;
+
+  return `
+    <div class="heading">
+      <div>
+        <h2>${esc(title)}</h2>
+        <p>${esc(description)}</p>
+      </div>
+      <div class="actions">${actions}</div>
+    </div>`;
 }
 
 function card(title,body){
+
   return `<div class="card">
     <h3>${esc(title)}</h3>
     ${body}
@@ -819,78 +979,61 @@ function card(title,body){
 }
 
 function metric(label,value,sub="",color=""){
+
   return `<div class="card">
     <div class="metric-label">${esc(label)}</div>
     <div class="metric-value ${color}">${value}</div>
-    ${sub?`<div class="small">${esc(sub)}</div>`:""}
+    <div class="small">${esc(sub)}</div>
   </div>`;
 }
 
 function row(label,value){
+
   return `<div class="summary">
     <span>${esc(label)}</span>
     <strong>${value}</strong>
   </div>`;
 }
 
+function progress(value){
+
+  return `<div class="progress">
+    <div style="width:${clamp(value)}%"></div>
+  </div>`;
+}
+
 function notice(text,type=""){
+
   return `<div class="notice ${type}">${esc(text)}</div>`;
 }
 
 function empty(text="No records yet."){
+
   return `<div class="empty">${esc(text)}</div>`;
 }
 
-function progress(value){
-  return `<div class="progress">
-    <div style="width:${
-      Math.max(0,Math.min(100,num(value)))
-    }%"></div>
-  </div>`;
-}
-
-function badge(value){
-  const color={
-    active:"green",
-    received:"green",
-    pilot:"gold",
-    pending:"gold",
-    scheduled:"blue",
-    expired:"red",
-    suspended:"red",
-    refunded:"red",
-    cancelled:"muted"
-  }[value]||"muted";
-
-  return `<span class="badge ${color}">
-    ${esc(titleCase(value))}
-  </span>`;
-}
-
 function table(headers,rows){
+
   if(!rows.length)return empty();
 
   return `<div class="table-wrap">
     <table>
-      <thead>
-        <tr>
-          ${headers.map(h=>`<th>${esc(h)}</th>`).join("")}
-        </tr>
-      </thead>
-
+      <thead><tr>
+        ${headers.map(h=>`<th>${esc(h)}</th>`).join("")}
+      </tr></thead>
       <tbody>
-        ${rows.map(r=>`
-          <tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>
-        `).join("")}
+        ${rows.map(r=>`<tr>
+          ${r.map(c=>`<td>${c}</td>`).join("")}
+        </tr>`).join("")}
       </tbody>
     </table>
   </div>`;
 }
 
 function field(label,name,value="",type="text",extra=""){
+
   return `<div class="field">
     <label for="f-${esc(name)}">${esc(label)}</label>
-
     <input id="f-${esc(name)}"
       name="${esc(name)}"
       type="${esc(type)}"
@@ -899,17 +1042,18 @@ function field(label,name,value="",type="text",extra=""){
   </div>`;
 }
 
-function numeric(label,name,value=0,integer=false){
+function numeric(label,name,value=0){
+
   return field(
     label,name,value,"number",
-    `min="0" step="${integer?1:".01"}" required`
+    'min="0" step=".01" required'
   );
 }
 
 function selectField(label,name,options,value=""){
+
   return `<div class="field">
     <label for="f-${esc(name)}">${esc(label)}</label>
-
     <select id="f-${esc(name)}" name="${esc(name)}">
       ${options.map(([k,t])=>`
         <option value="${esc(k)}"
@@ -921,64 +1065,306 @@ function selectField(label,name,options,value=""){
   </div>`;
 }
 
-function notesField(label,name,value=""){
-  return `<div class="field full">
-    <label for="f-${esc(name)}">${esc(label)}</label>
+function notesField(value="",name="notes",label="Notes"){
 
-    <textarea id="f-${esc(name)}"
-      name="${esc(name)}"
-      rows="3">${esc(value)}</textarea>
+  return `<div class="field full">
+    <label>${esc(label)}</label>
+    <textarea name="${esc(name)}" rows="3">${esc(value)}</textarea>
   </div>`;
 }
 
-function tabs(items,selected,handler){
-  return `<div class="tabs">
-    ${items.map(([key,label])=>button(
-      label,
-      `${handler}('${key}')`,
-      selected===key?"active":""
-    )).join("")}
+function recordActions(edit,del){
+
+  return `<div class="actions">
+    ${canEdit?button("Edit",edit):""}
+    ${canManage?button("Delete",del,"danger"):""}
   </div>`;
 }
 
 /* ==========================================
-   MODALS
-========================================== */
+   DATA LOADING
+   ========================================== */
 
-function modal(title,fields,callback,saveLabel="Save"){
-  if(!authorized)return;
+async function loadDesk(cid){
+ let q=api.from('v3_requests').select('*').order('updated_at',{ascending:false});
+ if(cid)q=q.eq('club_id',cid);
+ db.queue=check(await q);
+ db.alerts=check(await api.from('v3_alerts').select('*').eq('recipient',user.id).order('created_at',{ascending:false}).limit(100));
+}
+function alertsBox(){
+ const a=db.alerts||[], unread=a.filter(x=>!x.seen);
+ return '<details class="card"><summary>Notifications · '+unread.length+' unread in latest 100</summary>'+
+ (unread.length?button('Mark displayed as read','readAlerts()'):'')+
+ (a.map(x=>'<p>'+(x.seen?'':'● ')+esc(x.message)+' · '+esc(new Date(x.created_at).toLocaleString())+'</p>').join('')||'No messages yet.')+'</details>';
+}
+async function readAlerts(){
+ try{check(await api.from('v3_alerts').update({seen:true}).in('id',db.alerts.map(x=>x.id)).eq('recipient',user.id));await afterWrite('Notifications updated')}catch(e){alert(e.message)}
+}
+function queueView(rows,role){
+ return rows.map(r=>{
+ const id=safeId(r.id), label=r.kind==='purchase'?'Purchase request':'Fundraiser';
+ const act=(a,t)=>button(t,"reviewForm('"+id+"','"+a+"')");
+ const buttons=role==='sponsor'&&r.stage==='sponsor'?act('forward','Forward')+act('revision','Request changes'):
+ role==='principal'&&r.stage==='principal'?act('approved','Approve')+act('revision','Request changes')+act('denied','Deny'):
+ role==='bookkeeper'&&r.stage==='bookkeeper'?act('reviewed','Mark reviewed')+act('revision','Request changes'):
+ role==='officer'&&r.author===user.id&&r.stage==='revision'?button('Revise',"requestForm('"+r.kind+"','"+id+"')"):'';
+ const group=db.clubs?.find(c=>c.id===r.club_id)?.name;
+ return card(esc(r.form.title)+' · '+esc(titleCase(r.stage)), '<p>'+esc(group||label)+' · '+esc(r.form.date)+'</p>'+
+ Object.entries(r.form).map(([k,v])=>row(titleCase(k),esc(String(v)))).join('')+
+ '<details><summary>Review history</summary>'+r.history.map(x=>'<p>'+esc(x.stage)+' · '+esc(new Date(x.at).toLocaleString())+' '+esc(x.note||'')+'</p>').join('')+'</details><div class="actions">'+buttons+'</div>')
+ }).join('')||'<p>No requests here yet.</p>';
+}
+function reviewForm(id,action){
+ const r=db.queue.find(x=>x.id===id);
+ modal(titleCase(action),field('Review note','note','','text',['denied','revision'].includes(action)?'required':'')+'<p>Draft workflow. Purchase review does not authorize spending.</p>',async v=>{
+ check(await api.rpc('v3_request',{cid:r.club_id,action,rid:id,expected:r.version,note:v.note}));
+ await afterWrite('Decision saved')
+ });
+}
+
+async function loadData(){
+
+  const results=await Promise.all([
+
+    api.from("budget_plans")
+      .select("*")
+      .eq("club_id",clubId)
+      .maybeSingle(),
+
+    allRows("fundraisers").then(data=>({data:data.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))})),
+
+    allRows("club_income").then(data=>({data:data.sort((a,b)=>b.received_date.localeCompare(a.received_date))})),
+
+    api.from("event_goals")
+      .select("*")
+      .eq("club_id",clubId)
+      .order("created_at",{ascending:false}),
+
+    api.from("activity_log")
+      .select("*")
+      .eq("club_id",clubId)
+      .order("created_at",{ascending:false})
+      .limit(100)
+
+  ]);
+
+  const values=results.map(check);
+
+  db.seed=values[0];
+  db.fundraisers=values[1]||[];
+  db.income=values[2]||[];
+  db.events=values[3]||[];
+  db.activity=values[4]||[];
+
+  db.members=[];
+  db.profiles=[];
+
+  if(membership){
+
+    db.members=check(
+      await api.from("club_members")
+        .select("*")
+        .eq("club_id",clubId)
+    )||[];
+
+    const ids=db.members.map(m=>m.user_id);
+
+    if(ids.length){
+
+      db.profiles=check(
+        await api.from("profiles")
+          .select("id,full_name")
+          .in("id",ids)
+      )||[];
+    }
+  }
+
+  await extraData();
+  await loadDesk(clubId);
+  db.corrections=check(await api.from('v3_corrections').select('*').eq('club_id',clubId).order('created_at',{ascending:false}));
+  populateYears();
+}
+
+function populateYears(){
+
+  const current=new Date();
+
+  const thisYear=current.getMonth()>=5
+    ?current.getFullYear()
+    :current.getFullYear()-1;
+
+  const years=new Set([
+    thisYear-1,thisYear,thisYear+1,schoolYear
+  ]);
+
+  const values=[
+    ...db.items.map(x=>x.day),...db.years.map(y=>y.yr+"-06-01"),...db.fundraisers.map(fundraiserDate),
+    ...db.income.map(i=>i.received_date)
+  ];
+
+  values.forEach(value=>{
+
+    if(!/^\d{4}-\d{2}-\d{2}/.test(value||""))return;
+
+    const year=Number(value.slice(0,4));
+    const month=Number(value.slice(5,7));
+
+    if(year>=2000&&year<=2100){
+      years.add(month>=6?year:year-1);
+    }
+  });
+
+  $("schoolYear").innerHTML=[...years]
+    .filter(y=>y>=2000&&y<=2100)
+    .sort((a,b)=>b-a)
+    .map(y=>`
+      <option value="${y}" ${y===schoolYear?"selected":""}>
+        ${y}–${String(y+1).slice(2)}
+      </option>
+    `).join("");
+}
+
+async function loadAccess(){
+
+  const result=await api.auth.getUser();
+
+  if(result.error||!result.data.user){
+    location.replace("index.html");
+    return false;
+  }
+
+  user=result.data.user;
+
+  if(!validId(clubId)){
+    location.replace("clubs.html");
+    return false;
+  }
+
+  club=check(
+    await api.from("clubs")
+      .select("id,name,created_at,created_by,school_id,school_name,sponsor_name,logo_url,archived_at")
+      .eq("id",clubId)
+      .maybeSingle()
+  );
+
+  if(!club){
+    throw new Error("Club not found or access denied.");
+  }
+
+  membership=check(
+    await api.from("club_members")
+      .select("*")
+      .eq("club_id",clubId)
+      .eq("user_id",user.id)
+      .maybeSingle()
+  );
+
+  const results=await Promise.all([
+
+    api.rpc("can_view_school_club_finances",{
+      check_club_id:clubId
+    }),
+
+    api.rpc("can_edit_finances",{
+      check_club_id:clubId
+    }),
+
+    api.rpc("can_manage_finances",{
+      check_club_id:clubId
+    })
+
+  ]);
+
+  schoolAccess=Boolean(check(results[0]));
+
+  isOwner=Boolean(membership?.is_owner);
+
+  canEdit=Boolean(check(results[1]))&&
+    Boolean(membership)&&!club.archived_at;
+
+  canManage=Boolean(check(results[2]))&&
+    Boolean(membership)&&!club.archived_at;
+
+  if(!membership&&!schoolAccess){
+    throw new Error(
+      "You do not have financial access to this club."
+    );
+  }
+
+  updateIdentity();
+
+  return true;
+}
+
+function updateIdentity(){
+
+  $("clubName").textContent=club.name;
+
+  $("roleName").textContent=
+    roleLabel(membership)+
+    (club.archived_at?" · Archived":"");
+
+  const icon=$("clubIcon");
+  const image=safeImage(club.logo_url);
+
+  icon.textContent=club.name?.slice(0,1).toUpperCase()||"T";
+
+  if(image){
+
+    const img=document.createElement("img");
+
+    img.src=image;
+    img.alt="Club logo";
+
+    img.onerror=()=>img.remove();
+
+    icon.appendChild(img);
+
+    icon.firstChild.nodeValue="";
+  }
+}
+
+/* ==========================================
+   MODALS AND DATABASE WRITES
+   ========================================== */
+
+function modal(title,fields,callback){
 
   $("modalTitle").textContent=title;
   $("modalFields").innerHTML=fields;
   $("modalError").innerHTML="";
-  $("modalSave").textContent=saveLabel;
-  $("modalSave").disabled=false;
 
   $("modalForm").onsubmit=async e=>{
+
     e.preventDefault();
 
-    const save=$("modalSave");
+    const saveButton=$("modalSave");
 
-    if(save.disabled||!authorized)return;
+    if(saveButton.disabled)return;
 
-    save.disabled=true;
-    save.textContent="Saving...";
+    saveButton.disabled=true;
+    saveButton.textContent="Saving...";
     $("modalError").innerHTML="";
 
     try{
+
       const values=Object.fromEntries(
         new FormData(e.target)
       );
 
       await callback(values);
+
     }
     catch(error){
+
       $("modalError").innerHTML=
         notice(error.message,"error");
+
     }
     finally{
-      save.disabled=false;
-      save.textContent=saveLabel;
+
+      saveButton.disabled=false;
+      saveButton.textContent="Save Record";
     }
   };
 
@@ -988,1937 +1374,2102 @@ function modal(title,fields,callback,saveLabel="Save"){
 }
 
 function closeModal(){
+
   if($("modal").open){
     $("modal").close();
   }
 }
 
-async function afterWrite(message){
+async function logActivity(action,details={}){
+
+  if(!membership)return;
+
+  const result=await api.from("activity_log").insert({
+    club_id:clubId,
+    actor_id:user.id,
+    action,
+    details
+  });
+
+  if(result.error){
+    console.warn("Activity log:",result.error.message);
+  }
+}
+
+async function afterWrite(message,action,details={}){
+
   closeModal();
 
+  if(action)await logActivity(action,details);
+
   try{
-    const allowed=await verifyAuthorization();
-    if(!allowed)return;
 
     await loadData();
+
     render();
+
     notify(message);
+
   }
   catch(error){
-    showBlocked(
-      "The record may have been saved, but "+
-      "refreshing failed. "+error.message
+
+    alert(
+      "The change was saved, but refreshing the workspace failed. "+
+      "Reload the page. "+error.message
     );
   }
 }
 
-/* ==========================================
-   CHARTS
-========================================== */
+async function saveRecord(tableName,id,values,message){
 
-function monthLabel(value){
-  const date=new Date(value+"-01T00:00:00");
+  if(!canEdit)throw new Error("You have read-only access.");
 
-  return date.toLocaleDateString("en-US",{
-    month:"short",
-    year:"2-digit"
-  });
-}
+  if(id){
 
-function lineChart(rows,series,currency=false){
-  if(!rows.length)return empty("No chart data.");
+    safeId(id);
 
-  const width=850;
-  const height=270;
-  const left=85;
-  const right=820;
-  const top=20;
-  const bottom=220;
+    check(
+      await api.from(tableName)
+        .update({
+          ...values,
+          updated_at:new Date().toISOString()
+        })
+        .eq("id",id)
+        .eq("club_id",clubId)
+        .select("id")
+        .single()
+    );
 
-  const values=[
-    0,
-    ...rows.flatMap(r=>series.map(s=>num(r[s.key])))
-  ];
+  }
+  else{
 
-  const low=Math.min(...values);
-  let high=Math.max(...values);
-
-  if(low===high)high=low+1;
-
-  const x=i=>left+
-    i*(right-left)/Math.max(1,rows.length-1);
-
-  const y=v=>bottom-
-    (v-low)/(high-low)*(bottom-top);
-
-  let grid="";
-
-  for(let i=0;i<=4;i++){
-    const value=low+(high-low)*i/4;
-
-    grid+=`
-      <line x1="${left}" x2="${right}"
-        y1="${y(value)}" y2="${y(value)}"
-        stroke="#293448"/>
-
-      <text x="${left-10}" y="${y(value)+4}"
-        text-anchor="end"
-        fill="#95a2b6"
-        font-size="10">
-        ${currency?money(value):Number(value.toFixed(1))}
-      </text>`;
+    check(
+      await api.from(tableName)
+        .insert({
+          ...values,
+          club_id:clubId
+        })
+        .select("id")
+        .single()
+    );
   }
 
-  const lines=series.map(s=>`
-    <polyline
-      points="${rows.map((r,i)=>
-        `${x(i)},${y(num(r[s.key]))}`
-      ).join(" ")}"
-      fill="none"
-      stroke="${s.color}"
-      stroke-width="3"
-      stroke-linejoin="round"
-      stroke-linecap="round"/>
-
-    ${rows.map((r,i)=>`
-      <circle
-        cx="${x(i)}"
-        cy="${y(num(r[s.key]))}"
-        r="3.5"
-        fill="${s.color}">
-        <title>
-          ${esc(r.month)}:
-          ${currency?money(r[s.key]):count(r[s.key])}
-        </title>
-      </circle>
-    `).join("")}
-  `).join("");
-
-  const labelStep=Math.max(
-    1,Math.ceil(rows.length/12)
+  await afterWrite(
+    message,
+    `${id?"Updated":"Created"} ${tableName}`,
+    {name:values.name||null}
   );
-
-  return `<div class="chart">
-    <svg viewBox="0 0 ${width} ${height}"
-      role="img" aria-label="Business growth chart">
-
-      ${grid}
-      ${lines}
-
-      ${rows.map((r,i)=>
-        i%labelStep===0||i===rows.length-1
-          ?`<text
-            x="${x(i)}"
-            y="245"
-            text-anchor="middle"
-            font-size="10"
-            fill="#95a2b6">
-            ${esc(monthLabel(r.month))}
-          </text>`
-          :""
-      ).join("")}
-    </svg>
-
-    <div class="actions">
-      ${series.map(s=>`
-        <span class="small">
-          <span style="color:${s.color}">●</span>
-          ${esc(s.label)}
-        </span>
-      `).join("")}
-    </div>
-  </div>`;
 }
 
-function adoptionChart(){
-  return lineChart(db.growth,[
-    {
-      key:"cumulative_users",
-      label:"Registered users",
-      color:"#d4af37"
-    },
-    {
-      key:"cumulative_clubs",
-      label:"Total clubs",
-      color:"#72aaff"
-    },
-    {
-      key:"cumulative_schools",
-      label:"Schools",
-      color:"#51d6a0"
-    }
-  ]);
-}
+async function deleteRecord(tableName,id,message){
 
-function businessChart(){
-  return lineChart(db.growth,[
-    {
-      key:"business_revenue",
-      label:"Revenue",
-      color:"#51d6a0"
-    },
-    {
-      key:"business_expenses",
-      label:"Expenses",
-      color:"#ff7887"
-    }
-  ],true);
-}
-
-/* ==========================================
-   BUSINESS OVERVIEW
-========================================== */
-
-function overviewPage(){
-  const revenue=stat("recorded_business_revenue");
-  const expenses=stat("recorded_business_expenses");
-  const profit=stat("recorded_business_net_income");
-
-  return heading(
-    "Business Overview",
-    "Monitor Treasurery's growth and business performance.",
-    button("Save Snapshot","saveSnapshot()","primary")
-  )+
-
-  `<div class="metrics">
-
-    ${metric(
-      "Registered Users",
-      count(stat("total_users")),
-      `+${count(stat("new_users_last_7_days"))} in the last 7 days`,
-      "gold"
-    )}
-
-    ${metric(
-      "Active Clubs",
-      count(stat("active_clubs")),
-      "Non-archived organizations"
-    )}
-
-    ${metric(
-      "Schools Onboarded",
-      count(stat("total_schools")),
-      `${count(stat("pilot_schools"))} current pilots`
-    )}
-
-    ${metric(
-      "Club balances hidden",
-      "—",
-      "Legacy totals exclude V3 expenses",
-      "gold"
-    )}
-
-    ${metric(
-      "Business Revenue",
-      money(revenue),
-      "Received payments",
-      "gold"
-    )}
-
-    ${metric(
-      "Business Expenses",
-      money(expenses)
-    )}
-
-    ${metric(
-      "Net Business Income",
-      money(profit),
-      "Recorded revenue minus expenses",
-      profit>=0?"green":"red"
-    )}
-
-    ${metric(
-      "Annual License Value",
-      money(stat("annual_contracted_revenue")),
-      "Active license pricing"
-    )}
-
-  </div>
-
-  ${card(
-    "Platform Growth",
-    adoptionChart()+
-    `<div class="actions" style="margin-top:17px">
-      ${button(
-        "View Growth Analytics",
-        "openAnalytics('growth')"
-      )}
-    </div>`
-  )}
-
-  <div class="grid2">
-
-    ${card(
-      "School Adoption",
-
-      row(
-        "Pilot schools",
-        count(stat("pilot_schools"))
-      )+
-
-      row(
-        "Active licensed schools",
-        count(stat("active_licensed_schools"))
-      )+
-
-      row(
-        "Schools with recorded license payments",
-        count(stat("paid_license_schools"))
-      )+
-
-      row(
-        "Pending club requests",
-        count(stat("pending_school_requests"))
-      )+
-
-      `<div class="actions" style="margin-top:15px">
-        ${button("Manage Schools","switchPage('schools')")}
-      </div>`
-    )}
-
-    ${card(
-      "Platform Impact",
-
-      row(
-        "Club revenue recorded",
-        money(stat("total_club_revenue"))
-      )+
-
-      row(
-        "Fundraisers created",
-        count(stat("total_fundraisers"))
-      )+
-
-      row(
-        "Users with club membership",
-        count(stat("users_with_club_membership"))
-      )+
-
-      row(
-        "Completed fundraisers",
-        count(stat("completed_fundraisers"))
-      )+
-
-      `<div class="actions" style="margin-top:15px">
-        ${button(
-          "View Platform Impact",
-          "openAnalytics('impact')"
-        )}
-      </div>`
-    )}
-
-  </div>
-
-  ${notice(
-    "Club funds are separate from Treasurery business revenue. "+
-    "Combined balances are estimates, and platform statistics "+
-    "may include archived clubs and test records."
-  )}
-
-  <p class="small">
-    Statistics generated:
-    ${timeText(db.analytics.generated_at)}
-  </p>`;
-}
-
-/* ==========================================
-   CONSOLIDATED ANALYTICS
-========================================== */
-
-function openAnalytics(tab){
-  setAnalyticsTab(tab,false);
-  switchPage("analytics");
-}
-
-function setAnalyticsTab(tab,rerender=true){
-  if(!["users","growth","impact","reports"].includes(tab)){
-    return;
+  if(!canManage){
+    return alert("You do not have delete permission.");
   }
 
-  analyticsTab=tab;
+  if(!confirm(message))return;
 
-  if(rerender)render();
-}
-
-function analyticsPage(){
-  const sections={
-    users:usersPage,
-    growth:growthPage,
-    impact:impactPage,
-    reports:reportsPage
-  };
-
-  return heading(
-    "Analytics",
-    "Understand adoption, financial impact and historical growth."
-  )+
-
-  tabs([
-    ["users","Users"],
-    ["growth","Growth"],
-    ["impact","Platform Impact"],
-    ["reports","Reports & Evidence"]
-  ],analyticsTab,"setAnalyticsTab")+
-
-  sections[analyticsTab]();
-}
-
-/* ==========================================
-   USER ANALYTICS
-========================================== */
-
-function usersPage(){
-  const total=stat("total_users");
-  const recent=stat("users_signed_in_last_30_days");
-  const members=stat("users_with_club_membership");
-
-  return heading(
-    "User Analytics",
-    "Account registrations and engagement indicators.",
-    button("Export Statistics","exportCSV('analytics')")
-  )+
-
-  `<div class="metrics">
-
-    ${metric(
-      "Registered Accounts",
-      count(total),"","gold"
-    )}
-
-    ${metric(
-      "New Users — 7 Days",
-      count(stat("new_users_last_7_days"))
-    )}
-
-    ${metric(
-      "New Users — 30 Days",
-      count(stat("new_users_last_30_days"))
-    )}
-
-    ${metric(
-      "Users With Club Membership",
-      count(members)
-    )}
-
-  </div>
-
-  <div class="grid2">
-
-    ${card(
-      "Recent Sign-ins",
-
-      `<div class="metric-value gold">
-        ${percent(recent,total).toFixed(1)}%
-      </div>`+
-
-      progress(percent(recent,total))+
-
-      row(
-        "Last 7 days",
-        count(stat("users_signed_in_last_7_days"))
-      )+
-
-      row(
-        "Last 30 days",
-        count(recent)
-      )+
-
-      row(
-        "Confirmed accounts",
-        count(stat("confirmed_users"))
-      )
-    )}
-
-    ${card(
-      "Club Participation",
-
-      `<div class="metric-value green">
-        ${percent(members,total).toFixed(1)}%
-      </div>`+
-
-      progress(percent(members,total))+
-
-      row("Users in clubs",count(members))+
-
-      row(
-        "Total club memberships",
-        count(stat("total_club_memberships"))
-      )+
-
-      `<p>Users may belong to more than one club.</p>`
-    )}
-
-  </div>
-
-  ${card(
-    "Monthly Registrations",
-
-    lineChart(db.growth,[
-      {
-        key:"new_users",
-        label:"New users",
-        color:"#72aaff"
-      }
-    ])
-  )}
-
-  ${notice(
-    "Recent sign-ins are engagement indicators, not exact "+
-    "active-user counts. Confirmed accounts can include "+
-    "automatically confirmed accounts when email verification "+
-    "is disabled."
-  )}`;
-}
-
-/* ==========================================
-   GROWTH ANALYTICS
-========================================== */
-
-async function changeMonths(value){
   try{
-    const requested=Number(value);
 
-    if(![3,6,12,24,36,60].includes(requested)){
-      throw new Error("Invalid reporting period.");
-    }
+    safeId(id);
 
-    const request=++growthRequest;
-    const currentGeneration=generation;
-
-    const rows=await rpc(
-      "get_platform_growth",
-      {months_back:requested}
+    check(
+      await api.from(tableName)
+        .delete()
+        .eq("id",id)
+        .eq("club_id",clubId)
+        .select("id")
+        .single()
     );
 
-    if(
-      !authorized||
-      currentGeneration!==generation||
-      request!==growthRequest
-    )return;
+    await afterWrite(
+      "Record deleted",
+      `Deleted ${tableName}`,
+      {record_id:id}
+    );
 
-    monthsBack=requested;
-    db.growth=rows||[];
-
-    render();
   }
   catch(error){
     alert(error.message);
   }
 }
 
-function growthPage(){
-  return heading(
-    "Growth Analytics",
-    "Platform adoption and business trends.",
-    button("Export Growth","exportCSV('growth')")
-  )+
-
-  `<div class="card">
-    <label for="growthPeriod">Reporting period</label>
-
-    <select id="growthPeriod"
-      style="max-width:220px"
-      onchange="changeMonths(this.value)">
-
-      ${[3,6,12,24,36,60].map(n=>`
-        <option value="${n}"
-          ${monthsBack===n?"selected":""}>
-          Last ${n} months
-        </option>
-      `).join("")}
-
-    </select>
-  </div>
-
-  ${card("Cumulative Platform Growth",adoptionChart())}
-
-  ${card(
-    "Monthly Adoption",
-
-    lineChart(db.growth,[
-      {
-        key:"new_users",
-        label:"New users",
-        color:"#d4af37"
-      },
-      {
-        key:"new_clubs",
-        label:"New clubs",
-        color:"#72aaff"
-      }
-    ])
-  )}
-
-  ${card(
-    "Monthly Growth Table",
-
-    table([
-      "Month","New Users","Total Users",
-      "New Clubs","Total Clubs","New Schools",
-      "Fundraisers","Revenue","Expenses"
-    ],db.growth.map(r=>[
-      esc(r.month),
-      count(r.new_users),
-      count(r.cumulative_users),
-      count(r.new_clubs),
-      count(r.cumulative_clubs),
-      count(r.new_schools),
-      count(r.new_fundraisers),
-      money(r.business_revenue),
-      money(r.business_expenses)
-    ]))
-  )}
-
-  ${notice(
-    "Growth is reconstructed from existing records. "+
-    "Deleted accounts or clubs can change historical totals. "+
-    "Save snapshots to preserve dated statistics."
-  )}`;
-}
-
 /* ==========================================
-   PLATFORM IMPACT
-========================================== */
+   FINANCIAL CALCULATIONS
+   ========================================== */
 
-function impactPage(){
-  const revenue=stat("total_club_revenue");
-  const costs=stat("total_club_fundraiser_costs");
-  const net=stat("total_club_net_income");
+function financials(start="0000-01-01",end="9999-12-31"){
 
-  return heading(
-    "Platform Impact",
-    "Measure how Treasurery supports student organizations.",
-    button(
-      "Export Impact Report",
-      "exportCSV('impact')",
-      "primary"
-    )
-  )+
-
-  `<div class="metrics">
-
-    ${metric(
-      "Club balances hidden",
-      "—",
-      "Legacy totals exclude V3 expenses",
-      "gold"
-    )}
-
-    ${metric(
-      "Club Revenue Recorded",
-      money(revenue),
-      "",
-      "gold"
-    )}
-
-    ${metric(
-      "Fundraiser Costs",
-      money(costs)
-    )}
-
-    ${metric(
-      "Club Net Recorded Income",
-      money(net),
-      "",
-      net>=0?"green":"red"
-    )}
-
-    ${metric(
-      "Fundraisers Created",
-      count(stat("total_fundraisers"))
-    )}
-
-    ${metric(
-      "Completed Fundraisers",
-      count(stat("completed_fundraisers"))
-    )}
-
-    ${metric(
-      "Event Goals",
-      count(stat("total_event_goals"))
-    )}
-
-    ${metric(
-      "Additional Income Records",
-      count(stat("total_income_records"))
-    )}
-
-  </div>
-
-  <div class="grid2">
-
-    ${card(
-      "Financial Activity",
-
-      row(
-        "Fundraising revenue",
-        money(stat("total_club_fundraiser_revenue"))
-      )+
-
-      row(
-        "Additional club income",
-        money(stat("total_club_additional_income"))
-      )+
-
-      row(
-        "Net recorded club income",
-        money(net)
-      )
-    )}
-
-    ${card(
-      "Organization Adoption",
-
-      row(
-        "Total clubs",
-        count(stat("total_clubs"))
-      )+
-
-      row(
-        "Active clubs",
-        count(stat("active_clubs"))
-      )+
-
-      row(
-        "Archived clubs",
-        count(stat("archived_clubs"))
-      )+
-
-      row(
-        "Independent clubs",
-        count(stat("independent_clubs"))
-      )+
-
-      row(
-        "School-affiliated clubs",
-        count(stat("school_affiliated_clubs"))
-      )
-    )}
-
-  </div>
-
-  ${card(
-    "Fundraisers Created per Month",
-
-    lineChart(db.growth,[
-      {
-        key:"new_fundraisers",
-        label:"New fundraisers",
-        color:"#d4af37"
-      }
-    ])
-  )}
-
-  ${notice(
-    "Club balances hidden equals the sum of club starting "+
-    "balances and all recorded net income. This includes "+
-    "existing archived and test clubs. It is not a verified "+
-    "bank balance or Treasurery business revenue. Unrecorded "+
-    "expenses and transfers are not included."
-  )}`;
-}
-
-/* ==========================================
-   SCHOOLS AND LICENSING
-========================================== */
-
-function setSchoolTab(tab){
-  if(!["schools","packages"].includes(tab))return;
-
-  schoolTab=tab;
-  render();
-}
-
-function schoolsPage(){
-  return heading(
-    "Schools & Licensing",
-    "Manage school partnerships, licenses and pricing."
-  )+
-
-  tabs([
-    ["schools","School Management"],
-    ["packages","License Packages"]
-  ],schoolTab,"setSchoolTab")+
-
-  (
-    schoolTab==="schools"
-      ?schoolManagementPage()
-      :packagesPage()
+  const fundraisers=db.fundraisers.filter(f=>
+    within(fundraiserDate(f),start,end)
   );
+
+  const income=db.income.filter(i=>
+    within(i.received_date,start,end)
+  );
+
+  const fundraisingRevenue=total(
+    fundraisers,"amount_raised"
+  );
+
+  const additionalIncome=total(income,"amount");
+
+  const revenue=fundraisingRevenue+additionalIncome;
+
+  const fundraisingCosts=total(fundraisers,"costs");
+  const costs=cents(fundraisingCosts+total(items("expense").filter(x=>within(x.day,start,end)),"amount"));
+
+  return {
+    fundraisingRevenue,
+    additionalIncome,
+    revenue,
+    costs,
+    fundraisingCosts,profit:cents(revenue-costs),
+    count:fundraisers.length,
+    completed:fundraisers.filter(
+      f=>status(f.status)==="completed"
+    ).length
+  };
 }
 
-function schoolCard(s){
-  const id=safeId(s.id);
+function yearFinancials(){
+  return financials(yearStart(),yearEnd());
+}
 
-  const capacity=
-    num(s.club_limit)+num(s.additional_clubs);
+function goalProgress(label,actual,target,spending=false){
 
-  return `<div class="card">
+  const percent=target>0?actual/target*100:0;
 
-    <div class="heading" style="margin-bottom:12px">
-      <div>
-        <h3>${esc(s.name)}</h3>
-        <p>${esc(s.district_name||"School workspace")}</p>
-      </div>
+  return `<div style="margin-bottom:20px">
 
-      ${badge(schoolStatus(s))}
+    <div class="actions" style="justify-content:space-between">
+
+      <strong>${esc(label)}</strong>
+
+      <span class="small">
+        ${money(actual)} / ${money(target)}
+      </span>
+
     </div>
 
-    ${row(
-      "License package",
-      esc(s.package_name||"Custom / Pilot")
-    )}
+    ${progress(percent)}
 
-    ${row(
-      "Club capacity",
-      `${count(s.club_count)} / ${count(capacity)}`
-    )}
-
-    ${progress(percent(num(s.club_count),capacity))}
-
-    ${row(
-      "Annual base price",
-      money(s.annual_price)
-    )}
-
-    ${row(
-      "Additional club slots",
-      count(s.additional_clubs)
-    )}
-
-    ${row(
-      "Price per extra club",
-      money(s.additional_club_price)
-    )}
-
-    ${row(
-      "Total annual license value",
-      money(
-        num(s.annual_price)+
-        num(s.additional_clubs)*
-        num(s.additional_club_price)
-      )
-    )}
-
-    ${row(
-      "License start",
-      dateText(s.license_start)
-    )}
-
-    ${row(
-      "License expiration",
-      dateText(s.license_end)
-    )}
-
-    ${row(
-      "Recorded payments",
-      money(s.recorded_payments)
-    )}
-
-    ${row(
-      "Authorized staff",
-      count(s.staff_count)
-    )}
-
-    ${row(
-      "Pending requests",
-      count(s.pending_requests)
-    )}
-
-    <div style="margin-top:18px">
-      <div class="metric-label">
-        School Affiliation Code
-      </div>
-
-      <div class="metric-value gold"
-        style="font-size:20px;letter-spacing:2px">
-        ${esc(s.school_code)}
-      </div>
-
-      <div class="actions">
-
-        ${button(
-          "Copy Code",
-          `copySchoolCode('${id}')`
-        )}
-
-        ${button(
-          "Edit License",
-          `schoolModal('${id}')`,
-          "primary"
-        )}
-
-        ${button(
-          "Authorize Staff",
-          `staffModal('${id}')`
-        )}
-
-        ${button(
-          "Record Payment",
-          `paymentModal(null,'${id}')`
-        )}
-
-      </div>
-    </div>
+    <span class="small">
+      ${target>0
+        ?percent.toFixed(1)+"% "+
+          (spending?"of limit used":"achieved")
+        :"No target set"}
+    </span>
 
   </div>`;
 }
 
-function verifySponsor(){
- modal('Sponsor verification',field('Club ID from Succession','cid','','text','required')+field('Sponsor account ID','staff_id','','text','required')+selectField('Decision','decision',[['verify','Verify sponsor'],['revoke','Revoke verification']],'verify'),async v=>{
- if(!confirm('Have you independently confirmed the identity and club assignment?'))return;
- await rpc('v3_verify_sponsor',{cid:safeId(v.cid.trim()),staff_id:safeId(v.staff_id.trim()),verified:v.decision==='verify'});
- await afterWrite('Sponsor verification updated')
- },'Confirm')
-}
-function schoolManagementPage(){
+/* ==========================================
+   DASHBOARD
+   ========================================== */
+
+function dashboardPage(){
+
+  const f=yearFinancials();
+
+
+  const budget=db.budget||{};
+
+  const starting=num(budget.starting_balance);
+
+  const estimatedBalance=cents(starting+f.profit);
+
   return heading(
-    "School Management",
-    "Onboard schools and authorize school personnel.",
-    button("Verify sponsor","verifySponsor()")+button("+ Add School","schoolModal()","primary")
+    "Financial Overview",
+    `${club.name} · ${schoolYear}–${schoolYear+1} school year`,
+    canEdit
+      ?button("+ Income","incomeModal()")+
+       button("+ Fundraiser","fundraiserModal()","primary")
+      :""
   )+
 
   `<div class="metrics">
 
     ${metric(
-      "Total Schools",
-      count(stat("total_schools"))
+      "Estimated closing funds",
+      money(estimatedBalance),
+      "Opening funds + selected year net income",
+      "gold"
     )}
 
     ${metric(
-      "Pilot Schools",
-      count(stat("pilot_schools")),"","gold"
+      "Fundraising Revenue",
+      money(f.fundraisingRevenue),
+      "Selected school year"
     )}
 
     ${metric(
-      "Active Licensed Schools",
-      count(stat("active_licensed_schools")),"","green"
+      "Additional Income",
+      money(f.additionalIncome),
+      "Donations, grants and sponsorships",
+      "blue"
     )}
 
     ${metric(
-      "Licensed Club Capacity",
-      count(stat("total_licensed_club_capacity"))
+      "Total Revenue",
+      money(f.revenue),
+      "Fundraising + additional income",
+      "gold"
+    )}
+
+    ${metric(
+      "Total Costs",
+      money(f.costs),
+      "Selected school year"
+    )}
+
+    ${metric(
+      "Net Recorded Income",
+      money(f.profit),
+      "Revenue minus all recorded costs",
+      profitColor(f.profit)
+    )}
+
+    ${metric(
+      "Fundraisers",
+      f.count,
+      `${f.completed} completed`
+    )}
+
+    ${metric(
+      "Event Goals",
+      db.events.length,
+      "All saved event goals"
     )}
 
   </div>
 
   <div class="grid2">
-    ${db.schools.map(schoolCard).join("")||
-      card(
-        "Your Schools",
-        empty("Add your first school to begin onboarding.")
-      )}
-  </div>
 
-  ${notice(
-    "Verify staff identity before authorizing school access. "+
-    "License suspension currently blocks new affiliations, "+
-    "not all existing school access."
-  )}`;
-}
+    ${card(
+      "Budget Progress",
 
-function schoolModal(id=null){
-  const s=find("schools",id)||{};
+      goalProgress(
+        "Revenue",
+        f.revenue,
+        num(budget.revenue_goal)
+      )+
 
-  modal(
-    id?"Edit School & License":"Onboard New School",
+      goalProgress(
+        "Profit",
+        f.profit,
+        num(budget.profit_goal)
+      )+
 
-    field(
-      "School name","name",s.name||"",
-      "text","required"
-    )+
+      goalProgress(
+        "Spending limit",
+        f.costs,
+        num(budget.max_cost),
+        true
+      )
+    )}
 
-    field(
-      "School district","district_name",
-      s.district_name||""
-    )+
+    ${card(
+      "Income Breakdown",
 
-    selectField(
-      "License package","package_id",
-      [
-        ["","Custom / Pilot"],
-        ...db.packages.map(p=>[p.id,p.name])
-      ],
-      s.package_id||""
-    )+
+      row("Fundraising",money(f.fundraisingRevenue))+
 
-    selectField(
-      "License status","license_status",
-      ["pilot","active","expired","suspended"]
-        .map(v=>[v,titleCase(v)]),
-      s.license_status||"pilot"
-    )+
+      ["donation","sponsorship","grant","other"]
+        .map(type=>row(
+          titleCase(type),
+          money(total(
+            selectedIncome().filter(i=>i.income_type===type),
+            "amount"
+          ))
+        )).join("")+
 
-    numeric(
-      "Included club slots","club_limit",
-      s.club_limit??10,true
-    )+
-
-    numeric(
-      "Additional club slots","additional_clubs",
-      s.additional_clubs??0,true
-    )+
-
-    numeric(
-      "Annual base price ($)","annual_price",
-      s.annual_price??0
-    )+
-
-    numeric(
-      "Annual price per extra club ($)",
-      "additional_club_price",
-      s.additional_club_price??0.50
-    )+
-
-    field(
-      "License start","license_start",
-      s.license_start||today(),"date"
-    )+
-
-    field(
-      "License expiration","license_end",
-      s.license_end||"","date"
-    )+
-
-    `<div class="full">
-      ${notice(
-        "Selecting a package copies its pricing and capacity. "+
-        "You can customize the school's license before saving."
-      )}
-    </div>`,
-
-    async v=>{
-      if(num(v.club_limit)<1){
-        throw new Error("Include at least one club slot.");
-      }
-
-      if(
-        v.license_start&&v.license_end&&
-        v.license_end<v.license_start
-      ){
-        throw new Error(
-          "License expiration must be after its start date."
-        );
-      }
-
-      await rpc("save_platform_school",{
-        school_name:requiredName(v.name),
-
-        school_district:
-          v.district_name.trim()||null,
-
-        selected_package_id:
-          v.package_id?safeId(v.package_id):null,
-
-        included_clubs:num(v.club_limit),
-
-        extra_clubs:num(v.additional_clubs),
-
-        yearly_price:num(v.annual_price),
-
-        extra_club_price:num(v.additional_club_price),
-
-        new_license_status:v.license_status,
-
-        start_date:v.license_start||null,
-
-        end_date:v.license_end||null,
-
-        existing_school_id:id?safeId(id):null
-      });
-
-      await afterWrite(
-        id?"School license updated":"School onboarded"
-      );
-    }
-  );
-
-  $("f-package_id").addEventListener("change",e=>{
-    const p=find("packages",e.target.value);
-
-    if(!p)return;
-
-    $("f-club_limit").value=num(p.club_limit);
-    $("f-annual_price").value=num(p.annual_price);
-    $("f-additional_club_price").value=
-      num(p.additional_club_price);
-  });
-}
-
-function staffModal(schoolId){
-  const s=find("schools",schoolId);
-
-  if(!s)return;
-
-  modal(
-    "Authorize School Staff",
-
-    `<div class="full">
-      <h3>${esc(s.name)}</h3>
-
-      ${notice(
-        "Ask the staff member to create an account and "+
-        "copy their account ID from My Account."
-      )}
-    </div>`+
-
-    field(
-      "Staff account ID","user_id",
-      "","text","required"
-    )+
-
-    selectField(
-      "School role","role",
-      [
-        
-        ["principal","Principal"],["bookkeeper","Bookkeeper"],
-        ["sga_sponsor","SGA Sponsor"]
-      ],
-      "bookkeeper"
-    ),
-
-    async v=>{
-      const target=safeId(v.user_id.trim());
-
-      if(!confirm(
-        "Confirm that you have verified this person's "+
-        "identity and authority at the school."
-      ))return;
-
-      await rpc("assign_platform_school_staff",{
-        target_school_id:safeId(schoolId),
-        target_user_id:target,
-        target_role:v.role
-      });
-
-      await afterWrite("School staff authorized");
-    },
-
-    "Authorize Staff"
-  );
-}
-
-async function copySchoolCode(id){
-  if(!authorized)return;
-
-  const s=find("schools",id);
-  if(!s)return;
-
-  try{
-    await navigator.clipboard.writeText(s.school_code);
-    notify("School code copied");
-  }
-  catch{
-    prompt("Copy school code:",s.school_code);
-  }
-}
-
-/* ==========================================
-   LICENSE PACKAGES
-========================================== */
-
-function packagesPage(){
-  return heading(
-    "License Packages",
-    "Configure school pricing and included club slots.",
-    button("+ Create Package","packageModal()","primary")
-  )+
-
-  `<div class="grid3">
-
-    ${db.packages.map(p=>`
-      <div class="card">
-
-        <div class="heading" style="margin-bottom:10px">
-          <h3>${esc(p.name)}</h3>
-
-          <span class="badge ${
-            p.is_active?"green":"muted"
-          }">
-            ${p.is_active?"Available":"Inactive"}
-          </span>
-        </div>
-
-        <div class="metric-value gold">
-          ${money(p.annual_price)}
-          <span class="small">/ year</span>
-        </div>
-
-        <p>${esc(p.description||"School license package")}</p>
-
-        ${row(
-          "Included clubs",
-          count(p.club_limit)
-        )}
-
-        ${row(
-          "Annual extra club price",
-          money(p.additional_club_price)
-        )}
-
-        ${row(
-          "Schools assigned",
-          db.schools.filter(s=>s.package_id===p.id).length
-        )}
-
-        <div class="actions" style="margin-top:18px">
-          ${button(
-            "Edit Package",
-            `packageModal('${safeId(p.id)}')`,
-            "primary"
-          )}
-        </div>
-
-      </div>
-    `).join("")||
-
-    card(
-      "License Packages",
-      empty("Create your first school license package.")
+      row("Combined revenue",
+        `<span class="gold">${money(f.revenue)}</span>`)
     )}
 
   </div>
 
+  ${card(
+    "Recent Fundraisers",
+    fundraiserTable(selectedFundraisers().slice(0,5),false)
+  )}
+
+  ${card(
+    "Recent Additional Income",
+    incomeTable(selectedIncome().slice(0,5),false)
+  )}
+
+  ${card(
+    "Event Funding Progress",
+
+    db.events.length
+      ?db.events.map(e=>goalProgress(
+          e.name,
+          num(e.amount_raised),
+          num(e.amount_needed)
+        )).join("")
+      :empty("No event goals created.")
+  )}
+
   ${notice(
-    "Package changes do not automatically modify "+
-    "existing school contracts."
-  )}`;
-}
+    "Treasurery tracks recorded financial activity. " +
+    "Estimated available funds are not a verified bank balance. " +
+    "Unrecorded expenses and transfers are not included."
+  )}
 
-function packageModal(id=null){
-  const p=find("packages",id)||{};
-
-  modal(
-    id?"Edit License Package":"Create License Package",
-
-    field(
-      "Package name","name",
-      p.name||"","text","required"
-    )+
-
-    selectField(
-      "Availability","is_active",
-      [
-        ["true","Available"],
-        ["false","Inactive"]
-      ],
-      String(p.is_active??true)
-    )+
-
-    numeric(
-      "Included clubs","club_limit",
-      p.club_limit??10,true
-    )+
-
-    numeric(
-      "Annual price ($)","annual_price",
-      p.annual_price??0
-    )+
-
-    numeric(
-      "Annual price per extra club ($)",
-      "additional_club_price",
-      p.additional_club_price??0.50
-    )+
-
-    notesField(
-      "Package description",
-      "description",
-      p.description
-    ),
-
-    async v=>{
-      if(num(v.club_limit)<1){
-        throw new Error("Include at least one club slot.");
-      }
-
-      await rpc("save_platform_package",{
-        package_name:requiredName(v.name),
-
-        package_description:
-          v.description.trim()||null,
-
-        included_clubs:num(v.club_limit),
-
-        yearly_price:num(v.annual_price),
-
-        extra_club_price:num(v.additional_club_price),
-
-        package_active:v.is_active==="true",
-
-        existing_package_id:id?safeId(id):null
-      });
-
-      await afterWrite("License package saved");
-    }
-  );
+  `;
 }
 
 /* ==========================================
-   BUSINESS FINANCES
-========================================== */
+   BUDGET
+   ========================================== */
 
-function setFinanceTab(tab){
-  if(!["payments","expenses"].includes(tab))return;
+function budgetPage(){
 
-  financeTab=tab;
-  render();
-}
-
-function paymentsTable(){
-  return table([
-    "Description","School","Type",
-    "Date","Amount","Status","Actions"
-  ],db.payments.map(p=>[
-    esc(p.description),
-    esc(p.school_name||"—"),
-    esc(titleCase(p.payment_type)),
-    dateText(p.payment_date),
-    money(p.amount),
-    badge(p.status),
-    button("Edit",`paymentModal('${safeId(p.id)}')`)
-  ]));
-}
-
-function expensesTable(){
-  return table([
-    "Description","Category",
-    "Date","Amount","Notes","Actions"
-  ],db.expenses.map(e=>[
-    esc(e.description),
-    esc(titleCase(e.category)),
-    dateText(e.expense_date),
-    money(e.amount),
-    esc(e.notes||"—"),
-    button("Edit",`expenseModal('${safeId(e.id)}')`)
-  ]));
-}
-
-function financesPage(){
-  const profit=stat("recorded_business_net_income");
+  const b=db.budget||{};
+  const f=yearFinancials();
 
   return heading(
-    "Business Finances",
-    "Manage Treasurery's own income and expenses.",
-    button("+ Expense","expenseModal()")+
-    button("+ Payment","paymentModal()","primary")
+    "Budget Planning",
+    "Set financial targets and monitor club performance.",
+    canEdit?button("Edit Budget","budgetModal()","primary"):""
+  )+
+
+  notice(
+    "June 1 – May 31. Opening funds include the original balance and prior net activity. Earlier corrections carry forward automatically."
   )+
 
   `<div class="metrics">
 
     ${metric(
-      "Received Revenue",
-      money(stat("recorded_business_revenue")),
-      "Recorded payments",
-      "gold"
+      "Starting Balance",
+      money(b.starting_balance)
     )}
 
     ${metric(
-      "Business Expenses",
-      money(stat("recorded_business_expenses"))
+      "Revenue Goal",
+      money(b.revenue_goal)
     )}
 
     ${metric(
-      "Net Recorded Income",
-      money(profit),"",
-      profit>=0?"green":"red"
+      "Profit Goal",
+      money(b.profit_goal)
     )}
 
     ${metric(
-      "Pending Payments",
-      money(stat("pending_business_payments")),
-      "Not counted as received"
+      "Maximum Costs",
+      money(b.max_cost)
+    )}
+
+  </div>
+
+  <div class="grid2">
+
+    ${card(
+      "Revenue & Profit Goals",
+
+      goalProgress(
+        "Revenue goal",
+        f.revenue,num(b.revenue_goal)
+      )+
+
+      goalProgress(
+        "Profit goal",
+        f.profit,num(b.profit_goal)
+      )+
+
+      row(
+        "Remaining revenue target",
+        money(Math.max(0,num(b.revenue_goal)-f.revenue))
+      )+
+
+      row(
+        "Remaining profit target",
+        money(Math.max(0,num(b.profit_goal)-f.profit))
+      )
+    )}
+
+    ${card(
+      "Cost Management",
+
+      goalProgress(
+        "Spending limit",
+        f.costs,num(b.max_cost),true
+      )+
+
+      row("Recorded costs",money(f.costs))+
+
+      row(
+        "Remaining spending allowance",
+        num(b.max_cost)>0
+          ?money(num(b.max_cost)-f.costs)
+          :"No limit set"
+      )+
+
+      (
+        num(b.max_cost)>0&&f.costs>num(b.max_cost)
+          ?notice("Your recorded costs exceed the budget.","error")
+          :""
+      )
+    )}
+
+  </div>`;
+}
+
+function budgetModal(){
+
+  if(!canEdit)return;
+
+  const b=db.budget||{};
+
+  modal(
+
+    "Edit Budget Plan",
+
+    field("Original opening balance • before all recorded years","starting_balance",num(db.seed?.starting_balance),"number",'step=".01" required '+(db.seed&&membership?.role!=="sponsor"?"readonly":""))+
+    notice("Enter the original seed only once. Never add prior-year earnings again.")+
+    numeric(
+      "Revenue goal ($)",
+      "revenue_goal",num(b.revenue_goal)
+    )+
+
+    numeric(
+      "Profit goal ($)",
+      "profit_goal",num(b.profit_goal)
+    )+
+
+    numeric(
+      "Maximum total costs ($)",
+      "max_cost",num(b.max_cost)
+    ),
+
+    async v=>{
+
+      if(!db.seed||num(v.starting_balance)!==num(db.seed.starting_balance)){
+        check(await api.from("budget_plans").upsert({club_id:clubId,starting_balance:num(v.starting_balance)},{onConflict:"club_id"}));
+      }
+      check(
+        await api.from("v3_years").upsert({
+          club_id:clubId,yr:schoolYear,
+          revenue_goal:num(v.revenue_goal),
+          profit_goal:num(v.profit_goal),
+          max_cost:num(v.max_cost)
+        },{onConflict:"club_id,yr"})
+        .select("club_id")
+        .single()
+      );
+
+      await afterWrite("Budget saved","Updated budget");
+    }
+  );
+}
+
+/* ==========================================
+   FUNDRAISERS
+   ========================================== */
+
+function statusColor(value){
+
+  return {
+    completed:"green",
+    active:"gold",
+    planned:"blue",
+    cancelled:"red",
+    canceled:"red"
+  }[status(value)]||"muted";
+}
+
+function fundraiserTable(items,actions=true){
+
+  const headers=[
+    "Fundraiser","Date","Status","Goal",
+    "Revenue","Costs","Profit","Partner"
+  ];
+
+  if(actions&&(canEdit||canManage)){
+    headers.push("Actions");
+  }
+
+  return table(headers,items.map(f=>{
+
+    const profit=num(f.amount_raised)-num(f.costs);
+
+    const cells=[
+
+      `<strong>${esc(f.name)}</strong>`,
+
+      dateText(fundraiserDate(f)),
+
+      `<span class="badge ${statusColor(f.status)}">
+        ${esc(titleCase(f.status||"active"))}
+      </span>`,
+
+      money(f.goal),
+
+      money(f.amount_raised),
+
+      money(f.costs),
+
+      `<span class="${profitColor(profit)}">
+        ${money(profit)}
+      </span>`,
+
+      esc(f.business_partner||"Club-run")
+
+    ];
+
+    if(actions&&(canEdit||canManage)){
+
+      const id=safeId(f.id);
+
+      cells.push(recordActions(
+        `fundraiserModal('${id}')`,
+        `deleteFundraiser('${id}')`
+      ));
+    }
+
+    return cells;
+  }));
+}
+
+function filteredFundraisers(){
+
+  return selectedFundraisers().filter(f=>
+
+    (fundraiserFilter==="all"||
+      status(f.status)===fundraiserFilter)&&
+
+    `${f.name} ${f.business_partner||""}`
+      .toLowerCase()
+      .includes(fundraiserSearch.toLowerCase())
+
+  );
+}
+
+function fundraisersPage(){
+
+  const f=yearFinancials();
+
+  return heading(
+    "Fundraisers",
+    "Manage fundraising events and business partnerships.",
+    canEdit
+      ?button("+ Add Fundraiser","fundraiserModal()","primary")
+      :""
+  )+
+
+  `<div class="metrics">
+
+    ${metric("Fundraisers",f.count)}
+
+    ${metric("Revenue",money(f.fundraisingRevenue),"","gold")}
+
+    ${metric("Costs",money(f.fundraisingCosts))}
+
+    ${metric(
+      "Fundraising Profit",
+      money(f.fundraisingRevenue-f.fundraisingCosts),
+      "",
+      profitColor(f.fundraisingRevenue-f.fundraisingCosts)
     )}
 
   </div>
 
   <div class="card">
 
-    <div class="actions" style="margin-bottom:18px">
+    <div class="actions" style="margin-bottom:17px">
 
-      ${button(
-        "Payments",
-        "setFinanceTab('payments')",
-        financeTab==="payments"?"primary":""
-      )}
+      <input id="fundraiserSearch"
+        placeholder="Search fundraisers..."
+        value="${esc(fundraiserSearch)}"
+        style="max-width:260px">
 
-      ${button(
-        "Expenses",
-        "setFinanceTab('expenses')",
-        financeTab==="expenses"?"primary":""
-      )}
+      <select style="max-width:180px"
+        onchange="fundraiserFilter=this.value;render()">
 
-      ${button(
-        "Export CSV",
-        "exportCSV(financeTab)"
-      )}
+        ${["all","active","planned","completed","cancelled"]
+          .map(s=>`
+            <option value="${s}"
+              ${fundraiserFilter===s?"selected":""}>
+              ${s==="all"?"All statuses":titleCase(s)}
+            </option>
+          `).join("")}
+
+      </select>
+
+      ${button("Export CSV","exportCSV('fundraisers')")}
 
     </div>
 
-    ${financeTab==="payments"
-      ?paymentsTable()
-      :expensesTable()}
+    <div id="fundraiserResults">
+      ${fundraiserTable(filteredFundraisers())}
+    </div>
 
-  </div>
-
-  ${card(
-    "Monthly Business Performance",
-    businessChart()
-  )}
-
-  <div class="grid2">
-
-    ${card(
-      "License Value",
-
-      row(
-        "Annual active license value",
-        money(stat("annual_contracted_revenue"))
-      )+
-
-      row(
-        "Monthly equivalent",
-        money(stat("monthly_equivalent_contract_value"))
-      )+
-
-      row(
-        "Active licensed schools",
-        count(stat("active_licensed_schools"))
-      )+
-
-      `<p>Contract values are not collected revenue.</p>`
-    )}
-
-    ${card(
-      "Expense Breakdown",
-
-      ["hosting","database","domain","marketing",
-       "software","legal","other"].map(category=>{
-
-        const amount=db.expenses
-          .filter(e=>
-            e.category===category&&
-            e.expense_date<=today()
-          )
-          .reduce((sum,e)=>sum+num(e.amount),0);
-
-        return row(titleCase(category),money(amount));
-
-      }).join("")
-    )}
-
-  </div>
-
-  ${notice(
-    "Business payments and expenses are manually recorded. "+
-    "No bank account or payment processor is connected. "+
-    "Net recorded income is not audited profit."
-  )}`;
+  </div>`;
 }
 
-function paymentModal(id=null,schoolId=null){
-  const p=find("payments",id)||{};
+function fundraiserModal(id=null){
+
+  if(!canEdit)return;
+
+  const f=find("fundraisers",id)||{};
 
   modal(
-    id?"Edit Business Payment":"Record Business Payment",
+
+    id?"Edit Fundraiser":"Add Fundraiser",
 
     field(
-      "Payment description","description",
-      p.description||"","text","required"
+      "Fundraiser name","name",
+      f.name||"","text","required"
     )+
 
     selectField(
-      "Payment type","payment_type",
+      "Status","status",
       [
-        ["school_license","School License"],
-        ["additional_clubs","Additional Club Slots"],
-        ["other","Other Revenue"]
+        ["Active","Active"],
+        ["Planned","Planned"],
+        ["Completed","Completed"],
+        ["Cancelled","Cancelled"]
       ],
-      p.payment_type||"school_license"
+      titleCase(f.status||"active")
     )+
 
-    selectField(
-      "Related school","school_id",
-      [
-        ["","No associated school"],
-        ...db.schools.map(s=>[s.id,s.name])
-      ],
-      p.school_id||schoolId||""
-    )+
+    numeric("Revenue goal ($)","goal",num(f.goal))+
 
     numeric(
-      "Amount ($)","amount",
-      p.amount??0
+      "Actual amount raised ($)",
+      "amount_raised",num(f.amount_raised)
+    )+
+
+    notice("Enter only amounts received or paid, even for planned events. Use Simulator for estimated costs.")+
+    numeric("Actual costs ($)","costs",num(f.costs))+
+
+    field(
+      "Event date","event_date",
+      f.event_date||today(),"date"
     )+
 
     field(
-      "Payment date","payment_date",
-      p.payment_date||today(),
-      "date","required"
+      "Deadline","deadline",
+      f.deadline||"","date"
     )+
 
-    selectField(
-      "Payment status","status",
-      [
-        ["pending","Pending"],
-        ["received","Received"],
-        ["refunded","Fully Refunded"],
-        ["cancelled","Cancelled"]
-      ],
-      p.status||"received"
+    field(
+      "Business partner (optional)",
+      "business_partner",f.business_partner||""
     )+
 
-    notesField(
-      "Payment notes","notes",p.notes
-    )+
-
-    `<div class="full">
-      ${notice(
-        "Only mark a payment as received if the "+
-        "business actually received the money."
-      )}
-    </div>`,
+    field(
+      "Business location (optional)",
+      "business_location",f.business_location||""
+    ),
 
     async v=>{
-      if(num(v.amount)<=0){
-        throw new Error("Enter an amount greater than zero.");
-      }
 
-      if(v.status==="received"&&v.payment_date>today()){
-        throw new Error(
-          "Received payments cannot have a future date."
-        );
-      }
-
-      if(
-        ["school_license","additional_clubs"]
-          .includes(v.payment_type)&&
-        !v.school_id
-      ){
-        throw new Error("Select the related school.");
-      }
-
-      await rpc("save_platform_payment",{
-        payment_description:requiredName(v.description),
-
-        payment_category:v.payment_type,
-
-        payment_amount:num(v.amount),
-
-        received_date:v.payment_date,
-
-        payment_status:v.status,
-
-        related_school_id:
-          v.school_id?safeId(v.school_id):null,
-
-        payment_notes:v.notes.trim()||null,
-
-        existing_payment_id:id?safeId(id):null
-      });
-
-      await afterWrite("Business payment saved");
+      await saveRecord(
+        "fundraisers",
+        id,
+        {
+          name:requiredName(v.name),
+          status:v.status,
+          goal:num(v.goal),
+          amount_raised:num(v.amount_raised),
+          costs:num(v.costs),
+          event_date:v.event_date||null,
+          deadline:v.deadline||null,
+          business_partner:v.business_partner.trim()||null,
+          business_location:v.business_location.trim()||null
+        },
+        "Fundraiser saved"
+      );
     }
   );
 }
 
-function expenseModal(id=null){
-  const e=find("expenses",id)||{};
+function deleteFundraiser(id){
 
-  modal(
-    id?"Edit Business Expense":"Record Business Expense",
-
-    field(
-      "Expense description","description",
-      e.description||"","text","required"
-    )+
-
-    selectField(
-      "Expense category","category",
-      [
-        "hosting","database","domain",
-        "marketing","software","legal","other"
-      ].map(c=>[c,titleCase(c)]),
-      e.category||"software"
-    )+
-
-    numeric(
-      "Amount ($)","amount",
-      e.amount??0
-    )+
-
-    field(
-      "Expense date","expense_date",
-      e.expense_date||today(),
-      "date",`required max="${today()}"`
-    )+
-
-    notesField(
-      "Expense notes","notes",e.notes
-    ),
-
-    async v=>{
-      if(num(v.amount)<=0){
-        throw new Error("Enter an amount greater than zero.");
-      }
-
-      if(v.expense_date>today()){
-        throw new Error("Expense date cannot be in the future.");
-      }
-
-      await rpc("save_platform_expense",{
-        expense_description:requiredName(v.description),
-
-        expense_category:v.category,
-
-        expense_amount:num(v.amount),
-
-        paid_date:v.expense_date,
-
-        expense_notes:v.notes.trim()||null,
-
-        existing_expense_id:id?safeId(id):null
-      });
-
-      await afterWrite("Business expense saved");
-    }
+  return deleteRecord(
+    "fundraisers",id,
+    "Delete this fundraiser? Any linked event projection "+
+    "will also be deleted."
   );
 }
 
 /* ==========================================
-   REPORTS AND HISTORICAL EVIDENCE
-========================================== */
+   ADDITIONAL INCOME
+   ========================================== */
 
-async function saveSnapshot(){
-  if(!authorized)return;
+function incomeTable(items,actions=true){
 
-  if(!confirm(
-    "Save a dated snapshot of the current platform statistics?"
-  ))return;
+  const headers=[
+    "Income Source","Category","Date","Amount","Notes"
+  ];
+
+  if(actions&&(canEdit||canManage)){
+    headers.push("Actions");
+  }
+
+  return table(headers,items.map(i=>{
+
+    const cells=[
+
+      `<strong>${esc(i.name)}</strong>`,
+
+      `<span class="badge gold">
+        ${esc(titleCase(i.income_type))}
+      </span>`,
+
+      dateText(i.received_date),
+
+      `<span class="green">${money(i.amount)}</span>`,
+
+      esc(i.notes||"—")
+
+    ];
+
+    if(actions&&(canEdit||canManage)){
+
+      const id=safeId(i.id);
+
+      cells.push(recordActions(
+        `incomeModal('${id}')`,
+        `deleteIncome('${id}')`
+      ));
+    }
+
+    return cells;
+  }));
+}
+
+function incomePage(){
+
+  const records=selectedIncome();
+
+  return heading(
+    "Additional Income",
+    "Track donations, sponsorships, grants and other income.",
+    canEdit
+      ?button("+ Add Income","incomeModal()","primary")
+      :""
+  )+
+
+  `<div class="metrics">
+
+    ${metric(
+      "Total Additional Income",
+      money(total(records,"amount")),"","gold"
+    )}
+
+    ${["donation","sponsorship","grant"].map(type=>
+      metric(
+        titleCase(type)+"s",
+        money(total(
+          records.filter(i=>i.income_type===type),
+          "amount"
+        ))
+      )
+    ).join("")}
+
+  </div>
+
+  ${notice(
+    "Record only money actually received here. "+
+    "Do not enter fundraiser revenue again as additional income."
+  )}
+
+  <div class="card">
+
+    <div class="actions" style="margin-bottom:16px">
+
+      <select style="max-width:220px"
+        onchange="incomeFilter=this.value;render()">
+
+        ${["all","donation","sponsorship","grant","other"]
+          .map(type=>`
+            <option value="${type}"
+              ${incomeFilter===type?"selected":""}>
+              ${type==="all"?"All income categories":titleCase(type)}
+            </option>
+          `).join("")}
+
+      </select>
+
+      ${button("Export CSV","exportCSV('income')")}
+
+    </div>
+
+    ${incomeTable(
+      records.filter(i=>
+        incomeFilter==="all"||i.income_type===incomeFilter
+      )
+    )}
+
+  </div>`;
+}
+
+function incomeModal(id=null){
+
+  if(!canEdit)return;
+
+  const i=find("income",id)||{};
+
+  modal(
+
+    id?"Edit Additional Income":"Add Additional Income",
+
+    field(
+      "Income source / name","name",
+      i.name||"","text","required"
+    )+
+
+    selectField(
+      "Income category","income_type",
+      [
+        ["donation","Donation"],
+        ["sponsorship","Sponsorship"],
+        ["grant","Grant"],
+        ["other","Other income"]
+      ],
+      i.income_type||"donation"
+    )+
+
+    numeric("Amount received ($)","amount",num(i.amount))+
+
+    field(
+      "Date received","received_date",
+      i.received_date||today(),"date",
+      `max="${today()}" required`
+    )+
+
+    notesField(i.notes),
+
+    async v=>{
+
+      if(v.received_date>today()){
+        throw new Error("Income cannot have a future receipt date.");
+      }
+
+      await saveRecord(
+        "club_income",
+        id,
+        {
+          name:requiredName(v.name),
+          income_type:v.income_type,
+          amount:num(v.amount),
+          received_date:v.received_date,
+          notes:v.notes.trim()||null
+        },
+        "Income saved"
+      );
+    }
+  );
+}
+
+function deleteIncome(id){
+
+  return deleteRecord(
+    "club_income",id,
+    "Permanently delete this income record?"
+  );
+}
+
+/* ==========================================
+   EVENT GOALS
+   ========================================== */
+
+function eventCard(e){
+
+  const id=safeId(e.id);
+
+  const amount=num(e.amount_raised);
+  const target=num(e.amount_needed);
+
+  const pct=target>0?amount/target*100:0;
+
+  let pace="No target date";
+  let color="muted";
+
+  if(target>0&&amount>=target){
+
+    pace="Goal reached";
+    color="green";
+
+  }
+  else if(e.target_date&&e.created_at){
+
+    const start=Date.parse(e.created_at.slice(0,10)+"T00:00:00Z");
+
+    const end=Date.parse(e.target_date+"T00:00:00Z");
+
+    const current=Date.parse(today()+"T00:00:00Z");
+
+    const duration=Math.max(86400000,end-start);
+
+    const elapsed=Math.max(
+      0,Math.min(1,(current-start)/duration)
+    );
+
+    if(current>end){
+
+      pace="Past deadline";
+      color="red";
+
+    }
+    else if(amount>=target*elapsed){
+
+      pace="On track";
+      color="green";
+
+    }
+    else{
+
+      pace="Behind pace";
+      color="gold";
+    }
+  }
+
+  return `<div class="card">
+
+    <div class="actions" style="justify-content:space-between">
+
+      <h3 style="margin:0">${esc(e.name)}</h3>
+
+      <span class="badge ${color}">
+        ${pace}
+      </span>
+
+    </div>
+
+    <p>Target date: ${dateText(e.target_date)}</p>
+
+    <div class="metric-label">Recorded event funding</div>
+
+    <div class="metric-value gold">
+      ${money(amount)}
+      <span class="small">/ ${money(target)}</span>
+    </div>
+
+    ${progress(pct)}
+
+    <p>${pct.toFixed(1)}% of funding goal</p>
+
+    ${row(
+      "Remaining funding",
+      money(Math.max(0,target-amount))
+    )}
+
+    <div class="actions" style="margin-top:16px">
+
+      ${canEdit?button("Edit",`eventModal('${id}')`):""}
+
+      ${canManage?button(
+        "Delete",`deleteEvent('${id}')`,"danger"
+      ):""}
+
+    </div>
+
+  </div>`;
+}
+
+function eventsPage(){
+
+  return heading(
+    "Event Goals",
+    "Set event funding goals and track allocated funds.",
+    canEdit
+      ?button("+ Add Event Goal","eventModal()","primary")
+      :""
+  )+
+
+  notice(
+    "Event funding is manually recorded. "+
+    "Allocated funds are not additional income and do not change your club balance."
+  )+
+
+  `<div class="grid2">
+    ${db.events.map(eventCard).join("")||
+      card("Event Goals",empty("Create your first event goal."))}
+  </div>`;
+}
+
+function eventModal(id=null){
+
+  if(!canEdit)return;
+
+  const e=find("events",id)||{};
+
+  modal(
+
+    id?"Edit Event Goal":"Create Event Goal",
+
+    field(
+      "Event name","name",
+      e.name||"","text","required"
+    )+
+
+    field(
+      "Target date","target_date",
+      e.target_date||"","date"
+    )+
+
+    numeric(
+      "Total funding needed ($)",
+      "amount_needed",num(e.amount_needed)
+    )+
+
+    numeric(
+      "Funding already allocated ($)",
+      "amount_raised",num(e.amount_raised)
+    )+
+
+    `<div class="full">
+      ${notice(
+        "Enter the total amount already allocated toward "+
+        "this event. This does not change your club balance."
+      )}
+    </div>`,
+
+    async v=>{
+
+      await saveRecord(
+        "event_goals",
+        id,
+        {
+          name:requiredName(v.name),
+          target_date:v.target_date||null,
+          amount_needed:num(v.amount_needed),
+          amount_raised:num(v.amount_raised)
+        },
+        "Event goal saved"
+      );
+    }
+  );
+}
+
+function deleteEvent(id){
+
+  return deleteRecord(
+    "event_goals",id,
+    "Delete this event goal and its projections? "+
+    "The original fundraiser records will remain."
+  );
+}
+
+/* ==========================================
+   MONTHLY TRENDS
+   ========================================== */
+
+function monthlyData(){
+
+  const names=[
+    "Jun","Jul","Aug","Sep","Oct","Nov","Dec",
+    "Jan","Feb","Mar","Apr","May"
+  ];
+
+  return names.map((month,index)=>{
+
+    const start=localDate(
+      new Date(schoolYear,5+index,1)
+    );
+
+    const end=localDate(
+      new Date(schoolYear,6+index,0)
+    );
+
+    return {
+      month,
+      future:start>today(),
+      ...financials(start,end)
+    };
+  });
+}
+
+function lineChart(rows,series,currency=true,labelKey="month"){
+
+  const width=850,height=310;
+  const left=90,right=820,top=20,bottom=260;
+
+  const values=[
+    0,
+    ...rows.filter(r=>!r.future)
+      .flatMap(r=>series.map(s=>r[s.key]))
+      .filter(v=>v!==null&&v!==undefined)
+      .map(num)
+  ];
+
+  const low=Math.min(...values);
+  let high=Math.max(...values);
+
+  if(high===low)high=low+1;
+
+  const x=i=>left+
+    i*(right-left)/Math.max(1,rows.length-1);
+
+  const y=value=>bottom-
+    (value-low)/(high-low)*(bottom-top);
+
+  let grid="";
+
+  for(let i=0;i<=4;i++){
+
+    const value=low+(high-low)*i/4;
+
+    grid+=`
+      <line
+        x1="${left}" x2="${right}"
+        y1="${y(value)}" y2="${y(value)}"
+        stroke="#293448"/>
+
+      <text
+        x="${left-10}" y="${y(value)+4}"
+        text-anchor="end"
+        font-size="10"
+        fill="#94a1b6">
+        ${currency?money(value):value.toFixed(1)}
+      </text>`;
+  }
+
+  const lines=series.map(s=>{
+
+    const points=rows.map((r,i)=>({
+
+      valid:!r.future&&
+        r[s.key]!==null&&r[s.key]!==undefined,
+
+      x:x(i),
+
+      y:y(num(r[s.key])),
+
+      value:r[s.key],
+
+      label:r[labelKey]
+
+    })).filter(p=>p.valid);
+
+    return `
+
+      <polyline
+        fill="none"
+        stroke="${s.color}"
+        stroke-width="3"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        points="${points.map(p=>
+          `${p.x},${p.y}`
+        ).join(" ")}"/>
+
+      ${points.map(p=>`
+        <circle cx="${p.x}" cy="${p.y}"
+          r="4" fill="${s.color}">
+          <title>
+            ${esc(p.label)}:
+            ${currency?money(p.value):num(p.value)}
+          </title>
+        </circle>
+      `).join("")}`;
+  }).join("");
+
+  return `<div class="chart">
+
+    <svg viewBox="0 0 ${width} ${height}"
+      role="img" aria-label="Financial trend chart">
+
+      ${grid}
+
+      ${rows.map((r,i)=>`
+        <text x="${x(i)}" y="285"
+          text-anchor="middle"
+          font-size="11"
+          fill="${r.future?"#485467":"#94a1b6"}">
+          ${esc(r[labelKey])}
+        </text>
+      `).join("")}
+
+      ${lines}
+
+    </svg>
+
+    <div class="actions">
+
+      ${series.map(s=>`
+        <span class="small">
+          <span style="color:${s.color}">●</span>
+          ${esc(s.label)}
+        </span>
+      `).join("")}
+
+    </div>
+
+  </div>`;
+}
+
+function countChart(rows){
+
+  const left=45,right=820,top=20,bottom=215;
+
+  const max=Math.max(
+    1,
+    ...rows.filter(r=>!r.future).map(r=>r.count)
+  );
+
+  const step=(right-left)/rows.length;
+
+  const bars=rows.map((r,i)=>{
+
+    const x=left+i*step+step*.2;
+
+    const height=r.future?0:
+      r.count/max*(bottom-top);
+
+    return `
+
+      ${r.future?"":`
+        <rect x="${x}" y="${bottom-height}"
+          width="${step*.6}" height="${height}"
+          rx="3" fill="#d4af37"/>
+
+        <text x="${x+step*.3}"
+          y="${bottom-height-8}"
+          text-anchor="middle"
+          font-size="11" fill="#e5cc81">
+          ${r.count}
+        </text>
+      `}
+
+      <text x="${x+step*.3}" y="238"
+        text-anchor="middle"
+        font-size="11" fill="#94a1b6">
+        ${r.month}
+      </text>`;
+  }).join("");
+
+  return `<div class="chart">
+    <svg viewBox="0 0 850 255">
+      <line x1="${left}" x2="${right}"
+        y1="${bottom}" y2="${bottom}"
+        stroke="#293448"/>
+      ${bars}
+    </svg>
+  </div>`;
+}
+
+function trendsPage(){
+
+  const rows=monthlyData();
+  const f=yearFinancials();
+
+  return heading(
+    "Monthly Trends",
+    "Monthly activity across the selected school year.",
+    button("Export Monthly CSV","exportCSV('monthly')")
+  )+
+
+  `<div class="metrics">
+
+    ${metric("Revenue",money(f.revenue),"","gold")}
+
+    ${metric("Costs",money(f.costs))}
+
+    ${metric(
+      "Net Recorded Income",
+      money(f.profit),"",profitColor(f.profit)
+    )}
+
+    ${metric("Fundraisers",f.count)}
+
+  </div>
+
+  ${card("Monthly Revenue",lineChart(rows,[
+    {key:"revenue",label:"Combined revenue",color:"#d4af37"}
+  ]))}
+
+  ${card("Monthly Costs",lineChart(rows,[
+    {key:"costs",label:"Recorded costs",color:"#ff7887"}
+  ]))}
+
+  ${card("Monthly Profit",lineChart(rows,[
+    {key:"profit",label:"Net recorded income",color:"#51d6a0"}
+  ]))}
+
+  ${card("Fundraisers per Month",countChart(rows))}
+
+  ${card("Monthly Breakdown",monthlyTable(rows))}
+
+  ${notice(
+    "Future months are left blank in the charts. "+
+    "Fundraiser amounts are assigned to the event date, "+
+    "deadline or creation date when an event date is unavailable."
+  )}
+
+  `;
+}
+
+function monthlyTable(rows){
+
+  return table([
+
+    "Month","Fundraising Revenue","Additional Income",
+    "Total Revenue","Costs","Net Income","Fundraisers"
+
+  ],rows.map(r=>[
+
+    r.month,
+
+    r.future?"—":money(r.fundraisingRevenue),
+
+    r.future?"—":money(r.additionalIncome),
+
+    r.future?"—":money(r.revenue),
+
+    r.future?"—":money(r.costs),
+
+    r.future?"—":money(r.profit),
+
+    r.future?"—":r.count
+
+  ]));
+}
+
+/* ==========================================
+   BUSINESS PARTNER ANALYTICS
+   ========================================== */
+
+function partnerData(){
+
+  const grouped=new Map();
+
+  selectedFundraisers().forEach(f=>{
+
+    const name=f.business_partner?.trim();
+
+    if(!name)return;
+
+    const key=name.toLowerCase();
+
+    if(!grouped.has(key)){
+
+      grouped.set(key,{
+        name,
+        count:0,
+        revenue:0,
+        costs:0,
+        locations:new Set()
+      });
+    }
+
+    const p=grouped.get(key);
+
+    p.count++;
+    p.revenue+=num(f.amount_raised);
+    p.costs+=num(f.costs);
+
+    if(f.business_location){
+      p.locations.add(f.business_location);
+    }
+  });
+
+  return [...grouped.values()]
+    .map(p=>({
+      ...p,
+      profit:p.revenue-p.costs,
+      locations:[...p.locations].join("; ")
+    }))
+    .sort((a,b)=>b.profit-a.profit);
+}
+
+function reportsPage(){
+
+  const partners=partnerData();
+  const f=yearFinancials();
+
+  return heading(
+    "Reports & Analytics",
+    club.name+" · June "+schoolYear+" – May "+(schoolYear+1)+" · Recorded figures only",
+    button("Print / Save PDF","window.print()","primary")+
+    button("Export Fundraisers","exportCSV('fundraisers')")+
+    button("Export Income","exportCSV('income')")
+  )+
+
+  `<div class="metrics">
+
+    ${metric("Total Revenue",money(f.revenue),"","gold")}
+
+    ${metric("Total Costs",money(f.costs))}
+
+    ${metric(
+      "Net Recorded Income",
+      money(f.profit),"",profitColor(f.profit)
+    )}
+
+    ${metric("Business Partners",partners.length)}
+
+  </div>
+
+  ${card(
+
+    "Business Partner Performance",
+
+    table([
+
+      "Partner","Location","Fundraisers",
+      "Revenue","Costs","Profit","Average Profit"
+
+    ],partners.map(p=>[
+
+      esc(p.name),
+
+      esc(p.locations||"—"),
+
+      p.count,
+
+      money(p.revenue),
+
+      money(p.costs),
+
+      money(p.profit),
+
+      money(p.profit/p.count)
+
+    ]))+
+
+    `<div class="actions" style="margin-top:15px">
+      ${button("Export Partners","exportCSV('partners')")}
+    </div>`
+  )}
+
+  ${card(
+    "Monthly Financial Summary",
+    monthlyTable(monthlyData())
+  )}
+
+  ${card(
+
+    "Additional Income Breakdown",
+
+    table(
+
+      ["Category","Transactions","Total"],
+
+      ["donation","sponsorship","grant","other"].map(type=>{
+
+        const items=selectedIncome().filter(
+          i=>i.income_type===type
+        );
+
+        return [
+          titleCase(type),
+          items.length,
+          money(total(items,"amount"))
+        ];
+      })
+    )
+  )}
+
+  `;
+}
+
+/* ==========================================
+   CLUB SETTINGS AND MEMBER MANAGEMENT
+   ========================================== */
+
+function canManageMember(target){
+
+  if(club.archived_at)return false;
+
+  if(!membership||!target)return false;
+
+  if(target.is_owner)return false;
+
+  if(isOwner)return true;
+
+  if(membership.role==="sponsor")return true;
+
+  if(membership.role==="president"){
+
+    return !["sponsor","treasurer"].includes(
+      target.role
+    );
+  }
+
+  return false;
+}
+
+function canRemoveMember(target){
+
+  return Boolean(
+
+    !club.archived_at&&
+
+    membership&&target&&
+
+    !target.is_owner&&
+
+    (isOwner||membership.role==="sponsor")
+
+  );
+}
+
+function memberTable(){
+
+  return table([
+
+    "Member","Role","Custom Permission","Joined","Actions"
+
+  ],db.members.map(m=>{
+
+    const id=safeId(m.user_id);
+
+    return [
+
+      esc(profileName(m.user_id)),
+
+      `<span class="badge gold">
+        ${esc(roleLabel(m))}
+      </span>`,
+
+      m.role==="custom"
+        ?esc(titleCase(m.permission_level))
+        :"—",
+
+      dateText(m.joined_at),
+
+      `<div class="actions">
+
+        ${canManageMember(m)?button(
+          "Edit Role",`memberModal('${id}')`
+        ):""}
+
+        ${canRemoveMember(m)?button(
+          "Remove",`removeMember('${id}')`,"danger"
+        ):""}
+
+      </div>`
+
+    ];
+  }));
+}
+
+function settingsPage(){
+
+  const memberOnly=Boolean(membership);
+
+  return heading(
+    "Settings",
+    "Manage club information, access and workspace preferences."
+  )+
+
+  (!memberOnly?notice(
+    "You are viewing this club through your school-level "+
+    "financial permission. Club membership and "+
+    "administrative settings are restricted."
+  ):"")+
+
+  `<div class="grid2">
+
+    ${card(
+
+      "Club Information",
+
+      row("Club name",esc(club.name))+
+
+      row("Sponsor",esc(club.sponsor_name||"Not set"))+
+
+      row(
+        "School affiliation",
+        club.school_id?"School-affiliated":"Independent"
+      )+
+
+      row(
+        "School name",
+        esc(club.school_name||"Not set")
+      )+
+
+      row(
+        "Your access",
+        esc(roleLabel(membership))
+      )+
+
+      row(
+        "Financial permissions",
+        canManage?"Manage":
+          canEdit?"Edit":"Read only"
+      )+
+
+      (isOwner&&!club.archived_at
+        ?`<div class="actions" style="margin-top:16px">
+          ${button("Edit Club Details","clubModal()","primary")}
+        </div>`
+        :"")
+    )}
+
+    ${club.invite_code?card(
+
+      "Club Invitation",
+
+      `<div class="metric-label">Invitation Code</div>
+
+      <div class="metric-value gold"
+        style="letter-spacing:3px">
+        ${esc(club.invite_code)}
+      </div>
+
+      <p>
+        Share this code only with people who are authorized
+        to join your club.
+      </p>
+
+      ${button("Copy Code","copyInvite()","primary")}`
+
+    ):memberOnly?empty("Ask the owner or sponsor for an invitation."):card(
+      "School Financial Oversight",
+      empty("Read-only access to financial information.")
+    )}
+
+  </div>
+
+  ${memberOnly?card(
+
+    "Club Members & Officer Roles",
+
+    memberTable()+
+
+    `<p>
+      Owners have full club access. Sponsors and treasurers
+      manage finances. Presidents and vice presidents edit
+      finances. Other standard officer roles are view-only.
+      Custom roles use their assigned permission level.
+    </p>`
+
+  ):""}
+
+  ${card(
+
+    "Recent Activity",
+
+    table(
+
+      ["Date","Member","Activity","Details"],
+
+      db.activity.map(a=>[
+
+        dateText(a.created_at),
+
+        memberOnly
+          ?esc(profileName(a.actor_id))
+          :"Authorized user",
+
+        esc(formatActivity(a.action)),
+
+esc(formatActivityDetails(a.action, a.details))
+
+      ])
+    )+
+
+    `<p>
+      Activity history is a basic operational log,
+      not an independently verified audit trail.
+    </p>`
+  )}
+
+  ${card(
+
+    "Data Exports",
+
+    `<div class="actions">
+
+      ${button("Fundraisers","exportCSV('fundraisers')")}
+
+      ${button("Additional Income","exportCSV('income')")}
+
+      ${button("Event Goals","exportCSV('events')")}
+
+      ${button("Monthly Report","exportCSV('monthly')")}
+
+    </div>`
+
+  )}
+
+  ${isOwner?card(
+
+    "Club Administration",
+
+    `<p>Manage your club's lifecycle.</p>
+
+    <div class="actions">
+
+      ${club.archived_at
+        ?button("Restore Club","restoreClub()")
+        :button("Archive Club","archiveClub()")}
+
+      ${button("Delete Club","deleteClub()","danger")}
+
+    </div>`
+
+  ):memberOnly?card(
+
+    "Membership",
+
+    `<p>Leave this club and remove your own access.</p>
+
+    ${button("Leave Club","leaveClub()","danger")}`
+
+  ):""}
+
+  `;
+}
+
+function clubModal(){
+
+  if(!isOwner||club.archived_at)return;
+
+  modal(
+
+    "Edit Club Details",
+
+    field("Club name","name",club.name,"text","required")+
+
+    field(
+      "Sponsor name","sponsor_name",
+      club.sponsor_name||""
+    )+
+
+    field(
+      "School display name","school_name",
+      club.school_name||""
+    )+
+
+    `<div class="field full">
+
+      <label>Club logo (optional)</label>
+
+      <input
+        type="file"
+        id="logoFile"
+        accept="image/png,image/jpeg,image/webp">
+
+      <p>PNG, JPG or WebP, maximum 2 MB.</p>
+
+    </div>`,
+
+    async v=>{
+
+      const changes={
+
+        name:requiredName(v.name),
+
+        sponsor_name:v.sponsor_name.trim()||null,
+
+        school_name:v.school_name.trim()||null
+
+      };
+
+      const file=$("logoFile").files[0];
+
+      if(file){
+
+        if(![
+          "image/png","image/jpeg","image/webp"
+        ].includes(file.type)){
+
+          throw new Error("Select a supported image.");
+        }
+
+        if(file.size>2*1024*1024){
+
+          throw new Error("Logo exceeds the 2 MB limit.");
+        }
+
+        const extension={
+          "image/png":"png",
+          "image/jpeg":"jpg",
+          "image/webp":"webp"
+        }[file.type];
+
+        const path=
+          `${clubId}/${Date.now()}.${extension}`;
+
+        check(
+          await api.storage.from("club-logos")
+            .upload(path,file,{
+              contentType:file.type,
+              upsert:false
+            })
+        );
+
+        const result=api.storage.from("club-logos")
+          .getPublicUrl(path);
+
+        changes.logo_url=result.data.publicUrl;
+      }
+
+      club=check(
+
+        await api.from("clubs")
+          .update(changes)
+          .eq("id",clubId)
+          .select("id,name,created_at,created_by,school_id,school_name,sponsor_name,logo_url,archived_at")
+          .single()
+      );
+
+      updateIdentity();
+
+      await afterWrite(
+        "Club details saved",
+        "Updated club information"
+      );
+    }
+  );
+}
+
+function memberModal(id){
+
+  const target=db.members.find(m=>m.user_id===id);
+
+  if(!canManageMember(target))return;
+
+  const limited=
+    !isOwner&&membership.role==="president";
+
+  const roles=[
+    "unassigned","sponsor","treasurer",
+    "president","vice_president",
+    "secretary","historian","custom"
+  ].filter(r=>
+    !limited||!["sponsor","treasurer"].includes(r)
+  );
+
+  modal(
+
+    "Edit Officer Role",
+
+    `<div class="full">
+      <p>Member: ${esc(profileName(id))}</p>
+    </div>`+
+
+    selectField(
+      "Officer role","role",
+      roles.map(r=>[r,titleCase(r)]),
+      target.role
+    )+
+
+    field(
+      "Custom role name","custom_role_name",
+      target.custom_role_name||""
+    )+
+
+    selectField(
+      "Custom financial permission",
+      "permission_level",
+      [
+        ["view","View only"],
+        ["edit","Edit financial records"],
+        ...(!limited
+          ?[["manage","Manage financial records"]]
+          :[])
+      ],
+      target.permission_level||"view"
+    )+
+
+    `<div class="full">
+      ${notice(
+        "Custom permission settings apply to custom officer roles. "+
+        "Standard officer roles use the existing database rules."
+      )}
+    </div>`,
+
+    async v=>{
+
+      if(v.role==="custom"&&!v.custom_role_name.trim()){
+        throw new Error("Enter a custom role name.");
+      }
+
+      check(await api.rpc(
+        "update_club_member_role",
+        {
+          check_club_id:clubId,
+          check_user_id:safeId(id),
+          new_role:v.role,
+          new_custom_role_name:
+            v.role==="custom"
+              ?v.custom_role_name.trim()
+              :null,
+          new_permission_level:v.permission_level
+        }
+      ));
+
+      await afterWrite(
+        "Officer role updated",
+        "Updated member role",
+        {user_id:id,role:v.role}
+      );
+    }
+  );
+}
+
+async function removeMember(id){
+
+  const target=db.members.find(m=>m.user_id===id);
+
+  if(!canRemoveMember(target))return;
+
+  if(!confirm("Remove this member from the club?"))return;
 
   try{
-    await rpc("save_platform_snapshot_v21");
 
-    await afterWrite("Historical snapshot saved");
+    check(
+      await api.rpc("remove_club_member",{
+        check_club_id:clubId,
+        check_user_id:safeId(id)
+      })
+    );
+
+    if(id===user.id){
+      location.replace("clubs.html");
+      return;
+    }
+
+    await afterWrite(
+      "Member removed",
+      "Removed club member",
+      {user_id:id}
+    );
+
   }
   catch(error){
     alert(error.message);
   }
 }
 
-function reportsPage(){
-  return heading(
-    "Reports & Evidence",
-    "Export statistics and document business milestones.",
-    button("Save Today's Snapshot","saveSnapshot()","primary")
-  )+
+async function copyInvite(){
 
-  card(
-    "Download Reports",
+  if(!membership)return;
 
-    `<p>
-      Export aggregate business and platform statistics
-      for presentations, competitions and internal records.
-    </p>
+  try{
 
-    <div class="actions">
+    await navigator.clipboard.writeText(
+      club.invite_code
+    );
 
-      ${button(
-        "Current Statistics",
-        "exportCSV('analytics')",
-        "primary"
-      )}
+    notify("Invitation code copied");
 
-      ${button(
-        "Platform Impact",
-        "exportCSV('impact')"
-      )}
+  }
+  catch{
 
-      ${button(
-        "Monthly Growth",
-        "exportCSV('growth')"
-      )}
-
-      ${button(
-        "Historical Snapshots",
-        "exportCSV('snapshots')"
-      )}
-
-      ${button(
-        "School Licensing",
-        "exportCSV('schools')"
-      )}
-
-      ${button(
-        "Business Payments",
-        "exportCSV('payments')"
-      )}
-
-      ${button(
-        "Business Expenses",
-        "exportCSV('expenses')"
-      )}
-
-    </div>`
-  )+
-
-  card(
-    `Historical Statistics (${count(db.snapshots.length)})`,
-
-    table([
-      "Saved At","Users","Active Clubs","Schools",
-      "Club balances hidden","Club Revenue",
-      "Business Revenue","Report"
-    ],db.snapshots.map(s=>[
-      timeText(s.created_at),
-
-      count(s.statistics?.total_users),
-
-      count(s.statistics?.active_clubs),
-
-      count(s.statistics?.total_schools),
-
-      combinedBalance(s.statistics||{}),
-
-      money(s.statistics?.total_club_revenue),
-
-      money(s.statistics?.recorded_business_revenue),
-
-      button(
-        "Export Snapshot",
-        `exportSnapshot('${safeId(s.id)}')`
-      )
-    ]))
-  )+
-
-  notice(
-    "Snapshots are internally generated historical records, "+
-    "not independently certified evidence. Older snapshots "+
-    "without the new combined balance metric display a dash."
-  );
+    prompt("Copy invitation code:",club.invite_code);
+  }
 }
 
 /* ==========================================
-   FOUNDER SETTINGS
-========================================== */
+   CLUB LIFECYCLE
+   ========================================== */
 
-function activityLabel(action){
-  const labels={
-    statistics_snapshot_saved:"Statistics Snapshot Saved",
-    snapshot_saved:"Statistics Snapshot Saved",
-    school_created:"School Created",
-    school_updated:"School Updated",
-    school_saved:"School Saved",
-    school_staff_assigned:"School Staff Authorized",
-    package_created:"License Package Created",
-    package_updated:"License Package Updated",
-    package_saved:"License Package Saved",
-    payment_created:"Business Payment Recorded",
-    payment_updated:"Business Payment Updated",
-    payment_saved:"Business Payment Saved",
-    expense_created:"Business Expense Recorded",
-    expense_updated:"Business Expense Updated",
-    expense_saved:"Business Expense Saved"
-  };
+async function archiveClub(){
 
-  return labels[action]||titleCase(action);
+  if(!isOwner)return;
+
+  if(!confirm(
+    "Archive this club? Its records will be preserved."
+  ))return;
+
+  try{
+
+    check(
+
+      await api.from("clubs")
+        .update({
+          archived_at:new Date().toISOString()
+        })
+        .eq("id",clubId)
+        .select("id")
+        .single()
+    );
+
+    sessionStorage.removeItem("selectedClubId");
+
+    location.replace("clubs.html");
+
+  }
+  catch(error){
+    alert(error.message);
+  }
 }
 
-function activityDetails(a){
-  let d=a.details||{};
+async function restoreClub(){
 
-  if(typeof d==="string"){
-    try{
-      d=JSON.parse(d);
-    }
-    catch{
-      return "Administrative record updated";
-    }
+  if(!isOwner)return;
+
+  try{
+
+    check(await api.rpc("restore_club",{
+      check_club_id:clubId
+    }));
+
+    location.reload();
+
   }
-
-  if(!d||typeof d!=="object"){
-    d={};
+  catch(error){
+    alert(error.message);
   }
-
-  const parts=[];
-
-  const name=
-    d.school_name||
-    d.package_name||
-    d.description||
-    d.name;
-
-  if(typeof name==="string"&&!validId(name)){
-    parts.push(name);
-  }
-
-  const role=d.role||d.target_role;
-
-  if(
-    typeof role==="string"&&
-    ["school_admin","bookkeeper","sga_sponsor"]
-      .includes(role)
-  ){
-    parts.push(titleCase(role));
-  }
-
-  if(
-    d.amount!==undefined&&
-    d.amount!==null&&
-    Number.isFinite(Number(d.amount))
-  ){
-    parts.push(money(d.amount));
-  }
-
-  if(parts.length){
-    return parts.join(" · ");
-  }
-
-  if(/snapshot/i.test(a.action)){
-    return "Dated platform statistics saved";
-  }
-
-  if(/staff/i.test(a.action)){
-    return "School staff permissions updated";
-  }
-
-  if(/school/i.test(a.action)){
-    return "School licensing information updated";
-  }
-
-  if(/package/i.test(a.action)){
-    return "License package information updated";
-  }
-
-  if(/payment/i.test(a.action)){
-    return "Business payment record updated";
-  }
-
-  if(/expense/i.test(a.action)){
-    return "Business expense record updated";
-  }
-
-  return "Administrative record updated";
 }
 
-function settingsPage(){
-  return heading(
-    "Settings",
-    "Founder accounts, authorization and activity history."
-  )+
+async function deleteClub(){
 
-  `<div class="grid2">
+  if(!isOwner)return;
 
-    ${card(
-      "Your Account",
+  if(prompt(
+    "This permanently deletes the club and its records. "+
+    "Type DELETE to confirm."
+  )!=="DELETE")return;
 
-      row(
-        "Name",
-        esc($("founderName").textContent)
-      )+
+  try{
 
-      row(
-        "Email",
-        esc(user.email||"")
-      )+
+    check(await api.rpc("delete_club",{
+      check_club_id:clubId
+    }));
 
-      row(
-        "Platform access",
-        '<span class="green">Authorized</span>'
-      )+
+    sessionStorage.removeItem("selectedClubId");
 
-      row(
-        "Account ID",
-        esc(user.id)
-      )
-    )}
+    location.replace("clubs.html");
 
-    ${card(
-      "Platform Security",
+  }
+  catch(error){
+    alert(error.message);
+  }
+}
 
-      row(
-        "Authorization",
-        "Supabase"
-      )+
+async function leaveClub(){
 
-      row(
-        "Administrative access",
-        "Protected RPC functions"
-      )+
+  if(isOwner||!membership)return;
 
-      row(
-        "Founder enrollment",
-        "Manual authorization"
-      )+
+  if(!confirm("Leave this club?"))return;
 
-      `<p>
-        Founder access is separate from club and school
-        memberships. Public signup cannot grant founder access.
-      </p>`
-    )}
+  try{
 
-  </div>
+    check(await api.rpc("leave_club",{
+      check_club_id:clubId
+    }));
 
-  ${card(
-    "Authorized Founders",
+    sessionStorage.removeItem("selectedClubId");
 
-    table([
-      "Name","Role","Status","Authorized Since"
-    ],db.admins.map(a=>[
-      esc(a.full_name||"Platform Administrator")+
-      (a.user_id===user.id?" (You)":""),
+    location.replace("clubs.html");
 
-      esc(titleCase(a.role)),
-
-      a.is_active
-        ?'<span class="green">Active</span>'
-        :'<span class="red">Inactive</span>',
-
-      dateText(a.created_at)
-    ]))+
-
-    `<p>
-      Founder authorization is managed through
-      authorized Supabase database administration.
-    </p>`
-  )}
-
-  ${card(
-    "Administrative Activity",
-
-    table([
-      "Time","Administrator","Action","Details"
-    ],db.activity.map(a=>[
-      timeText(a.created_at),
-
-      esc(a.actor_name||"Platform Administrator"),
-
-      esc(activityLabel(a.action)),
-
-      esc(activityDetails(a))
-    ]))
-  )}
-
-  ${notice(
-    "Keep founder accounts secure. Administrative activity "+
-    "is an operational record, not a certified audit trail."
-  )}`;
+  }
+  catch(error){
+    alert(error.message);
+  }
 }
 
 /* ==========================================
    CSV EXPORTS
-========================================== */
+   ========================================== */
 
 function csvCell(value){
+
   let text=String(value??"");
 
-  if(
-    typeof value==="string"&&
-    (
-      /^[\s]*[=+\-@]/.test(text)||
-      /^[\t\r\n]/.test(text)
-    )
-  ){
+  if(typeof value==="string"&&
+    /^[\s]*[=+\-@\t\r]/.test(text)){
+
     text="'"+text;
   }
 
@@ -2926,7 +3477,6 @@ function csvCell(value){
 }
 
 function downloadCSV(name,rows){
-  if(!authorized)return;
 
   const content="\uFEFF"+rows.map(r=>
     r.map(csvCell).join(",")
@@ -2947,339 +3497,429 @@ function downloadCSV(name,rows){
   link.click();
   link.remove();
 
-  setTimeout(
-    ()=>URL.revokeObjectURL(url),
-    1000
-  );
-}
-
-function statisticRows(stats){
-  const entries=Object.entries(stats)
-    .filter(([key])=>!isRemovedMetric(key));
-
-  entries.sort(([a],[b])=>{
-    if(a==="combined_club_balances")return -1;
-    if(b==="combined_club_balances")return 1;
-    return 0;
-  });
-
-  return [
-    ["Metric","Value"],
-
-    ...entries.map(([key,value])=>[
-      titleCase(key),
-      value!==null&&typeof value==="object"
-        ?JSON.stringify(value)
-        :value
-    ])
-  ];
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
 function exportCSV(type){
-  if(!authorized)return;
 
   let rows=[];
 
-  if(type==="analytics"){
-    rows=statisticRows(db.analytics);
-  }
+  if(type==="fundraisers"){
 
-  else if(type==="growth"){
     rows=[
+
       [
-        "Month","New Users","Cumulative Users",
-        "New Clubs","Cumulative Clubs",
-        "New Schools","Cumulative Schools",
-        "New Fundraisers","Business Revenue",
-        "Business Expenses"
+        "Fundraiser","Event Date","Deadline","Status",
+        "Goal","Revenue","Costs","Profit","Partner","Location"
       ],
 
-      ...db.growth.map(r=>[
+      ...selectedFundraisers().map(f=>[
+
+        f.name,
+        f.event_date,
+        f.deadline,
+        f.status,
+        num(f.goal),
+        num(f.amount_raised),
+        num(f.costs),
+        num(f.amount_raised)-num(f.costs),
+        f.business_partner,
+        f.business_location
+
+      ])
+    ];
+  }
+
+  else if(type==="income"){
+
+    rows=[
+
+      ["Source","Category","Date","Amount","Notes"],
+
+      ...selectedIncome().map(i=>[
+        i.name,
+        i.income_type,
+        i.received_date,
+        num(i.amount),
+        i.notes
+      ])
+    ];
+  }
+
+  else if(type==="events"){
+
+    rows=[
+
+      ["Event","Target Date","Goal","Allocated Funds","Remaining"],
+
+      ...db.events.map(e=>[
+        e.name,
+        e.target_date,
+        num(e.amount_needed),
+        num(e.amount_raised),
+        Math.max(0,num(e.amount_needed)-num(e.amount_raised))
+      ])
+    ];
+  }
+
+  else if(type==="partners"){
+
+    rows=[
+
+      ["Partner","Locations","Fundraisers","Revenue","Costs","Profit"],
+
+      ...partnerData().map(p=>[
+        p.name,p.locations,p.count,p.revenue,p.costs,p.profit
+      ])
+    ];
+  }
+
+  else{
+
+    rows=[
+
+      [
+        "Month","Fundraising Revenue","Additional Income",
+        "Total Revenue","Costs","Net Income","Fundraisers"
+      ],
+
+      ...monthlyData().filter(r=>!r.future).map(r=>[
+
         r.month,
-        num(r.new_users),
-        num(r.cumulative_users),
-        num(r.new_clubs),
-        num(r.cumulative_clubs),
-        num(r.new_schools),
-        num(r.cumulative_schools),
-        num(r.new_fundraisers),
-        num(r.business_revenue),
-        num(r.business_expenses)
+        r.fundraisingRevenue,
+        r.additionalIncome,
+        r.revenue,
+        r.costs,
+        r.profit,
+        r.count
+
       ])
     ];
   }
 
-  else if(type==="snapshots"){
-    rows=[
-      [
-        "Snapshot Date","Saved At","Total Users",
-        "Active Clubs","Total Schools","Fundraisers",
-        "Business Revenue","Business Expenses",
-        "Club Revenue Recorded","Club balances hidden"
-      ],
-
-      ...db.snapshots.map(s=>[
-        s.snapshot_date,
-        s.created_at,
-        num(s.statistics?.total_users),
-        num(s.statistics?.active_clubs),
-        num(s.statistics?.total_schools),
-        num(s.statistics?.total_fundraisers),
-        num(s.statistics?.recorded_business_revenue),
-        num(s.statistics?.recorded_business_expenses),
-        num(s.statistics?.total_club_revenue),
-        s.statistics?.combined_club_balances??""
-      ])
-    ];
-  }
-
-  else if(type==="schools"){
-    rows=[
-      [
-        "School","District","Package","License Status",
-        "Included Clubs","Additional Clubs","Used Slots",
-        "Annual Base Price","Extra Club Price",
-        "License Start","License End","Recorded Payments"
-      ],
-
-      ...db.schools.map(s=>[
-        s.name,
-        s.district_name,
-        s.package_name,
-        schoolStatus(s),
-        num(s.club_limit),
-        num(s.additional_clubs),
-        num(s.club_count),
-        num(s.annual_price),
-        num(s.additional_club_price),
-        s.license_start,
-        s.license_end,
-        num(s.recorded_payments)
-      ])
-    ];
-  }
-
-  else if(type==="payments"){
-    rows=[
-      [
-        "Description","School","Payment Type",
-        "Date","Amount","Status","Notes"
-      ],
-
-      ...db.payments.map(p=>[
-        p.description,
-        p.school_name,
-        p.payment_type,
-        p.payment_date,
-        num(p.amount),
-        p.status,
-        p.notes
-      ])
-    ];
-  }
-
-  else if(type==="expenses"){
-    rows=[
-      [
-        "Description","Category",
-        "Date","Amount","Notes"
-      ],
-
-      ...db.expenses.map(e=>[
-        e.description,
-        e.category,
-        e.expense_date,
-        num(e.amount),
-        e.notes
-      ])
-    ];
-  }
-
-  else if(type==="impact"){
-    const keys=[
-      "combined_club_balances",
-      "total_club_revenue",
-      "total_club_fundraiser_costs",
-      "total_club_net_income",
-      "total_club_fundraiser_revenue",
-      "total_club_additional_income",
-      "total_users",
-      "users_with_club_membership",
-      "total_clubs",
-      "active_clubs",
-      "archived_clubs",
-      "total_schools",
-      "pilot_schools",
-      "total_fundraisers",
-      "completed_fundraisers",
-      "total_event_goals",
-      "total_income_records"
-    ];
-
-    rows=[
-      ["Metric","Value"],
-
-      ["Generated At",db.analytics.generated_at],
-
-      ...keys.map(k=>[
-        titleCase(k),
-        db.analytics[k]??""
-      ])
-    ];
-  }
-
-  if(!rows.length)return;
+  const name=club.name.replace(
+    /[^a-zA-Z0-9_-]/g,"-"
+  );
 
   downloadCSV(
-    `Treasurery-Founder-${type}-${today()}.csv`,
+    `Treasurery-${name}-${type}-${schoolYear}-${schoolYear+1}.csv`,
     rows
   );
 
   notify("Report exported");
 }
 
-function exportSnapshot(id){
-  if(!authorized)return;
-
-  const snapshot=find("snapshots",id);
-  if(!snapshot)return;
-
-  downloadCSV(
-    `Treasurery-Snapshot-${snapshot.snapshot_date}-${safeId(id)}.csv`,
-    statisticRows(snapshot.statistics||{})
-  );
-
-  notify("Snapshot exported");
-}
-
 /* ==========================================
    NAVIGATION
-========================================== */
+   ========================================== */
 
-const pages={
-  overview:overviewPage,
-  analytics:analyticsPage,
-  schools:schoolsPage,
-  finances:financesPage,
+const fy=d=>Number(d.slice(0,4))-(Number(d.slice(5,7))<6?1:0);
+const cents=n=>Math.round(n*100)/100;
+const items=k=>(db.items||[]).filter(x=>x.kind===k);
+const annual=k=>items(k).filter(x=>fy(x.day)===schoolYear);
+async function allRows(name){
+ const rows=[];
+ for(;;){
+ const {data:batch,error,count}=await api.from(name).select('*',{count:'exact'}).eq('club_id',clubId).order('id').range(rows.length,rows.length+499);
+ if(error)throw error;
+ rows.push(...batch);if(!batch.length||rows.length>=count)return rows;
+ }
+}
+async function extraData(){
+ [db.items,db.years,db.history,db.changes,db.pref]=await Promise.all([
+ allRows('v3_items'),api.from('v3_years').select('*').eq('club_id',clubId).then(check),
+ membership?api.from('v3_transitions').select('*').eq('club_id',clubId).order('requested',{ascending:false}).then(check):[],
+ membership?api.from('v3_changes').select('*').eq('club_id',clubId).order('changed',{ascending:false}).limit(40).then(check):[],
+ api.from('v3_preferences').select('*').eq('user_id',user.id).maybeSingle().then(check)]);
+ db.items=db.items.filter(x=>x.kind!=='scenario'||(Array.isArray(x.info.inputs)&&x.info.inputs.length===6&&x.info.inputs.every(Number.isFinite)));
+ if(isOwner||membership?.role==='sponsor')club.invite_code=check(await api.rpc('v3_invites')).find(x=>x.club_id===clubId)?.invite_code;
+}
+function setAnnual(){
+ const before=financials('0001-01-01',schoolYear+'-05-31');
+ db.budget={...db.years.find(y=>y.yr===schoolYear),starting_balance:cents(num(db.seed?.starting_balance)+before.profit)};
+}
+function operations(x,edit){
+ return (canEdit?button('Edit',edit+"('"+safeId(x.id)+"')"):'')+(canManage?button('Delete',"deleteRecord('v3_items','"+safeId(x.id)+"','Remove this record?')",'danger'):'');
+}
+function expenseForm(id){
+ const x=items('expense').find(x=>x.id===id)||{};
+ modal('Record a paid expense',field('Description','name',x.name||'','text','required')+numeric('Paid ($)','amount',x.amount||0)+field('Payment date','day',x.day||today(),'date','required max="'+today()+'"')+notesField(x.info?.notes||''),v=>{
+ if(+v.amount<=0)throw Error('Enter a positive payment.');
+ return saveRecord('v3_items',id,{kind:'expense',name:requiredName(v.name),amount:+v.amount,day:v.day,info:{notes:v.notes}},'Expense saved');
+ });
+}
+function spending(){
+ const list=annual('expense');
+ return heading('General expenses','Record paid expenses once. Enter fundraiser costs on the fundraiser itself.',canEdit?button('+ Expense','expenseForm()','primary'):'')+
+ card('Paid this year · '+money(total(list,'amount')),table(['Paid','Description','Notes','Amount',''],list.map(x=>[dateText(x.day),esc(x.name),esc(x.info.notes),money(x.amount),operations(x,'expenseForm')])))+
+ button('Export expenses', 'expenseCSV()');
+}
+function expenseCSV(){downloadCSV('Expenses-'+schoolYear+'.csv',[['Date','Description','Amount'],...annual('expense').map(x=>[x.day,x.name,x.amount])])}
+function milestones(){
+ const rows=monthlyData(),marks=db.budget.milestones||{};let sum=0;
+ return card('Monthly revenue milestones',(canEdit?button('Set cumulative targets','editMarks()'):'')+table(['Month','Target','Recorded to date','Difference'],rows.map((r,i)=>{
+ sum+=r.revenue;const target=marks[i];
+ return [r.month,target?money(target):'—',r.future?'—':money(sum),!target||r.future?'—':money(sum-target)];
+ })));
+}
+function editMarks(){
+ modal('Cumulative revenue goals · blank to skip',monthlyData().map((r,i)=>field(r.month,String(i),db.budget.milestones?.[i]||'','number','min="0" step=".01"')).join(''),async v=>{
+ let last=0;for(const val of Object.values(v))if(val){if(+val<last)throw Error('Cumulative targets cannot decrease.');last=+val}
+ check(await api.from('v3_years').upsert({club_id:clubId,yr:schoolYear,milestones:v},{onConflict:'club_id,yr'}));
+ await afterWrite('Milestones saved');
+ });
+}
+const simFields=[['Tickets ($)',5,100],['Attendance',300,3000],['Fixed costs ($)',250,10000],['Cost per person ($)',0,100],['Sponsorships ($)',100,5000],['Profit goal ($)',1000,10000]];
+let sim=simFields.map(r=>r[1]);
+function projection(v,n=v[1]){
+ const [price,,fixed,unit,sponsor,goal]=v,margin=cents(price-unit),revenue=cents(price*n+sponsor),costs=cents(fixed+n*unit);
+ const need=g=>sponsor>=fixed+g?0:margin<=0?'Unreachable':Math.ceil(Math.round((fixed+g-sponsor)*100)/Math.round(margin*100));
+ return {revenue,costs,profit:cents(revenue-costs),even:need(0),target:need(goal)};
+}
+function scenarioView(){
+ const p=projection(sim);
+ return '<div class="metrics">'+metric('Projected profit',money(p.profit),'At '+sim[1]+' attendees',profitColor(p.profit))+metric('Break-even',p.even,'Minimum attendance')+metric('Goal attendance',p.target,'To earn '+money(sim[5]))+'</div>'+
+ (sim[3]>sim[0]?notice('Each additional attendee increases your loss. Review variable costs.'):'')+
+ lineChart([.6,1,1.4].map(k=>{const n=Math.round(k*sim[1]);return {month:n+' tickets',...projection(sim,n)}}),[{key:'revenue',color:'#e8c56d',label:'Revenue'},{key:'profit',color:'#5cddb0',label:'Net'}])+
+ table(['Turnout','Revenue','Costs','Net'],[.6,1,1.4].map(k=>{const n=Math.round(k*sim[1]),s=projection(sim,n);return [n,money(s.revenue),money(s.costs),money(s.profit)]}));
+}
+function simulator(){
+ return heading('Fundraiser simulator','Compare 60%, 100% and 140% turnout. Estimates never enter your balance.',canEdit?button('Save scenario','saveSim()','primary'):'')+
+ card('Assumptions','<div class="sliders">'+simFields.map(([name,d,max],i)=>'<label>'+name+' <output id="val'+i+'">'+sim[i]+'</output><input aria-label="'+name+'" type="range" min="0" step="'+(i===1?1:.25)+'" max="'+max+'" value="'+sim[i]+'" oninput="sim['+i+']=+this.value;document.getElementById(\'val'+i+'\').textContent=this.value;document.getElementById(\'forecast\').innerHTML=scenarioView()"></label>').join('')+'</div>')+
+ '<div id="forecast">'+scenarioView()+'</div>'+card('Saved scenarios',table(['Plan','Projected','Actual',''],items('scenario').map(x=>{
+ const actual=db.fundraisers.find(f=>f.name===x.name&&fundraiserDate(f)===x.day);
+ return [esc(x.name)+' · '+dateText(x.day),money(projection(x.info.inputs).profit),actual&&status(actual.status)==='completed'?money(actual.amount_raised-actual.costs):actual?'Planned':'—',button('Load',"loadSim('"+safeId(x.id)+"')")+(canEdit&&!actual?button('Plan event',"planSim('"+safeId(x.id)+"')"):'')];
+ })));
+}
+function loadSim(id){sim=[...db.items.find(x=>x.id===id).info.inputs.map(num)];render()}
+function saveSim(){modal('Save scenario',field('Event name','name','','text','required')+field('Date','day',today(),'date','required'),v=>saveRecord('v3_items',null,{name:requiredName(v.name),kind:'scenario',day:v.day,info:{inputs:sim}},'Saved'))}
+function planSim(id){
+ const x=db.items.find(x=>x.id===id);
+ fundraiserModal();$('f-name').value=x.name;$('f-event_date').value=x.day;$('f-status').value='Planned';$('f-goal').value=projection(x.info.inputs).revenue;
+}
+function partnerForm(id){
+ const x=items('partner').find(x=>x.id===id)||{},p=x.info||{};
+ modal('Partner details',field('Business','name',x.name||'','text','required')+field('Business contact','contact',p.contact||'')+field('Share (%)','share',p.share||'','number','min="0" max="100" step=".01"')+selectField('Favorite','star',[['no','No'],['yes','Yes']],p.star)+notesField(p.notes||''),v=>saveRecord('v3_items',id,{name:requiredName(v.name),kind:'partner',day:today(),info:v},'Contact saved'));
+}
+function partners(){
+ return heading('Partner directory','Keep business contacts and tips for future officers.',canEdit?button('Add partner','partnerForm()','primary'):'')+
+ card('Contacts',table(['Business','Contact','Share','Notes',''],items('partner').map(x=>[(x.info.star==='yes'?'★ ':'')+esc(x.name),esc(x.info.contact),x.info.share?esc(x.info.share)+'%':'—',esc(x.info.notes),operations(x,'partnerForm')])))+
+ card('Partnership history · all years',table(['Business','Event','Date','Status','Net'],db.fundraisers.filter(f=>f.business_partner).map(f=>[esc(f.business_partner),esc(f.name),dateText(fundraiserDate(f)),esc(f.status),money(f.amount_raised-f.costs)])));
+}
+function calendarPage(){
+ const rows=[];
+ for(const f of db.fundraisers){
+ for(const [d,label] of [[fundraiserDate(f),f.status],[f.deadline,'Deadline']])if(within(d,yearStart(),yearEnd()))rows.push([d,esc(f.name),esc(label),money(f.amount_raised-f.costs),canEdit?button('Open',"fundraiserModal('"+safeId(f.id)+"')"):'']);
+ }
+ for(const e of db.events)if(within(e.target_date,yearStart(),yearEnd()))rows.push([e.target_date,esc(e.name),'Funding deadline',money(e.amount_needed-e.amount_raised)+' left','']);
+ for(const x of annual('scenario'))rows.push([x.day,esc(x.name),'Projection',money(projection(x.info.inputs).profit),'']);
+ return heading('Fundraiser calendar','June through May')+(monthlyData().map((m,i)=>{const entries=rows.filter(r=>+r[0].slice(5,7)===(i+5)%12+1).sort((a,b)=>a[0].localeCompare(b[0]));return entries.length?card(m.month,table(['Date','Event','Status','Amount',''],entries)):''}).join('')||empty());
+}
+function inbox(){
+ const alerts=[];
+ for(const f of db.fundraisers.filter(x=>!['completed','cancelled'].includes(status(x.status)))){
+ const d=f.deadline||fundraiserDate(f);
+ if(d&&d<=localDate(new Date(Date.now()+7*86400000)))alerts.push(esc(f.name)+' · '+dateText(d)+(d<today()?' — check results':' — coming up'));
+ }
+ if(!db.changes.length||Date.now()-Date.parse(db.changes[0].changed)>14*86400000)alerts.push('No changes recorded in V3 during the last 14 days. Check your records.');
+ if(db.history.some(t=>t.state==='pending'))alerts.push('A leadership transfer awaits review.');
+ if(now.getMonth()===4)alerts.push('Review your officer roster and closing balance before May 31.');
+ if(+db.budget.profit_goal>0&&yearFinancials().profit>=db.budget.profit_goal)alerts.push('Annual profit goal reached.');
+ const m=monthlyData().find(x=>x.month===['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][now.getMonth()]);
+ if(fy(today())===schoolYear)alerts.push(m.month+' summary · '+money(m.revenue)+' revenue / '+money(m.profit)+' net');
+ return card('Reminders',alerts.map(x=>'<p>'+x+'</p>').join('')+button(db.pref?.email_enabled?'Disable email digest':'Request email digest','toggleDigest()')+'<p class="small">Optional monthly email and weekly reminders require school-approved email setup. Preferences apply to all your clubs.</p>');
+}
+async function toggleDigest(){
+ try{check(await api.from('v3_preferences').upsert({user_id:user.id,email_enabled:!db.pref?.email_enabled}));await afterWrite('Email preference saved')}catch(e){alert(e.message)}
+}
+function handoff(){
+ if(!membership)return empty('Only club members can see transition notes.');
+ const pending=db.history.find(t=>t.state==='pending');
+ const options=db.members.filter(m=>!m.is_owner&&m.role!=='sponsor').map(m=>[m.user_id,profileName(m.user_id)]);
+ return notice('Sponsor verification requires the club ID '+clubId+' and the sponsor account ID from My Account.')+heading('Leadership succession','A separate club sponsor confirms the transfer. The outgoing owner loses membership and the invite code changes.')+
+ card('Transfer checklist',pending?'<p>'+esc(pending.notes)+'</p><p>Incoming owner · '+esc(profileName(pending.incoming))+'</p>'+(membership.role==='sponsor'?button('Approve transfer','decide(true)','primary'):'')+(membership.role==='sponsor'||isOwner?button('Cancel transfer','decide(false)'):''):
+ isOwner&&options.length?'<form onsubmit="propose(event)">'+selectField('Successor','successor',options)+notesField('','memo','Handoff notes and recommendations')+['Review closing funds and annual reports','Assign incoming roles in Settings','Remove other outgoing officers and verify sponsor'].map(t=>'<p><label><input style="width:auto" required type="checkbox"> '+t+'</label></p>').join('')+'<button class="primary">Send for sponsor approval</button></form>':empty('An owner can nominate a current non-sponsor member.'))+
+ card('Transition archive',db.history.map(t=>'<details><summary>'+dateText(t.requested)+' · '+esc(t.state)+'</summary><p>'+esc(t.notes)+'</p>'+t.roster.map(m=>esc(profileName(m.id))+' · '+esc(m.role)).join('<br>')+'</details>').join('')||empty());
+}
+async function propose(e){e.preventDefault();try{check(await api.rpc('v3_propose',{cid:clubId,...Object.fromEntries(new FormData(e.target))}));await afterWrite('Submitted')}catch(err){alert(err.message)}}
+async function decide(approve){
+ if(!confirm(approve?'Transfer ownership and remove the previous owner?':'Cancel this request?'))return;
+ try{check(await api.rpc('v3_decide',{tid:db.history.find(t=>t.state==='pending').id,approve}));location.reload()}catch(e){alert(e.message)}
+}
+function archiveSummary(){
+ const years=Array.from($('schoolYear').options,o=>+o.value).filter(y=>y<=fy(today())||y===schoolYear).sort((a,b)=>b-a);
+ return card('Annual history · recalculated from recorded activity',table(['June – May','Opening','Revenue','Costs','Closing'],years.map(y=>{
+ const a=financials(y+'-06-01',(y+1)+'-05-31'),open=cents(num(db.seed?.starting_balance)+financials('0001-01-01',y+'-05-31').profit);
+ return [y+'–'+(y+1),money(open),money(a.revenue),money(a.costs),money(open+a.profit)];
+ })));
+}
+
+function requestsPageV3(){
+ const officer=['treasurer','president'].includes(membership?.role);
+ return heading('Requests','Draft school forms · use test data only. A purchase review does not authorize spending.',officer&&club.school_id&&!club.archived_at?
+ button('New fundraiser',"requestForm('fundraiser')",'primary')+button('Purchase request',"requestForm('purchase')"):'')+
+ (!club.school_id?notice('Connect your club to a school first.'):'')+
+ (membership?.role==='sponsor'?notice('Sponsor review requires independent verification by a platform administrator.'):'')+
+ queueView(db.queue||[],officer?'officer':membership?.role)
+}
+function requestForm(kind,id=null){
+ const r=db.queue.find(x=>x.id===id),v=r?.form||{},fund=kind==='fundraiser';
+ const textField=(label,k)=>field(label,k,v[k]||'','text','required maxlength="160"');
+ modal(fund?'Fundraiser proposal':'Purchase request',textField('Title','title')+textField('Purpose','purpose')+
+ field(fund?'Event date':'Needed by','date',v.date||today(),'date','required')+
+ (fund?textField('Location','location')+numeric('Ticket price','price',v.price||0)+field('Attendance','attendance',v.attendance||0,'number','min="0" step="1" required')+numeric('Estimated expenses','estimated_cost',v.estimated_cost||0):
+ textField('Vendor','vendor')+textField('Item','item')+field('Quantity','quantity',v.quantity||1,'number','min="1" step="1" required')+numeric('Unit cost','unit_cost',v.unit_cost||0))+
+ '<p id="estimate"></p>',async values=>{
+ const payload=calculate(values);
+ check(await api.rpc('v3_request',{cid:clubId,action:'submit',category:kind,payload,rid:id,expected:r?.version??null}));
+ await afterWrite('Sent to club sponsor');
+ });
+ function calculate(o){
+ if(fund){o.projected_revenue=cents(o.price*o.attendance);o.projected_profit=cents(o.projected_revenue-o.estimated_cost)}
+ else o.estimated_cost=cents(o.quantity*o.unit_cost);
+ return o
+ }
+ const show=()=>{const o=calculate(Object.fromEntries(new FormData($('modalForm'))));$('estimate').textContent=fund?'Revenue '+money(o.projected_revenue)+' · Net '+money(o.projected_profit):'Estimated total '+money(o.estimated_cost)};
+ $('modalFields').querySelectorAll('input').forEach(el=>el.addEventListener('input',show));show();
+}
+function adjustments(){
+ const opts=[];
+ if(schoolAccess&&!club.archived_at){
+ for(const [source,records,cols] of [['fundraisers',db.fundraisers,['amount_raised','costs']],['club_income',db.income,['amount']],['v3_items',annual('expense'),['amount']]])
+ for(const r of records)for(const col of cols){
+ if(source==='fundraisers'&&fy(fundraiserDate(r))!==schoolYear||source==='club_income'&&fy(r.received_date)!==schoolYear)continue;
+ opts.push({source,r,col})
+ }}
+ db.adjustable=opts;
+ return heading('Financial corrections','Only the affiliated bookkeeper can correct amounts. Changes retain the original value and a reason.')+
+ (schoolAccess?card('Select an amount',table(['Type','Name','Amount',''],opts.map(({source,r,col},i)=>[titleCase(source==='v3_items'?'expense':source)+' · '+titleCase(col),esc(r.name),money(r[col]),button('Correct','correctAmount('+i+')')]))):'')+
+ card('History · all years',table(['Date','Source','Field','Before','After','Reason','Account'],(db.corrections||[]).map(x=>[dateText(x.created_at),esc(x.source),esc(x.field_name),money(x.previous_value),money(x.corrected_value),esc(x.reason),esc(x.actor)])))
+}
+function correctAmount(i){
+ const {source,r,col}=db.adjustable[i];
+ modal('Correct amount',row(r.name,money(r[col]))+numeric('Correct amount','amount',num(r[col]))+field('Reason','why','','text','required maxlength="400"'),async v=>{
+ check(await api.rpc('v3_correct',{cid:clubId,source_table:source,row_id:r.id,col,old_amount:r[col],new_amount:+v.amount,why:v.why}));
+ await afterWrite('Correction recorded')
+ })
+}
+
+const pages={requestsPageV3,adjustments,
+ spending,calendarPage,partners,simulator,handoff,
+
+  dashboard:dashboardPage,
+
+  budget:budgetPage,
+
+  fundraisers:fundraisersPage,
+
+  income:incomePage,
+
+  events:eventsPage,
+
+  trends:trendsPage,
+
+  reports:reportsPage,
+
   settings:settingsPage
-};
 
-const pageLabels={
-  overview:"Overview",
-  analytics:"Analytics",
-  schools:"Schools & Licensing",
-  finances:"Business Finances",
-  settings:"Settings"
 };
 
 function render(){
-  if(!authorized)return;
+  setAnnual();
+  for(const name of ['handoff','partners'])document.querySelector('[data-page="'+name+'"]').hidden=!membership;
 
-  if(!Object.hasOwn(pages,page)){
-    page="overview";
+  let banner="";
+
+  if(club.archived_at){
+
+    banner=notice(
+      "This club is archived. Financial records are read-only "+
+      "in this workspace."
+    );
+
+  }
+  else if(!canEdit){
+
+    banner=notice(
+      schoolAccess&&!membership
+        ?"Bookkeeper view · use Corrections for documented changes."
+        :"You have view-only financial permissions."
+    );
   }
 
-  $("content").innerHTML=pages[page]()+ (page==="overview"?card("Club directory · V3 activity",'<p>Returning clubs with changes on two or more days this month (rolling 30 days) · '+(db.directory||[]).filter(r=>+r.active_days>=2).length+' / '+(db.directory||[]).length+'</p>'+table(["Club","Members","Last change","Active days"],(db.directory||[]).map(r=>[esc(r.club),num(r.members),r.last_change?dateText(r.last_change):"—",num(r.active_days)]))):"");
+  $("content").innerHTML=banner+alertsBox()+pages[page]()+({dashboard:inbox,budget:milestones,reports:archiveSummary,settings:()=>membership?card('Change history · latest 40',db.changes.map(r=>'<details><summary>'+dateText(r.changed)+' · '+esc(profileName(r.actor))+' · '+esc(r.operation)+' '+esc(r.source)+'</summary>'+esc(JSON.stringify(r.before_data))+' → '+esc(JSON.stringify(r.after_data))+'</details>').join('')):''}[page]?.()||'');
 
-  document.querySelectorAll(".nav").forEach(b=>{
-    b.classList.toggle(
-      "active",
-      b.dataset.page===page
-    );
-  });
+  if(page==="fundraisers"){
 
-  $("pageTitle").textContent=pageLabels[page];
+    $("fundraiserSearch").addEventListener("input",e=>{
+
+      fundraiserSearch=e.target.value;
+
+      $("fundraiserResults").innerHTML=
+        fundraiserTable(filteredFundraisers());
+    });
+  }
+
 }
 
 function switchPage(next){
-  if(!authorized||!Object.hasOwn(pages,next))return;
+
+  if(!pages[next])return;
 
   page=next;
 
-  render();
+  document.querySelectorAll(".nav").forEach(b=>{
+
+    b.classList.toggle(
+      "active",b.dataset.page===page
+    );
+  });
+
+  const active=document.querySelector(
+    `[data-page="${page}"]`
+  );
+
+  $("pageTitle").textContent=
+    active.textContent.trim().replace(/^[^\w]+/,"");
 
   $("sidebar").classList.remove("open");
+
+  render();
+
 
   window.scrollTo(0,0);
 }
 
 document.querySelectorAll(".nav").forEach(b=>{
+
   b.addEventListener("click",()=>{
     switchPage(b.dataset.page);
   });
 });
 
 $("menu").addEventListener("click",()=>{
+
   $("sidebar").classList.toggle("open");
 });
 
-/* ==========================================
-   AUTHORIZATION AND SIGN OUT
-========================================== */
+$("schoolYear").addEventListener("change",e=>{
 
-function clearPrivateData(){
-  generation++;
-  growthRequest++;
-  authorized=false;
+  schoolYear=Number(e.target.value);
 
-  db=blankData();
+  render();
 
-  $("content").innerHTML="";
-  $("founderName").textContent="Founder";
-
-  closeModal();
-
-  $("modalFields").innerHTML="";
-  $("modalError").innerHTML="";
-  $("modalForm").onsubmit=null;
-}
-
-function showBlocked(message){
-  clearPrivateData();
-
-  const loading=$("loading");
-
-  loading.style.display="flex";
-  loading.innerHTML="";
-
-  const wrap=document.createElement("div");
-
-  wrap.style.maxWidth="480px";
-
-  const title=document.createElement("h2");
-
-  title.textContent="Founder Access Restricted";
-  title.className="gold";
-
-  const description=document.createElement("p");
-
-  description.textContent=message;
-
-  const back=document.createElement("button");
-
-  back.textContent="Return to Club Workspace";
-  back.onclick=()=>location.replace("clubs.html");
-
-  const retry=document.createElement("button");
-
-  retry.textContent="Try Again";
-  retry.style.marginLeft="10px";
-  retry.onclick=()=>location.reload();
-
-  wrap.append(title,description,back,retry);
-
-  loading.appendChild(wrap);
-}
+});
 
 async function logout(){
-  try{
-    check(await api.auth.signOut());
 
-    clearPrivateData();
+  try{
+
+    check(await api.auth.signOut());
 
     sessionStorage.removeItem("selectedClubId");
 
     location.replace("index.html");
+
   }
   catch(error){
     alert(error.message);
@@ -3288,42 +3928,26 @@ async function logout(){
 
 /* ==========================================
    INITIALIZATION
-========================================== */
+   ========================================== */
 
 async function init(){
+
   try{
+
     if(!window.supabase){
+
       throw new Error(
-        "Supabase failed to load. "+
-        "Check your internet connection."
+        "Supabase could not load. Check your internet connection."
       );
     }
 
     api=window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
+      SUPABASE_URL,SUPABASE_KEY
     );
 
-    api.auth.onAuthStateChange((event,session)=>{
+    const authorized=await loadAccess();
 
-      if(event==="SIGNED_OUT"){
-        clearPrivateData();
-        location.replace("index.html");
-        return;
-      }
-
-      if(
-        user&&session?.user&&
-        session.user.id!==user.id
-      ){
-        clearPrivateData();
-        location.reload();
-      }
-    });
-
-    const allowed=await verifyAuthorization();
-
-    if(!allowed)return;
+    if(!authorized)return;
 
     await loadData();
 
@@ -3331,24 +3955,159 @@ async function init(){
 
     $("loading").style.display="none";
 
-    window.addEventListener("focus",async()=>{
-      if(!authorized||refreshing)return;
+    $("connectionStatus").textContent="● Connected";
 
-      try{
-        await verifyAuthorization();
-      }
-      catch(error){
-        showBlocked(error.message);
+    api.auth.onAuthStateChange(event=>{
+
+      if(event==="SIGNED_OUT"){
+
+        sessionStorage.removeItem("selectedClubId");
+
+        location.replace("index.html");
       }
     });
+
   }
   catch(error){
-    showBlocked(error.message);
+
+    $("loading").innerHTML="";
+
+    const wrap=document.createElement("div");
+
+    const title=document.createElement("h2");
+
+    title.textContent="Unable to open workspace";
+
+    const text=document.createElement("p");
+
+    text.textContent=error.message;
+
+    const back=document.createElement("button");
+
+    back.textContent="Return to My Clubs";
+
+    back.onclick=()=>location.replace("clubs.html");
+
+    const retry=document.createElement("button");
+
+    retry.textContent="Try Again";
+
+    retry.style.marginLeft="10px";
+
+    retry.onclick=()=>location.reload();
+
+    wrap.append(title,text,back,retry);
+
+    $("loading").appendChild(wrap);
   }
 }
 
 init();
 
+function formatActivity(action) {
+
+  const labels = {
+    fundraiser_created: "Fundraiser Created",
+    fundraiser_updated: "Fundraiser Updated",
+    fundraiser_deleted: "Fundraiser Deleted",
+    budget_updated: "Budget Updated",
+    officer_role_updated: "Officer Role Updated",
+    member_removed: "Member Removed",
+    club_profile_updated: "Club Profile Updated",
+    event_goal_created: "Event Goal Created",
+    event_goal_updated: "Event Goal Updated",
+    event_goal_deleted: "Event Goal Deleted",
+    income_created: "Income Added",
+    income_updated: "Income Updated",
+    income_deleted: "Income Removed",
+    projection_created: "Projection Created",
+    projection_updated: "Projection Updated",
+    projection_deleted: "Projection Removed",
+    club_archived: "Club Archived",
+    club_restored: "Club Restored",
+    member_joined: "Member Joined"
+  };
+
+  return labels[action] ||
+    String(action || "Activity")
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function formatActivityDetails(action, details) {
+
+  let d = details || {};
+
+  if (typeof d === "string") {
+    try {
+      d = JSON.parse(d);
+    } catch {
+      return "Record updated";
+    }
+  }
+
+  if (!d || typeof d !== "object") {
+    d = {};
+  }
+
+  const titleCase = value =>
+    String(value || "")
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, c => c.toUpperCase());
+
+  if (action === "officer_role_updated") {
+
+    const role = titleCase(
+      d.custom_role_name || d.role
+    );
+
+    const permission = d.permission_level
+      ? " · " + titleCase(d.permission_level) + " access"
+      : "";
+
+    return role
+      ? "Assigned " + role + " role" + permission
+      : "Officer permissions updated";
+  }
+
+  if (d.fundraiser_name) {
+    return d.fundraiser_name +
+      (d.business_partner
+        ? " · " + d.business_partner
+        : "");
+  }
+
+  if (d.event_name) {
+    return d.event_name;
+  }
+
+  if (d.income_name) {
+    return d.income_name;
+  }
+
+  if (d.projection_name) {
+    return d.projection_name;
+  }
+
+  const descriptions = {
+    budget_updated: "Club budget plan updated",
+    club_profile_updated: "Club information updated",
+    member_removed: "A club member was removed",
+    member_joined: "A member joined the club",
+    club_archived: "Club moved to archives",
+    club_restored: "Club restored to active status",
+    income_created: "Additional income recorded",
+    income_updated: "Income record updated",
+    income_deleted: "Income record removed",
+    projection_created: "Financial projection added",
+    projection_updated: "Financial projection updated",
+    projection_deleted: "Financial projection removed"
+  };
+
+  return descriptions[action] || "Record updated";
+}
+  
 </script>
+
 </body>
 </html>
