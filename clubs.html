@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -574,7 +573,38 @@ footer{
   }
 }
 </style>
-</head>
+<style>
+body{background-image:radial-gradient(ellipse at 73% 0%,#16274188,transparent 62%);background-attachment:fixed}
+.card,.metric,.club-card,.auth-card,.feature{box-shadow:0 12px 34px #01061233,inset 0 1px #fff1;background-image:linear-gradient(125deg,#ffffff04,transparent)}
+input[type=range]{accent-color:#e8c56d;padding:0;min-height:24px;width:100%}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(238px,100%),1fr));gap:20px}
+.sliders output{float:right;color:#f4d884;font-weight:700}
+summary{cursor:pointer;padding:.7rem 0}details{overflow-wrap:anywhere}
+button:focus-visible,summary:focus-visible{outline:2px solid #f8d475;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+@keyframes arrive{from{opacity:.2;transform:translateY(5px)}}
+.metric-value,.card h3,.auth-card{animation:arrive .32s ease-out}
+button,.card,.club-card,.feature{transition:transform .22s,border-color .22s,box-shadow .22s}
+@media(hover:hover){button:hover{transform:translateY(-1px)}.metrics>.card:hover,.club-card:hover,.feature:hover{transform:perspective(950px) translateY(-3px) rotateX(2deg);border-color:#eac87288;box-shadow:0 16px 42px #01061255}}
+}
+@media(max-width:660px){.heading,.actions{flex-wrap:wrap}.card{min-width:0}.table-wrap{max-width:100%;overflow:auto}.sliders{grid-template-columns:1fr}}
+@media print{@page{size:landscape;margin:12mm}body,main,#content,.card,.metrics{display:block!important;margin:0!important;padding:0!important;width:100%!important;overflow:visible!important;height:auto!important}body *{background:white!important;color:#13243d!important;box-shadow:none!important;animation:none!important}.sidebar,button,header,body:before,.topbar,#toast,dialog{display:none!important}.table-wrap{overflow:visible!important}table{min-width:0!important;width:100%!important}td,th{white-space:normal!important;font-size:9pt!important;padding:5px!important}tr,.summary,h3{break-inside:avoid}h3{break-after:avoid}.metrics{display:grid!important;grid-template-columns:repeat(4,1fr)!important}.metric-value{font-size:14pt!important}}
+</style><style>@media screen {
+ html:root{color-scheme:dark;--muted:#c6d4e7;--text:#f8fbff;--border:#435979;--gold:#ffda78;--gold-light:#ffe18a;background:#071224!important}
+ body{background:#071224!important;color:#f8fbff!important}
+ .feature,.auth-card,.card,.club-card,dialog{background:#12233c!important;border:1px solid #435979!important;color:#fff!important;animation:none!important}
+ .auth-card{background:#102039!important}
+ .auth-card p,.hero p,.feature p,.version,footer,.small,.metric-label{color:#ccdaee!important}
+ .feature h3,.hero h1,.auth-card h2{color:#fff!important}
+ .brand,.eyebrow,.hero .gold,.feature-icon{background:none!important;color:#ffdd82!important;-webkit-text-fill-color:#ffdd82!important}
+ .version{background:#152942;border:1px solid #566f8f}
+ .auth-card button{border-color:#607a9d!important;background:#203856!important;color:white!important}
+ .auth-card button:first-of-type{background:#ffdb80!important;color:#101f36!important;border-color:#ffe3a0!important}
+ .auth-card button small{color:inherit!important;opacity:1!important}
+ .auth-card button:hover,.auth-card button:focus-visible{outline:2px solid #ffda78;outline-offset:2px}
+ .feature p,.feature h3{font-size:14px}
+ .feature,.auth-card,.metric-value,.card h3{animation:none!important}
+}</style></head>
 
 <body>
 
@@ -665,7 +695,7 @@ footer{
 </main>
 
 <footer>
-  Treasurery V2.0 · Student Financial Management
+  Treasurery V3.0 · Student Financial Management
 </footer>
 
 <dialog id="modal">
@@ -959,14 +989,14 @@ function schoolRole(schoolId){
 function canApprove(schoolId){
 
   return [
-    "school_admin","sga_sponsor"
+    "sga_sponsor"
   ].includes(schoolRole(schoolId));
 }
 
 function canViewFinances(schoolId){
 
   return [
-    "school_admin","bookkeeper"
+    "bookkeeper"
   ].includes(schoolRole(schoolId));
 }
 
@@ -991,7 +1021,7 @@ function roleLabel(member){
 function schoolRoleLabel(role){
 
   return {
-    school_admin:"School Administrator",
+    principal:"Principal",school_admin:"School Administrator",
     bookkeeper:"Bookkeeper",
     sga_sponsor:"SGA Sponsor"
   }[role]||"School Staff";
@@ -1315,12 +1345,49 @@ async function afterWrite(message){
    DATABASE LOADING
    ========================================== */
 
+async function loadDesk(cid){
+ let q=api.from('v3_requests').select('*').order('updated_at',{ascending:false});
+ if(cid)q=q.eq('club_id',cid);
+ db.queue=check(await q);
+ db.alerts=check(await api.from('v3_alerts').select('*').eq('recipient',user.id).order('created_at',{ascending:false}).limit(100));
+}
+function alertsBox(){
+ const a=db.alerts||[], unread=a.filter(x=>!x.seen);
+ return '<details class="card"><summary>Notifications · '+unread.length+' unread in latest 100</summary>'+
+ (unread.length?button('Mark displayed as read','readAlerts()'):'')+
+ (a.map(x=>'<p>'+(x.seen?'':'● ')+esc(x.message)+' · '+esc(new Date(x.created_at).toLocaleString())+'</p>').join('')||'No messages yet.')+'</details>';
+}
+async function readAlerts(){
+ try{check(await api.from('v3_alerts').update({seen:true}).in('id',db.alerts.map(x=>x.id)).eq('recipient',user.id));await afterWrite('Notifications updated')}catch(e){alert(e.message)}
+}
+function queueView(rows,role){
+ return rows.map(r=>{
+ const id=safeId(r.id), label=r.kind==='purchase'?'Purchase request':'Fundraiser';
+ const act=(a,t)=>button(t,"reviewForm('"+id+"','"+a+"')");
+ const buttons=role==='sponsor'&&r.stage==='sponsor'?act('forward','Forward')+act('revision','Request changes'):
+ role==='principal'&&r.stage==='principal'?act('approved','Approve')+act('revision','Request changes')+act('denied','Deny'):
+ role==='bookkeeper'&&r.stage==='bookkeeper'?act('reviewed','Mark reviewed')+act('revision','Request changes'):
+ role==='officer'&&r.author===user.id&&r.stage==='revision'?button('Revise',"requestForm('"+r.kind+"','"+id+"')"):'';
+ const group=db.clubs?.find(c=>c.id===r.club_id)?.name;
+ return card(esc(r.form.title)+' · '+esc(titleCase(r.stage)), '<p>'+esc(group||label)+' · '+esc(r.form.date)+'</p>'+
+ Object.entries(r.form).map(([k,v])=>row(titleCase(k),esc(String(v)))).join('')+
+ '<details><summary>Review history</summary>'+r.history.map(x=>'<p>'+esc(x.stage)+' · '+esc(new Date(x.at).toLocaleString())+' '+esc(x.note||'')+'</p>').join('')+'</details><div class="actions">'+buttons+'</div>')
+ }).join('')||'<p>No requests here yet.</p>';
+}
+function reviewForm(id,action){
+ const r=db.queue.find(x=>x.id===id);
+ modal(titleCase(action),field('Review note','note','','text',['denied','revision'].includes(action)?'required':'')+'<p>Draft workflow. Purchase review does not authorize spending.</p>',async v=>{
+ check(await api.rpc('v3_request',{cid:r.club_id,action,rid:id,expected:r.version,note:v.note}));
+ await afterWrite('Decision saved')
+ });
+}
+
 async function loadData(){
 
   const results=await Promise.all([
 
     api.from("clubs")
-      .select("*")
+      .select("id,name,created_at,created_by,school_id,school_name,sponsor_name,logo_url,archived_at")
       .order("created_at",{ascending:false}),
 
     api.from("club_members")
@@ -1348,11 +1415,13 @@ async function loadData(){
   const data=results.map(check);
 
   db.clubs=data[0]||[];
+  const codes=check(await api.rpc("v3_invites"));
+  for(const c of db.clubs)c.invite_code=codes.find(i=>i.club_id===c.id)?.invite_code;
   db.memberships=data[1]||[];
   db.schools=data[2]||[];
   db.schoolMemberships=data[3]||[];
   db.requests=data[4]||[];
-  db.packages=data[5]||[];
+  db.packages=data[5]||[]; await loadDesk(null);
 
   $("schoolTab").hidden=
     db.schoolMemberships.length===0;
@@ -1372,31 +1441,7 @@ async function loadData(){
 }
 
 async function loadSchoolStaff(schoolId){
-
-  db.schoolStaff=[];
-  db.staffProfiles=[];
-
-  if(schoolRole(schoolId)!=="school_admin"){
-    return;
-  }
-
-  db.schoolStaff=check(
-    await api.from("school_members")
-      .select("*")
-      .eq("school_id",schoolId)
-      .order("created_at")
-  )||[];
-
-  const ids=db.schoolStaff.map(m=>m.user_id);
-
-  if(ids.length){
-
-    db.staffProfiles=check(
-      await api.from("profiles")
-        .select("id,full_name")
-        .in("id",ids)
-    )||[];
-  }
+  db.schoolStaff=[]; db.staffProfiles=[];
 }
 
 /* ==========================================
@@ -1485,7 +1530,7 @@ function clubCard(club,schoolMode=false){
 
     ${row("Created",dateText(club.created_at))}
 
-    ${membership?row(
+    ${membership&&club.invite_code?row(
 
       "Invite code",
 
@@ -2184,8 +2229,8 @@ function schoolRequestModal(existingClubId=null){
         club
 
           ?"Affiliation retains your current club "+
-           "records. Authorized school administrators "+
-           "and bookkeepers will receive access to "+
+           "records. Authorized "+
+           "bookkeepers will receive access to "+
            "the club's financial information."
 
           :"Your request must be approved by "+
@@ -2559,6 +2604,14 @@ function schoolPage(){
   const id=safeId(school.id);
 
   const role=schoolRole(id);
+  if(role==='principal'||role==='bookkeeper'){
+    const review=heading(role==='principal'?'Principal · Fundraiser approvals':'Bookkeeper · Purchase reviews',button('All schools','backToSchools()')+button('Refresh','refreshSchool()'))+
+    notice('Draft forms for testing. Purchase review is not authorization to spend.')+
+    queueView(db.queue.filter(r=>r.school_id===id&&r.kind===(role==='principal'?'fundraiser':'purchase')),role);
+    if(role==='principal')return review;
+    return review+schoolFinancePanel(id)+card('Financial corrections','Open a club and select Corrections.')+
+    '<div class="club-grid" id="schoolClubResults">'+db.clubs.filter(c=>c.school_id===id).map(c=>clubCard(c,true)).join('')+'</div>';
+  }
 
   const clubs=db.clubs.filter(
     c=>c.school_id===id
@@ -2802,9 +2855,7 @@ function schoolPage(){
   ${canViewFinances(id)
     ?schoolFinancePanel(id)
     :notice(
-      "Your school role allows club registration "+
-      "and approval oversight, not access to "+
-      "club financial records."
+      "School-wide financial reports are available to authorized bookkeepers only."
     )}
 
   <div class="heading" style="margin-top:28px">
@@ -2832,9 +2883,7 @@ function schoolPage(){
 
   </div>
 
-  ${role==="school_admin"
-    ?schoolStaffPanel(id)
-    :""}
+  
 
   `;
 }
@@ -3179,7 +3228,7 @@ async function loadFinancialSummary(schoolId){
 
   try{
 
-    const [fundraisers,income]=await Promise.all([
+    const [fundraisers,income,expenses]=await Promise.all([
 
       fetchFinanceRows(
 
@@ -3199,7 +3248,7 @@ async function loadFinancialSummary(schoolId){
 
         ids
 
-      )
+      ),fetchFinanceRows("v3_items","id,club_id,kind,amount",ids)
 
     ]);
 
@@ -3232,6 +3281,7 @@ async function loadFinancialSummary(schoolId){
       }
     });
 
+    expenses.filter(x=>x.kind==='expense').forEach(x=>{totals.get(x.club_id).costs+=num(x.amount)});
     income.forEach(i=>{
 
       const record=totals.get(i.club_id);
@@ -3281,7 +3331,7 @@ async function loadFinancialSummary(schoolId){
         )}
 
         ${metric(
-          "Fundraiser Costs",money(costs)
+          "Total costs",money(costs)
         )}
 
         ${metric(
@@ -3351,7 +3401,7 @@ async function loadFinancialSummary(schoolId){
         Includes all recorded years and archived
         affiliated clubs. Figures represent recorded
         activity, not verified bank balances.
-        School-level financial access is read-only.
+        Use Corrections for documented bookkeeper adjustments.
 
       </p>`;
 
@@ -3375,298 +3425,6 @@ async function loadFinancialSummary(schoolId){
 
 /* ==========================================
    SCHOOL STAFF MANAGEMENT
-   ========================================== */
-
-function staffName(id){
-
-  if(id===user.id){
-
-    return profile?.full_name||
-
-      user.user_metadata?.full_name||
-
-      "You";
-  }
-
-  return db.staffProfiles.find(
-    p=>p.id===id
-  )?.full_name||"School staff member";
-}
-
-function schoolStaffPanel(schoolId){
-
-  if(schoolRole(schoolId)!=="school_admin"){
-
-    return "";
-  }
-
-  return `<div class="card">
-
-    <div class="heading">
-
-      <h3 style="margin:0">
-        School Staff & Permissions
-      </h3>
-
-      ${button(
-
-        "+ Assign Staff Role",
-
-        `staffModal('${safeId(schoolId)}')`,
-
-        "primary"
-
-      )}
-
-    </div>
-
-    ${notice(
-
-      "School administrators can authorize existing "+
-      "Treasurery accounts. Ask the staff member "+
-      "for their account ID, available under My Account. "+
-      "Verify their identity before granting access."
-
-    )}
-
-    ${table([
-
-      "Staff Member",
-
-      "School Role",
-
-      "Account ID",
-
-      "Assigned",
-
-      "Actions"
-
-    ],db.schoolStaff.map(m=>[
-
-      esc(staffName(m.user_id))+
-
-      (m.user_id===user.id?" (You)":""),
-
-      `<span class="badge gold">
-        ${esc(schoolRoleLabel(m.role))}
-      </span>`,
-
-      `<span class="small">
-        ${esc(m.user_id)}
-      </span>`,
-
-      dateText(m.created_at),
-
-      m.user_id===user.id
-
-        ?"Current account"
-
-        :`<div class="actions">
-
-          ${button(
-
-            "Edit Role",
-
-            `staffModal(
-              '${safeId(schoolId)}',
-              '${safeId(m.user_id)}'
-            )`
-
-          )}
-
-          ${button(
-
-            "Remove",
-
-            `removeStaff(
-              '${safeId(schoolId)}',
-              '${safeId(m.user_id)}'
-            )`,
-
-            "danger"
-
-          )}
-
-        </div>`
-
-    ]))}
-
-    <h3 style="margin-top:25px">
-
-      School Role Guide
-
-    </h3>
-
-    ${row(
-
-      "School Administrator",
-
-      "Finance viewing, approvals, staff management"
-
-    )}
-
-    ${row(
-
-      "Bookkeeper",
-
-      "Read-only school financial oversight"
-
-    )}
-
-    ${row(
-
-      "SGA Sponsor",
-
-      "Club approvals and registration oversight"
-
-    )}
-
-    <p>
-
-      School roles do not automatically grant
-      permission to edit a club's financial records.
-      Club membership permissions remain separate.
-
-    </p>
-
-  </div>`;
-}
-
-function staffModal(schoolId,staffId=null){
-
-  if(schoolRole(schoolId)!=="school_admin")return;
-
-  const existing=db.schoolStaff.find(
-    m=>m.user_id===staffId
-  );
-
-  modal(
-
-    staffId?"Edit School Staff Role":"Authorize School Staff",
-
-    field(
-
-      "Staff account ID",
-
-      "user_id",
-
-      staffId||"",
-
-      "text",
-
-      staffId?"readonly":"required"
-
-    )+
-
-    selectField(
-
-      "School role",
-
-      "role",
-
-      [
-
-        ["school_admin","School Administrator"],
-
-        ["bookkeeper","Bookkeeper"],
-
-        ["sga_sponsor","SGA Sponsor"]
-
-      ],
-
-      existing?.role||"bookkeeper"
-
-    )+
-
-    `<div class="full">
-
-      ${notice(
-
-        "School roles may grant access to financial "+
-        "records across affiliated clubs. Only "+
-        "authorize verified school personnel."
-
-      )}
-
-    </div>`,
-
-    async v=>{
-
-      const target=safeId(v.user_id.trim());
-
-      if(target===user.id){
-
-        throw new Error(
-          "You cannot change your own school role."
-        );
-      }
-
-      if(!confirm(
-
-        "Confirm that this account belongs to "+
-        "an authorized school staff member."
-
-      ))return;
-
-      check(
-
-        await api.rpc("set_school_staff_role",{
-
-          check_school_id:safeId(schoolId),
-
-          check_user_id:target,
-
-          new_role:v.role
-
-        })
-
-      );
-
-      await afterWrite("School staff role saved");
-    },
-
-    "Assign Role"
-  );
-}
-
-async function removeStaff(schoolId,staffId){
-
-  if(schoolRole(schoolId)!=="school_admin")return;
-
-  if(staffId===user.id)return;
-
-  if(!confirm(
-
-    "Remove this person's school-level access? "+
-    "Their separate club memberships will remain."
-
-  ))return;
-
-  try{
-
-    check(
-
-      await api.rpc("remove_school_staff",{
-
-        check_school_id:safeId(schoolId),
-
-        check_user_id:safeId(staffId)
-
-      })
-
-    );
-
-    await afterWrite("School staff access removed");
-
-  }
-  catch(error){
-
-    alert(error.message);
-  }
-}
-
-/* ==========================================
-   ACCOUNT INFORMATION
    ========================================== */
 
 function accountModal(){
@@ -3706,7 +3464,7 @@ function accountModal(){
 
       <p>
 
-        An authorized school administrator can use
+        An authorized founder can use
         this ID to assign your school staff role.
 
         Your account ID is not your password.
@@ -3770,7 +3528,7 @@ function render(){
 
   $("content").innerHTML=
 
-    (pages[page]||clubsPage)();
+    alertsBox()+(pages[page]||clubsPage)();
 
   if(page==="clubs"&&$("clubSearch")){
 
