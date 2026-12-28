@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -345,7 +344,38 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}
   .sidebar{transition:none}
 }
 </style>
-</head>
+<style>
+body{background-image:radial-gradient(ellipse at 73% 0%,#16274188,transparent 62%);background-attachment:fixed}
+.card,.metric,.club-card,.auth-card,.feature{box-shadow:0 12px 34px #01061233,inset 0 1px #fff1;background-image:linear-gradient(125deg,#ffffff04,transparent)}
+input[type=range]{accent-color:#e8c56d;padding:0;min-height:24px;width:100%}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(238px,100%),1fr));gap:20px}
+.sliders output{float:right;color:#f4d884;font-weight:700}
+summary{cursor:pointer;padding:.7rem 0}details{overflow-wrap:anywhere}
+button:focus-visible,summary:focus-visible{outline:2px solid #f8d475;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+@keyframes arrive{from{opacity:.2;transform:translateY(5px)}}
+.metric-value,.card h3,.auth-card{animation:arrive .32s ease-out}
+button,.card,.club-card,.feature{transition:transform .22s,border-color .22s,box-shadow .22s}
+@media(hover:hover){button:hover{transform:translateY(-1px)}.metrics>.card:hover,.club-card:hover,.feature:hover{transform:perspective(950px) translateY(-3px) rotateX(2deg);border-color:#eac87288;box-shadow:0 16px 42px #01061255}}
+}
+@media(max-width:660px){.heading,.actions{flex-wrap:wrap}.card{min-width:0}.table-wrap{max-width:100%;overflow:auto}.sliders{grid-template-columns:1fr}}
+@media print{@page{size:landscape;margin:12mm}body,main,#content,.card,.metrics{display:block!important;margin:0!important;padding:0!important;width:100%!important;overflow:visible!important;height:auto!important}body *{background:white!important;color:#13243d!important;box-shadow:none!important;animation:none!important}.sidebar,button,header,body:before,.topbar,#toast,dialog{display:none!important}.table-wrap{overflow:visible!important}table{min-width:0!important;width:100%!important}td,th{white-space:normal!important;font-size:9pt!important;padding:5px!important}tr,.summary,h3{break-inside:avoid}h3{break-after:avoid}.metrics{display:grid!important;grid-template-columns:repeat(4,1fr)!important}.metric-value{font-size:14pt!important}}
+</style><style>@media screen {
+ html:root{color-scheme:dark;--muted:#c6d4e7;--text:#f8fbff;--border:#435979;--gold:#ffda78;--gold-light:#ffe18a;background:#071224!important}
+ body{background:#071224!important;color:#f8fbff!important}
+ .feature,.auth-card,.card,.club-card,dialog{background:#12233c!important;border:1px solid #435979!important;color:#fff!important;animation:none!important}
+ .auth-card{background:#102039!important}
+ .auth-card p,.hero p,.feature p,.version,footer,.small,.metric-label{color:#ccdaee!important}
+ .feature h3,.hero h1,.auth-card h2{color:#fff!important}
+ .brand,.eyebrow,.hero .gold,.feature-icon{background:none!important;color:#ffdd82!important;-webkit-text-fill-color:#ffdd82!important}
+ .version{background:#152942;border:1px solid #566f8f}
+ .auth-card button{border-color:#607a9d!important;background:#203856!important;color:white!important}
+ .auth-card button:first-of-type{background:#ffdb80!important;color:#101f36!important;border-color:#ffe3a0!important}
+ .auth-card button small{color:inherit!important;opacity:1!important}
+ .auth-card button:hover,.auth-card button:focus-visible{outline:2px solid #ffda78;outline-offset:2px}
+ .feature p,.feature h3{font-size:14px}
+ .feature,.auth-card,.metric-value,.card h3{animation:none!important}
+}</style></head>
 <body>
 
 <div id="loading">
@@ -395,7 +425,7 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}
     <button onclick="logout()">Sign Out</button>
 
     <div class="small" style="text-align:center;padding:8px">
-      Treasurery Founder V2.1
+      Treasurery Founder V3.0
     </div>
   </div>
 </aside>
@@ -704,7 +734,7 @@ async function loadData(){
 
     rpc("get_platform_activity"),
 
-    rpc("get_platform_admins")
+    rpc("get_platform_admins"),rpc("v3_directory")
   ]);
 
   if(
@@ -723,7 +753,7 @@ async function loadData(){
   db.expenses=results[5]||[];
   db.snapshots=results[6]||[];
   db.activity=results[7]||[];
-  db.admins=results[8]||[];
+  db.admins=results[8]||[];db.directory=results[9]||[];
 
   const founder=db.admins.find(
     a=>a.user_id===user.id
@@ -1172,9 +1202,9 @@ function overviewPage(){
     )}
 
     ${metric(
-      "Combined Club Balances",
-      combinedBalance(),
-      "Estimated available funds",
+      "Club balances hidden",
+      "—",
+      "Legacy totals exclude V3 expenses",
       "gold"
     )}
 
@@ -1568,9 +1598,9 @@ function impactPage(){
   `<div class="metrics">
 
     ${metric(
-      "Combined Club Balances",
-      combinedBalance(),
-      "Estimated available funds",
+      "Club balances hidden",
+      "—",
+      "Legacy totals exclude V3 expenses",
       "gold"
     )}
 
@@ -1680,7 +1710,7 @@ function impactPage(){
   )}
 
   ${notice(
-    "Combined Club Balances equals the sum of club starting "+
+    "Club balances hidden equals the sum of club starting "+
     "balances and all recorded net income. This includes "+
     "existing archived and test clubs. It is not a verified "+
     "bank balance or Treasurery business revenue. Unrecorded "+
@@ -1834,11 +1864,18 @@ function schoolCard(s){
   </div>`;
 }
 
+function verifySponsor(){
+ modal('Sponsor verification',field('Club ID from Succession','cid','','text','required')+field('Sponsor account ID','staff_id','','text','required')+selectField('Decision','decision',[['verify','Verify sponsor'],['revoke','Revoke verification']],'verify'),async v=>{
+ if(!confirm('Have you independently confirmed the identity and club assignment?'))return;
+ await rpc('v3_verify_sponsor',{cid:safeId(v.cid.trim()),staff_id:safeId(v.staff_id.trim()),verified:v.decision==='verify'});
+ await afterWrite('Sponsor verification updated')
+ },'Confirm')
+}
 function schoolManagementPage(){
   return heading(
     "School Management",
     "Onboard schools and authorize school personnel.",
-    button("+ Add School","schoolModal()","primary")
+    button("Verify sponsor","verifySponsor()")+button("+ Add School","schoolModal()","primary")
   )+
 
   `<div class="metrics">
@@ -2033,11 +2070,11 @@ function staffModal(schoolId){
     selectField(
       "School role","role",
       [
-        ["school_admin","School Administrator"],
-        ["bookkeeper","Bookkeeper"],
+        
+        ["principal","Principal"],["bookkeeper","Bookkeeper"],
         ["sga_sponsor","SGA Sponsor"]
       ],
-      "school_admin"
+      "bookkeeper"
     ),
 
     async v=>{
@@ -2630,7 +2667,7 @@ function reportsPage(){
 
     table([
       "Saved At","Users","Active Clubs","Schools",
-      "Combined Club Balances","Club Revenue",
+      "Club balances hidden","Club Revenue",
       "Business Revenue","Report"
     ],db.snapshots.map(s=>[
       timeText(s.created_at),
@@ -2978,7 +3015,7 @@ function exportCSV(type){
         "Snapshot Date","Saved At","Total Users",
         "Active Clubs","Total Schools","Fundraisers",
         "Business Revenue","Business Expenses",
-        "Club Revenue Recorded","Combined Club Balances"
+        "Club Revenue Recorded","Club balances hidden"
       ],
 
       ...db.snapshots.map(s=>[
@@ -3142,7 +3179,7 @@ function render(){
     page="overview";
   }
 
-  $("content").innerHTML=pages[page]();
+  $("content").innerHTML=pages[page]()+ (page==="overview"?card("Club directory · V3 activity",'<p>Returning clubs with changes on two or more days this month (rolling 30 days) · '+(db.directory||[]).filter(r=>+r.active_days>=2).length+' / '+(db.directory||[]).length+'</p>'+table(["Club","Members","Last change","Active days"],(db.directory||[]).map(r=>[esc(r.club),num(r.members),r.last_change?dateText(r.last_change):"—",num(r.active_days)]))):"");
 
   document.querySelectorAll(".nav").forEach(b=>{
     b.classList.toggle(
